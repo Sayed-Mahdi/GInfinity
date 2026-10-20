@@ -390,3 +390,97 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
  .silver-period {flex-wrap:wrap;}
  .global-search {display:none;}
 }
+
+/* v0.4 authentication uses the existing black/silver and white/silver palettes. */
+.auth-screen {min-height:100vh;display:grid;place-items:center;padding:35px 18px;background:var(--bg);}
+.auth-frame {width:min(440px,100%);}
+.auth-brand {display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:35px;font-family:Georgia,"Times New Roman",serif;font-size:28px;letter-spacing:-.7px;}
+.auth-brand-symbol {color:var(--accent);font-size:36px;line-height:1;}
+.auth-card {background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);border-radius:22px;padding:38px 34px;}
+.auth-card h1 {font-family:Georgia,"Times New Roman",serif;font-size:36px;letter-spacing:-1.3px;font-weight:400;margin:16px 0 6px;}
+.auth-tag {font-size:10px;font-weight:700;letter-spacing:2.3px;color:var(--muted);}
+.auth-subtitle {color:var(--muted);margin:0 0 26px;}
+.auth-fields {display:grid;gap:18px;}
+.auth-fields label {font-size:12px;font-weight:600;display:grid;gap:7px;color:var(--muted);}
+.auth-fields input {height:45px;width:100%;background:var(--surface-elevated);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:0 13px;font-size:14px;}
+.auth-action {height:45px;width:100%;justify-content:center;margin-top:5px;}
+.auth-error {color:var(--negative);font-size:13px;margin-top:16px;}
+.auth-footer {text-align:center;color:var(--muted);font-size:13px;margin:24px 0 0;}
+.auth-footer a {color:var(--text);font-weight:600;text-decoration:underline;text-underline-offset:3px;}
+.auth-disclaimer {font-size:11px;color:var(--muted-subtle);text-align:center;margin:22px 0 0;}
+.auth-top-actions {display:flex;justify-content:flex-end;margin-bottom:10px;}
+.session-loading {min-height:60vh;display:grid;place-items:center;color:var(--muted);}
+.nav-logout {font-family:inherit;cursor:pointer;}
+.nav-user {padding:13px 12px;color:var(--muted);font-size:12px;display:flex;flex-direction:column;gap:2px;overflow:hidden;}
+.nav-user strong {font-size:12px;color:var(--text);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;}
+.nav-user span {font-size:11px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;}
+@media (max-width:520px) {.auth-card {padding:29px 22px;}}
+
+/* Clerk sign-in widgets use our existing black/silver auth frame. */
+.auth-clerk-card { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+.auth-clerk-card .auth-disclaimer { text-align: center; }
+
+/* GInfinity v0.4.1 — compact authentication contrast fix, no split screen. */
+.auth-screen .auth-frame {width:min(440px,100%);}
+.auth-screen .auth-clerk-card {display:flex;flex-direction:column;align-items:center;gap:16px;min-width:0;}
+.auth-screen .cl-rootBox,.auth-screen .cl-cardBox {max-width:100%;}
+/* Ensure every state of the Next/Continue button is legible in dark mode. */
+.auth-screen .cl-formButtonPrimary,
+.auth-screen .cl-formButtonPrimary:not(:disabled) {
+  background:#e4e5e8!important;
+  color:#121417!important;
+  border:1px solid #e4e5e8!important;
+  border-radius:11px!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  opacity:1!important;
+  min-height:44px!important;
+  font-weight:650!important;
+}
+.auth-screen .cl-formButtonPrimary * {color:inherit!important;}
+.auth-screen .cl-formButtonPrimary:not(:disabled):hover {
+  background:#f5f6f8!important;border-color:#f5f6f8!important;
+}
+.auth-screen .cl-formButtonPrimary:disabled,
+.auth-screen .cl-formButtonPrimary[aria-disabled="true"],
+.auth-screen .cl-formButtonPrimary[data-disabled="true"] {
+  background:#36383e!important;
+  color:#cdd1d9!important;
+  border-color:#4c4f56!important;
+  box-shadow:none!important;
+  opacity:1!important;
+  cursor:not-allowed;
+}
+.auth-screen .cl-formButtonPrimary:disabled *,
+.auth-screen .cl-formButtonPrimary[aria-disabled="true"] *,
+.auth-screen .cl-formButtonPrimary[data-disabled="true"] * {
+  color:#cdd1d9!important;
+  opacity:1!important;
+}
+/* Keep the original compact card in light mode too. */
+:root[data-theme="light"] .auth-screen .cl-formButtonPrimary:not(:disabled) {
+  background:#262b33!important;color:#fff!important;border-color:#262b33!important;
+}
+:root[data-theme="light"] .auth-screen .cl-formButtonPrimary:not(:disabled):hover {
+  background:#414751!important;border-color:#414751!important;
+}
+:root[data-theme="light"] .auth-screen .cl-formButtonPrimary:disabled,
+:root[data-theme="light"] .auth-screen .cl-formButtonPrimary[aria-disabled="true"],
+:root[data-theme="light"] .auth-screen .cl-formButtonPrimary[data-disabled="true"] {
+  background:#e5e7eb!important;color:#606977!important;border-color:#d2d6dd!important;
+}
+:root[data-theme="light"] .auth-screen .cl-formButtonPrimary:disabled *,
+:root[data-theme="light"] .auth-screen .cl-formButtonPrimary[aria-disabled="true"] *,
+:root[data-theme="light"] .auth-screen .cl-formButtonPrimary[data-disabled="true"] * {
+  color:#606977!important;
+}
+
+/* GInfinity interactive Clerk profile menu v0.4.1. */
+.gi-profile-control {display:flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;}
+.gi-profile-control .cl-userButtonTrigger {display:flex;align-items:center;justify-content:center;border-radius:999px;padding:1px;outline-offset:3px;border:1px solid var(--border);transition:border-color .16s ease,box-shadow .16s ease;}
+.gi-profile-control .cl-userButtonTrigger:hover {border-color:var(--muted);box-shadow:0 0 0 3px var(--surface-soft);}
+.gi-profile-control .cl-avatarBox {width:34px;height:34px;border-radius:50%;}
+/* The Clerk menu is rendered in a portal; these selectors need no ancestor. */
+.cl-userButtonPopoverCard {border:1px solid var(--border)!important;border-radius:14px!important;box-shadow:0 14px 48px rgba(0,0,0,.28)!important;}
+/* Show the real profile button on compact screens, too. */
+@media (max-width:680px){.top-actions .gi-profile-control {display:flex;}}

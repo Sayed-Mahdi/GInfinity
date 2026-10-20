@@ -3,9 +3,11 @@
 import {
   Activity, ArrowLeftRight, BarChart3, BriefcaseBusiness, ChevronLeft, ChevronRight,
   CircleHelp, Coins, Command, Home, Menu, Moon, Search, Settings, Sparkles, Sun, Target,
-  Wallet, X,
+  Wallet, X, LogOut,
 } from "lucide-react";
 import Link from "next/link";
+import { api, setSessionTokenGetter, type SignedInUser } from "@/lib/api";
+import { useAuth, UserButton } from "@clerk/nextjs";
 import { usePathname, useRouter } from "next/navigation";
 import { FormEvent, ReactNode, useEffect, useState } from "react";
 
@@ -25,11 +27,16 @@ type Theme = "dark" | "light";
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { isLoaded, isSignedIn, getToken, signOut } = useAuth();
   const [theme, setTheme] = useState<Theme>("dark");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [search, setSearch] = useState("");
   const [ready, setReady] = useState(false);
+  const [sessionUser, setSessionUser] = useState<SignedInUser | null>(null);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [sessionError, setSessionError] = useState("");
+  const isAuthPage = pathname.startsWith("/login") || pathname.startsWith("/signup");
 
   useEffect(() => {
     const saved = window.localStorage.getItem("ginfinity-theme");
@@ -41,6 +48,44 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => { setMobileOpen(false); }, [pathname]);
 
+  useEffect(() => {
+    // Register Clerk's short-lived JWT retrieval before the API request effect.
+    if (!isLoaded || !isSignedIn) {
+      setSessionTokenGetter(null);
+      return;
+    }
+    setSessionTokenGetter(() => getToken());
+    return () => setSessionTokenGetter(null);
+  }, [isLoaded, isSignedIn, getToken]);
+
+  useEffect(() => {
+    let active = true;
+    if (isAuthPage) { setCheckingSession(false); return; }
+    if (!isLoaded) return;
+    if (!isSignedIn) {
+      setSessionUser(null);
+      setCheckingSession(false);
+      router.replace("/login");
+      return;
+    }
+    setSessionError("");
+    setCheckingSession(true);
+    api.me()
+      .then(user => { if (active) setSessionUser(user); })
+      .catch(error => { if (active) { setSessionUser(null); setSessionError((error as Error).message); } })
+      .finally(() => { if (active) setCheckingSession(false); });
+    return () => { active = false; };
+  }, [pathname, router, isAuthPage, isLoaded, isSignedIn, getToken]);
+
+  async function logout() {
+    setSessionTokenGetter(null);
+    setSessionUser(null);
+    await signOut({ redirectUrl: "/login" });
+    // Clear cached financial data in the document after sign-out.
+    window.location.assign("/login");
+  }
+
+
   function changeTheme() {
     const next: Theme = theme === "dark" ? "light" : "dark";
     setTheme(next);
@@ -51,6 +96,25 @@ export function AppShell({ children }: { children: ReactNode }) {
   function searchSubmit(event: FormEvent) {
     event.preventDefault();
     if (search.trim()) router.push(`/transactions?q=${encodeURIComponent(search.trim())}`);
+  }
+
+  if (isAuthPage) {
+    return <div className="auth-screen"><div className="auth-frame">
+      <div className="auth-top-actions"><button type="button" className="theme-toggle" onClick={changeTheme} aria-label="Toggle light/dark mode">{theme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}</button></div>
+      <Link href="/login" className="auth-brand"><span className="auth-brand-symbol">∞</span> GInfinity</Link>
+      {children}
+    </div></div>;
+  }
+  if (sessionError) {
+    return <div className="auth-screen"><div className="auth-frame"><div className="auth-card">
+      <h1>Could not open your financial workspace.</h1>
+      <p className="auth-error" role="alert">{sessionError}</p>
+      <p className="auth-disclaimer">Your existing records have not been changed. If you used this email for a local v0.4 account, link it explicitly instead of creating a duplicate workspace.</p>
+      <button className="primary-button" onClick={logout}>Sign out</button>
+    </div></div></div>;
+  }
+  if (!isLoaded || checkingSession || !sessionUser) {
+    return <div className="session-loading" role="status">Checking your secure session…</div>;
   }
 
   return (
@@ -73,11 +137,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="sidebar-bottom">
+          <div className="nav-user"><strong>{sessionUser.display_name}</strong><span>{sessionUser.email}</span></div>
           <Link className={`nav-link ${pathname === "/settings" ? "active" : ""}`} href="/settings"><Settings size={19}/><span>Settings</span></Link>
+          <button className="nav-link nav-logout" onClick={logout}><LogOut size={19}/><span>Sign out</span></button>
           <button className="nav-link sidebar-collapse" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
             {collapsed ? <ChevronRight size={19}/> : <ChevronLeft size={19}/>}<span>{collapsed ? "Expand" : "Collapse"}</span>
           </button>
-          <div className="sidebar-info"><span className="status-dot"/> Local prototype <span>· Silver UI</span></div>
+          <div className="sidebar-info"><span className="status-dot"/> Clerk development <span>· Silver UI</span></div>
         </div>
       </aside>
       <div className="content-shell">
@@ -94,11 +160,17 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button className="theme-toggle" onClick={changeTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`} title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`} aria-pressed={ready ? theme === "light" : undefined}>
               {theme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}
             </button>
-            <div className="avatar" title="Local development user">G</div>
+            <div className="gi-profile-control" aria-label="Your account menu">
+              <UserButton userProfileMode="modal">
+                <UserButton.MenuItems>
+                  <UserButton.Link href="/settings" label="GInfinity settings" labelIcon={<Settings size={16} />} />
+                </UserButton.MenuItems>
+              </UserButton>
+            </div>
           </div>
         </header>
         <main className="main-content" id="main-content">{children}</main>
-        <footer className="app-footer"><span>GInfinity by GWealthWise</span><span>Local development only · USD prototype · No authentication</span></footer>
+        <footer className="app-footer"><span>GInfinity by GWealthWise</span><span>Local development only · USD prototype · Signed-in workspace</span></footer>
       </div>
     </div>
   );

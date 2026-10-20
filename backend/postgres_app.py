@@ -1,458 +1,168 @@
+"""GInfinity local multiuser FastAPI application.
 
+Prototype: localhost only. All financial endpoints require a valid session.
+"""
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Literal
 
-from fastapi import Depends, FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
 
-from backend.database import engine
-from backend.models import Transaction
+from backend.auth import DB, CurrentUser, router as auth_router
 from backend.accounts_api import router as accounts_router, validate_account
+from backend.models import Transaction
+from backend import account_models, user_models  # noqa: F401 - ORM metadata
+
+app = FastAPI(title="GInfinity Financial API", version="0.4.0")
 
 
-# ==========================================
-# GINFINITY FINANCIAL API
-# ==========================================
-
-app = FastAPI(
-    title="GInfinity Financial API",
-    description="Financial intelligence backend powered by PostgreSQL",
-    version="0.1.0",
-)
-
-
-# ==========================================
-# DATABASE CONNECTION
-# ==========================================
-
-def get_db():
-    with Session(engine) as session:
-        yield session
+@app.middleware("http")
+async def require_write_intent(request: Request, call_next):
+    # Cross-site form submissions cannot set this custom header. Do not enable
+    # wildcard credentialed CORS. Production still requires a full CSRF review.
+    if request.url.path.startswith("/api/") and request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+        if request.headers.get("X-GInfinity-Intent") != "1":
+            return JSONResponse(status_code=403, content={"detail": "Missing write-intent header"})
+    return await call_next(request)
 
 
-DB = Annotated[Session, Depends(get_db)]
+app.include_router(auth_router)
+app.include_router(accounts_router)
 
-
-# ==========================================
-# TRANSACTION SCHEMAS
-# ==========================================
 
 class TransactionCreate(BaseModel):
     kind: Literal["income", "expense"]
-
-    amount: Decimal = Field(
-        gt=0,
-        max_digits=18,
-        decimal_places=2,
-    )
-
-    category: str = Field(
-        min_length=1,
-        max_length=100,
-    )
-
-    description: str | None = Field(
-        default=None,
-        max_length=500,
-    )
-
+    amount: Decimal = Field(gt=0, max_digits=18, decimal_places=2)
+    category: str = Field(min_length=1, max_length=100)
+    description: str | None = Field(default=None, max_length=500)
     transaction_date: date
     account_id: int | None = Field(default=None, gt=0)
 
 
 class TransactionResponse(TransactionCreate):
     model_config = ConfigDict(from_attributes=True)
-
     id: int
     created_at: datetime
 
 
-# ==========================================
-# HOME
-# ==========================================
+def month_range(month: str) -> tuple[date, date]:
+    try:
+        if len(month) != 7 or month[4] != "-" or not (month[:4] + month[5:]).isdigit():
+            raise ValueError("Invalid format")
+        start = date(int(month[:4]), int(month[5:]), 1)
+        if start.year == 9999 and start.month == 12:
+            raise ValueError("Date out of range")
+        end = date(start.year + 1, 1, 1) if start.month == 12 else date(start.year, start.month + 1, 1)
+        return start, end
+    except ValueError:
+        raise HTTPException(status_code=422, detail="Month must be YYYY-MM")
+
+
+def period_filters(month: str | None):
+    if not month:
+        return []
+    start, end = month_range(month)
+    return [Transaction.transaction_date >= start, Transaction.transaction_date < end]
+
 
 @app.get("/")
 def home():
-    return {
-        "application": "GInfinity",
-        "status": "running",
-        "database": "PostgreSQL",
-    }
+    return {"application": "GInfinity", "status": "local prototype", "version": "0.4.0"}
 
 
-# ==========================================
-# CREATE TRANSACTION
-# ==========================================
-
-@app.post(
-    "/api/transactions",
-    response_model=TransactionResponse,
-    status_code=201,
-)
-def create_transaction(
-    data: TransactionCreate,
-    db: DB,
-):
-    validate_account(db, data.account_id)
-    transaction = Transaction(**data.model_dump())
-
-    db.add(transaction)
+@app.post("/api/transactions", response_model=TransactionResponse, status_code=201)
+def create_transaction(data: TransactionCreate, db: DB, user: CurrentUser):
+    validate_account(db, data.account_id, user.id)
+    tx = Transaction(**data.model_dump(), user_id=user.id)
+    db.add(tx)
     db.commit()
-    db.refresh(transaction)
-
-    return transaction
-
-
-# ==========================================
-# GET ALL TRANSACTIONS
-# ==========================================
-
-@app.get(
-    "/api/transactions",
-    response_model=list[TransactionResponse],
-)
-def list_transactions(
-    db: DB,
-    month: str | None = None,
-):
-    query = select(Transaction)
-
-    if month:
-        try:
-            start_date = date.fromisoformat(month + "-01")
-
-            if start_date.strftime("%Y-%m") != month:
-                raise ValueError("Invalid month")
-
-            if start_date.month == 12:
-                end_date = date(start_date.year + 1, 1, 1)
-            else:
-                end_date = date(
-                    start_date.year,
-                    start_date.month + 1,
-                    1,
-                )
-
-        except ValueError:
-            raise HTTPException(
-                status_code=422,
-                detail="Month must be in YYYY-MM format",
-            )
-
-        query = query.where(
-            Transaction.transaction_date >= start_date,
-            Transaction.transaction_date < end_date,
-        )
-
-    return db.scalars(
-        query.order_by(Transaction.id.desc()).limit(100)
-    ).all()
-
-    return transactions
+    db.refresh(tx)
+    return tx
 
 
-# ==========================================
-# GET SINGLE TRANSACTION
-# ==========================================
-
-@app.get(
-    "/api/transactions/{transaction_id}",
-    response_model=TransactionResponse,
-)
-def get_transaction(
-    transaction_id: int,
-    db: DB,
-):
-    transaction = db.get(
-        Transaction,
-        transaction_id,
-    )
-
-    if transaction is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Transaction not found",
-        )
-
-    return transaction
+@app.get("/api/transactions", response_model=list[TransactionResponse])
+def list_transactions(db: DB, user: CurrentUser, month: str | None = None):
+    return db.scalars(select(Transaction).where(Transaction.user_id == user.id, *period_filters(month))
+                      .order_by(Transaction.id.desc()).limit(100)).all()
 
 
-# ==========================================
-# UPDATE TRANSACTION
-# ==========================================
+@app.get("/api/transactions/{transaction_id}", response_model=TransactionResponse)
+def get_transaction(transaction_id: int, db: DB, user: CurrentUser):
+    tx = db.scalar(select(Transaction).where(Transaction.id == transaction_id, Transaction.user_id == user.id))
+    if tx is None:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+    return tx
 
-@app.put(
-    "/api/transactions/{transaction_id}",
-    response_model=TransactionResponse,
-)
-def update_transaction(
-    transaction_id: int,
-    data: TransactionCreate,
-    db: DB,
-):
-    transaction = db.get(
-        Transaction,
-        transaction_id,
-    )
 
-    if transaction is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Transaction not found",
-        )
-
-    validate_account(db, data.account_id)
+@app.put("/api/transactions/{transaction_id}", response_model=TransactionResponse)
+def update_transaction(transaction_id: int, data: TransactionCreate, db: DB, user: CurrentUser):
+    tx = db.scalar(select(Transaction).where(Transaction.id == transaction_id, Transaction.user_id == user.id))
+    if tx is None:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+    validate_account(db, data.account_id, user.id)
     for key, value in data.model_dump().items():
-        setattr(transaction, key, value)
-
+        setattr(tx, key, value)
     db.commit()
-    db.refresh(transaction)
+    db.refresh(tx)
+    return tx
 
-    return transaction
-
-
-# ==========================================
-# DELETE TRANSACTION
-# ==========================================
 
 @app.delete("/api/transactions/{transaction_id}")
-def delete_transaction(
-    transaction_id: int,
-    db: DB,
-):
-    transaction = db.get(
-        Transaction,
-        transaction_id,
-    )
-
-    if transaction is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Transaction not found",
-        )
-
-    db.delete(transaction)
+def delete_transaction(transaction_id: int, db: DB, user: CurrentUser):
+    tx = db.scalar(select(Transaction).where(Transaction.id == transaction_id, Transaction.user_id == user.id))
+    if tx is None:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+    db.delete(tx)
     db.commit()
+    return {"message": "Transaction deleted successfully", "id": transaction_id}
 
-    return {
-        "message": "Transaction deleted successfully",
-        "id": transaction_id,
-    }
-
-
-# ==========================================
-# FINANCIAL SUMMARY WITH MONTHLY FILTERING
-# ==========================================
 
 @app.get("/api/summary")
-def financial_summary(
-    db: DB,
-    month: str | None = None,
-):
-    filters = []
-
-    # Example: month=2026-10
-    if month is not None:
-        try:
-            if (
-                len(month) != 7
-                or month[4] != "-"
-                or not month[:4].isdigit()
-                or not month[5:].isdigit()
-            ):
-                raise ValueError("Invalid month")
-
-            year = int(month[:4])
-            month_number = int(month[5:])
-
-            start_date = date(
-                year,
-                month_number,
-                1,
-            )
-
-            if month_number == 12:
-                end_date = date(
-                    year + 1,
-                    1,
-                    1,
-                )
-            else:
-                end_date = date(
-                    year,
-                    month_number + 1,
-                    1,
-                )
-
-        except ValueError:
-            raise HTTPException(
-                status_code=422,
-                detail="Month must be in YYYY-MM format",
-            )
-
-        filters = [
-            Transaction.transaction_date >= start_date,
-            Transaction.transaction_date < end_date,
-        ]
-
-    # TOTAL INCOME
-
-    income = db.scalar(
-        select(
-            func.coalesce(
-                func.sum(Transaction.amount),
-                0,
-            )
-        ).where(
-            Transaction.kind == "income",
-            *filters,
-        )
-    )
-
-    # TOTAL EXPENSES
-
-    expenses = db.scalar(
-        select(
-            func.coalesce(
-                func.sum(Transaction.amount),
-                0,
-            )
-        ).where(
-            Transaction.kind == "expense",
-            *filters,
-        )
-    )
-
-    # NET CASH FLOW
-
-    net_cash_flow = income - expenses
-
-    return {
-        "month": month or "all-time",
-        "total_income": f"{income:.2f}",
-        "total_expenses": f"{expenses:.2f}",
-        "net_cash_flow": f"{net_cash_flow:.2f}",
-    }
+def financial_summary(db: DB, user: CurrentUser, month: str | None = None):
+    predicates = [Transaction.user_id == user.id, *period_filters(month)]
+    income = db.scalar(select(func.coalesce(func.sum(Transaction.amount), 0)).where(
+        *predicates, Transaction.kind == "income"))
+    expenses = db.scalar(select(func.coalesce(func.sum(Transaction.amount), 0)).where(
+        *predicates, Transaction.kind == "expense"))
+    return {"month": month or "all-time", "total_income": f"{income:.2f}",
+            "total_expenses": f"{expenses:.2f}", "net_cash_flow": f"{income - expenses:.2f}"}
 
 
-# ==========================================
-# SERVE GINFINITY DASHBOARD
-# ==========================================
-
-@app.get(
-    "/transactions-ui",
-    include_in_schema=False,
-)
-def transactions_ui():
-    page = (
-        Path(__file__).resolve().parent.parent
-        / "frontend"
-        / "transactions.html"
-    )
-
-    return FileResponse(page)
 @app.get("/api/analytics/categories")
-def spending_by_category(
-    db: DB,
-    month: str | None = None,
-):
-    query = (
-        select(
-            Transaction.category,
-            func.sum(Transaction.amount).label("total"),
-        )
-        .where(Transaction.kind == "expense")
-    )
+def spending_by_category(db: DB, user: CurrentUser, month: str | None = None):
+    total = func.sum(Transaction.amount)
+    rows = db.execute(select(Transaction.category, total.label("total"))
+                      .where(Transaction.user_id == user.id, Transaction.kind == "expense", *period_filters(month))
+                      .group_by(Transaction.category).order_by(total.desc())).all()
+    return {"month": month or "all-time", "categories": [
+        {"category": cat, "total": f"{value:.2f}"} for cat, value in rows
+    ]}
 
-    if month:
-        try:
-            start = date.fromisoformat(month + "-01")
 
-            if start.strftime("%Y-%m") != month:
-                raise ValueError()
-
-            if start.month == 12:
-                end = date(start.year + 1, 1, 1)
-            else:
-                end = date(start.year, start.month + 1, 1)
-
-        except ValueError:
-            raise HTTPException(
-                status_code=422,
-                detail="Month must be in YYYY-MM format",
-            )
-
-        query = query.where(
-            Transaction.transaction_date >= start,
-            Transaction.transaction_date < end,
-        )
-
-    rows = db.execute(
-        query.group_by(Transaction.category)
-        .order_by(func.sum(Transaction.amount).desc())
-    ).all()
-
-    return {
-        "month": month or "all-time",
-        "categories": [
-            {
-                "category": category,
-                "total": f"{total:.2f}",
-            }
-            for category, total in rows
-        ],
-    }
 @app.get("/api/analytics/monthly")
-def monthly_analytics(db: DB, year: int = 2026):
+def monthly_analytics(db: DB, user: CurrentUser, year: int = 2026):
     if year < 1900 or year > 9998:
-        raise HTTPException(
-            status_code=422,
-            detail="Invalid year"
-        )
+        raise HTTPException(status_code=422, detail="Invalid year")
+    month_expression = func.extract("month", Transaction.transaction_date)
+    rows = db.execute(select(month_expression, Transaction.kind, func.sum(Transaction.amount))
+                      .where(Transaction.user_id == user.id,
+                             Transaction.transaction_date >= date(year, 1, 1),
+                             Transaction.transaction_date < date(year + 1, 1, 1))
+                      .group_by(month_expression, Transaction.kind)).all()
+    months = {m: {"income": Decimal("0.00"), "expense": Decimal("0.00")} for m in range(1, 13)}
+    for m, kind, value in rows:
+        months[int(m)][kind] = value
+    return {"year": year, "months": [
+        {"month": f"{year}-{m:02d}", "income": f"{months[m]['income']:.2f}",
+         "expenses": f"{months[m]['expense']:.2f}"} for m in range(1, 13)
+    ]}
 
-    rows = db.execute(
-        select(
-            func.extract(
-                "month",
-                Transaction.transaction_date
-            ).label("month"),
-            Transaction.kind,
-            func.sum(Transaction.amount)
-        )
-        .where(
-            Transaction.transaction_date >= date(year, 1, 1),
-            Transaction.transaction_date < date(year + 1, 1, 1)
-        )
-        .group_by(
-            func.extract("month", Transaction.transaction_date),
-            Transaction.kind
-        )
-    ).all()
 
-    months = {
-        month: {"income": Decimal("0"), "expense": Decimal("0")}
-        for month in range(1, 13)
-    }
-
-    for month, kind, total in rows:
-        months[int(month)][kind] = total
-
-    return {
-        "year": year,
-        "months": [
-            {
-                "month": f"{year}-{month:02d}",
-                "income": f"{months[month]['income']:.2f}",
-                "expenses": f"{months[month]['expense']:.2f}"
-            }
-            for month in range(1, 13)
-        ]
-    }
-
-# v0.2 account and transfer routes
-app.include_router(accounts_router)
+@app.get("/transactions-ui", include_in_schema=False)
+def old_html_dashboard_disabled():
+    # Legacy standalone HTML never had an authentication flow. Do not serve it.
+    raise HTTPException(status_code=410, detail="Use GInfinity at http://127.0.0.1:3001")

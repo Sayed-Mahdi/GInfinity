@@ -17,3 +17,13 @@ __pycache__/
 .v02-backups/
 .pytest_cache/
 *.backup
+
+.v04-backups/
+
+.v041-backups/
+
+.auth-ui-backups/
+
+.auth-card-backups/
+
+.profile-menu-backups/

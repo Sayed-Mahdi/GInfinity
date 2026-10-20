@@ -1,9 +1,9 @@
 from alembic import context
 from backend.database import engine
 from backend.models import Base
-import backend.account_models  # noqa: F401 -- registers tables
+import backend.account_models  # noqa: F401
+import backend.user_models  # noqa: F401
 
-# Existing v0.1 `transactions` table is assumed to exist already.
 config = context.config
 
 
