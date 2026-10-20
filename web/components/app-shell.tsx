@@ -4,7 +4,7 @@ import {
   Activity, ArrowLeftRight, BarChart3, BriefcaseBusiness, ChevronLeft, ChevronRight,
   CircleHelp, Coins, FileUp, Command, Home, Menu, Moon, Search, Settings, Sparkles, Sun, Target,
   Wallet, X, LogOut,
-  Repeat2,
+  Repeat2, LayoutGrid,
 } from "lucide-react";
 import Link from "next/link";
 import { api, setSessionTokenGetter, type SignedInUser } from "@/lib/api";
@@ -16,14 +16,16 @@ const NAV = [
   { href: "/", text: "Overview", icon: Home },
   { href: "/accounts", text: "Accounts", icon: Wallet },
   { href: "/transactions", text: "Transactions", icon: ArrowLeftRight },
-  { href: "/imports", text: "Import Statement", icon: FileUp },
-  { href: "/subscriptions", text: "Subscriptions", icon: Repeat2 },
+  { href: "/g-suite", text: "G Suite", icon: LayoutGrid },
   { href: "/analytics", text: "Analytics", icon: BarChart3 },
   { href: "/budgets", text: "Budgets", icon: Coins },
   { href: "/goals", text: "Goals", icon: Target },
   { href: "/investments", text: "Investments", icon: BriefcaseBusiness },
-  { href: "/g-ai", text: "G AI", icon: Sparkles },
+  { href: "/g-ai", text: "Financial Intelligence", icon: Sparkles },
 ];
+
+const isSuiteNavActive = (href: string, pathname: string) =>
+  pathname === href || (href === "/g-suite" && (pathname === "/imports" || pathname === "/subscriptions"));
 
 type Theme = "dark" | "light";
 
@@ -40,6 +42,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [checkingSession, setCheckingSession] = useState(true);
   const [sessionError, setSessionError] = useState("");
   const isAuthPage = pathname.startsWith("/login") || pathname.startsWith("/signup");
+  const isFinancialIntelligence = pathname === "/g-ai";
 
   useEffect(() => {
     const saved = window.localStorage.getItem("ginfinity-theme");
@@ -121,7 +124,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className={`app-shell ${collapsed ? "is-collapsed" : ""}`}>
+    <div className={`app-shell ${collapsed ? "is-collapsed" : ""} ${isFinancialIntelligence ? "is-financial-intelligence" : ""}`}>
       {mobileOpen && <button className="scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
       <aside className={`sidebar ${mobileOpen ? "mobile-open" : ""}`} aria-label="Main navigation">
         <div className="brand-row">
@@ -133,7 +136,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <nav className="nav-links">
           {NAV.map(({ href, text, icon: Icon }) => (
-            <Link key={href} href={href} className={`nav-link ${pathname === href ? "active" : ""}`} title={collapsed ? text : undefined} aria-current={pathname === href ? "page" : undefined}>
+            <Link key={href} href={href} className={`nav-link ${isSuiteNavActive(href, pathname) ? "active" : ""}`} title={collapsed ? text : undefined} aria-current={pathname === href ? "page" : undefined}>
               <Icon size={19} strokeWidth={1.8}/><span>{text}</span>
               {pathname === href && <span className="nav-active-dot" />}
             </Link>
@@ -153,13 +156,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="topbar">
           <div className="top-left">
             <button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={21}/></button>
-            <span className="breadcrumb">{NAV.find(n => n.href === pathname)?.text || (pathname === "/settings" ? "Settings" : "Workspace")}</span>
+            <span className="breadcrumb">{NAV.find(n => n.href === pathname)?.text || (pathname === "/imports" ? "Import Statement" : pathname === "/subscriptions" ? "Subscriptions" : pathname === "/settings" ? "Settings" : "Workspace")}</span>
           </div>
           <div className="top-actions">
-            <form className="global-search" onSubmit={searchSubmit} role="search">
-              <Search size={17} aria-hidden="true"/><input value={search} onChange={e => setSearch(e.target.value)} aria-label="Search transactions" placeholder="Search transactions..." />
-              <kbd>↵</kbd>
-            </form>
+            {!isFinancialIntelligence && (
+              <form className="global-search" onSubmit={searchSubmit} role="search">
+                <Search size={17} aria-hidden="true"/><input value={search} onChange={e => setSearch(e.target.value)} aria-label="Search transactions" placeholder="Search transactions..." />
+                <kbd>↵</kbd>
+              </form>
+            )}
             <button className="theme-toggle" onClick={changeTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`} title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`} aria-pressed={ready ? theme === "light" : undefined}>
               {theme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}
             </button>

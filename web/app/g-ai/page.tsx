@@ -1,3 +1,188 @@
-import { Sparkles } from "lucide-react";
-import { ComingSoon } from "@/components/coming-soon";
-export default function GAIPage(){return <ComingSoon section="Meet G." subtitle="A financial assistant, built for clarity." icon={<Sparkles size={29}/>} description="G will explain your finances using verified account and transaction data, with clear source references and user-controlled memory. AI inference and personal recommendations have not been connected yet."/>}
+"use client";
+
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { ArrowUpRight, ArrowUp, Check, Clipboard, Paperclip, Sparkles, Trash2, UserRound } from "lucide-react";
+import Link from "next/link";
+import { request } from "@/lib/api";
+
+type Turn = {
+  role: "user" | "assistant";
+  content: string;
+  mode?: "quick" | "instant" | "local_ai";
+  duration_ms?: number;
+};
+
+type AIReply = {
+  answer: string;
+  period: string;
+  verified: { income: string; expenses: string; net_cash_flow: string; recorded_transactions: number } | null;
+  model: string;
+  note: string;
+  mode: "quick" | "instant" | "local_ai";
+  duration_ms: number;
+};
+
+const SUGGESTIONS = [
+  "How much did I spend this month?",
+  "What are my biggest expense categories?",
+];
+
+function currentMonth() {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function renderAnswer(content: string) {
+  return content.split(/(\*\*[^*]+\*\*)/g).map((part, index) =>
+    part.startsWith("**") && part.endsWith("**")
+      ? <strong key={index}>{part.slice(2, -2)}</strong>
+      : <span key={index}>{part}</span>
+  );
+}
+
+export default function FinancialIntelligencePage() {
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [draft, setDraft] = useState("");
+  const [thinking, setThinking] = useState(false);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState<number | null>(null);
+  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [turns, thinking]);
+
+  async function submit(message: string) {
+    const question = message.trim();
+    if (!question || thinking) return;
+    const history = turns.slice(-6);
+    setTurns(previous => [...previous, { role: "user" as const, content: question }]);
+    setDraft("");
+    setError("");
+    setThinking(true);
+    try {
+      const reply = await request<AIReply>("/api/g/chat", {
+        method: "POST",
+        body: JSON.stringify({ message: question, month: currentMonth(), history }),
+      });
+      setTurns(previous => [...previous, {
+        role: "assistant" as const,
+        content: reply.answer,
+        mode: reply.mode,
+        duration_ms: reply.duration_ms,
+      }]);
+    } catch (exc) {
+      setError(exc instanceof Error ? exc.message : "G couldn't respond. Please try again.");
+    } finally {
+      setThinking(false);
+      inputRef.current?.focus();
+    }
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void submit(draft);
+  }
+
+  function newChat() {
+    if (thinking) return;
+    setTurns([]);
+    setDraft("");
+    setError("");
+    setCopied(null);
+    inputRef.current?.focus();
+  }
+
+  async function copyAnswer(content: string, index: number) {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopied(index);
+    } catch {
+      setError("Couldn't copy this answer. Please select the text instead.");
+    }
+  }
+
+  return (
+    <div className="page-stack g-ai-page gi-v074-page">
+      <section className="g-ai-chat-panel" aria-label="Financial Intelligence conversation">
+        <header className="gi-v074-header">
+          <div className="gi-v074-brand">
+            <Sparkles size={22} aria-hidden="true" className="gi-v074-brand-spark" />
+            <span>Financial Intelligence</span>
+          </div>
+          {turns.length > 0 && (
+            <button type="button" onClick={newChat} disabled={thinking} className="gi-v074-newchat">
+              <Trash2 size={15} aria-hidden="true" /> New chat
+            </button>
+          )}
+        </header>
+
+        <div className="g-ai-thread" role="log" aria-live="polite" aria-label="Conversation">
+          {turns.length === 0 && (
+            <div className="g-ai-empty">
+              <div className="g-ai-monogram" aria-hidden="true"><span>∞</span></div>
+              <h1>How can I help?</h1>
+              <div className="g-ai-prompts">
+                {SUGGESTIONS.map(question => (
+                  <button type="button" key={question} onClick={() => void submit(question)} disabled={thinking}>
+                    <span>{question}</span><ArrowUpRight size={17} aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {turns.map((turn, index) => (
+            <div className={`g-ai-message g-ai-${turn.role}`} key={index}>
+              <div className="g-ai-message-avatar" aria-hidden="true">
+                {turn.role === "assistant" ? <Sparkles size={17} /> : <UserRound size={17} />}
+              </div>
+              <div className="g-ai-message-content">
+                <span>{turn.role === "assistant" ? "G" : "You"}</span>
+                <p>{turn.role === "assistant" ? renderAnswer(turn.content) : turn.content}</p>
+                {turn.role === "assistant" && (
+                  <div className="g-ai-answer-tools">
+                    <span>{turn.mode === "quick" ? "Instant reply" : turn.mode === "instant" ? "Verified calculation" : "Local AI"}
+                      {typeof turn.duration_ms === "number" ? ` · ${(turn.duration_ms / 1000).toFixed(1)}s` : ""}
+                    </span>
+                    <button type="button" onClick={() => void copyAnswer(turn.content, index)} title="Copy answer">
+                      {copied === index ? <Check size={14} /> : <Clipboard size={14} />}
+                      {copied === index ? "Copied" : "Copy"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+
+          {thinking && (
+            <div className="g-ai-message g-ai-assistant">
+              <div className="g-ai-message-avatar" aria-hidden="true"><Sparkles size={17}/></div>
+              <div className="g-ai-message-content">
+                <span>G</span>
+                <p className="g-ai-thinking"><span className="g-ai-working-dots" aria-hidden="true"><i/><i/><i/></span> Thinking…</p>
+              </div>
+            </div>
+          )}
+          <div ref={bottomRef}/>
+        </div>
+
+        {error && <div className="g-ai-error" role="alert">{error}</div>}
+        <div className="gi-v074-compose-wrap">
+          <form className="g-ai-compose" onSubmit={onSubmit}>
+            <Link href="/imports" className="gi-v074-attachment" aria-label="Go to Import Statement" title="Import a bank statement">
+              <Paperclip size={21}/>
+            </Link>
+            <label htmlFor="g-question" className="sr-only">Ask G a financial question</label>
+            <textarea id="g-question" ref={inputRef} rows={1} maxLength={600} value={draft}
+              onChange={event => setDraft(event.target.value)}
+              onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void submit(draft); } }}
+              placeholder="Ask G about your finances…" disabled={thinking}/>
+            <button type="submit" disabled={thinking || !draft.trim()} aria-label="Send message"><ArrowUp size={22}/></button>
+          </form>
+        </div>
+      </section>
+    </div>
+  );
+}

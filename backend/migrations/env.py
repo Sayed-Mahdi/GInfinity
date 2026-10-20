@@ -4,6 +4,7 @@ from backend.models import Base
 import backend.account_models  # noqa: F401
 import backend.user_models
 import backend.import_models
+import backend.receipt_models  # noqa: F401
 import backend.subscription_models  # noqa: F401  # noqa: F401  # noqa: F401
 
 config = context.config

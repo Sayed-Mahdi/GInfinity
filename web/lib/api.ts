@@ -17,6 +17,29 @@ export interface ImportResult {
   imported: number; duplicate_skipped: number; account_id: number; message: string;
 }
 
+
+
+export interface ReceiptLineItem {
+  name: string;
+  quantity: string | null;
+  price: string | null;
+}
+
+export interface SmartReceiptPreviewFields {
+  merchant: string; purchase_date: string; total: string; tax: string; category: string;
+  items: ReceiptLineItem[];
+}
+export interface ReceiptPreview {
+  sha256: string; already_saved: boolean; suggestions: SmartReceiptPreviewFields;
+  extraction_notice: string; has_text: boolean; notice: string;
+}
+export interface ReceiptMatch { id: number; date: string; description: string; amount: string; category: string; }
+export interface SavedReceipt {
+  id: number; merchant: string; purchase_date: string; total: string;
+  tax: string | null; category: string; note: string | null;
+  transaction_id: number | null; created_at: string; items: ReceiptLineItem[];
+}
+
 export interface SignedInUser { id: number; email: string; display_name: string }
 
 // Clerk's getToken() is registered inside AppShell once ClerkProvider is ready.
@@ -61,7 +84,34 @@ export async function request<T>(path: string, options?: RequestInit): Promise<T
   return response.json() as Promise<T>;
 }
 
+export async function fetchSmartReceiptFile(id: number): Promise<Blob> {
+  if (!getSessionToken) throw new Error("Authentication is still initializing.");
+  const token = await getSessionToken();
+  if (!token) throw new Error("Please sign in to GInfinity.");
+
+  const response = await fetch(`/api/receipts/${id}/file`, {
+    cache: "no-store",
+    credentials: "same-origin",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!response.ok) {
+    let message = `Unable to open receipt (${response.status}).`;
+    try {
+      const result = await response.json();
+      if (typeof result.detail === "string") message = result.detail;
+    } catch { /* Keep default message. */ }
+    throw new Error(message);
+  }
+  return response.blob();
+}
+
 export const api = {
+  previewSmartReceipt: (body: FormData) => request<ReceiptPreview>('/api/receipts/preview', { method: 'POST', body }),
+  smartReceiptMatches: (amount: string, purchaseDate: string) => request<ReceiptMatch[]>(`/api/receipts/matches?amount=${encodeURIComponent(amount)}&purchase_date=${encodeURIComponent(purchaseDate)}`),
+  listSmartReceipts: () => request<SavedReceipt[]>('/api/receipts'),
+  saveSmartReceipt: (body: FormData) => request<SavedReceipt>('/api/receipts', { method: 'POST', body }),
+  deleteSmartReceipt: (id: number) => request<{ message: string }>(`/api/receipts/${id}`, { method: 'DELETE' }),
   me: () => request<SignedInUser>('/api/auth/me'),
   summary: (month?: string) => request<FinancialSummary>(`/api/summary${month ? `?month=${encodeURIComponent(month)}` : ''}`),
   transactions: (month?: string) => request<Transaction[]>(`/api/transactions${month ? `?month=${encodeURIComponent(month)}` : ''}`),

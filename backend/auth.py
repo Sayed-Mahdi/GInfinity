@@ -75,7 +75,7 @@ def verify_clerk_token(token: str) -> dict:
 
     allowed = {
         origin.strip().rstrip('/') for origin in
-        os.environ.get('CLERK_ALLOWED_ORIGINS', 'http://127.0.0.1:3001,http://localhost:3001').split(',')
+        os.environ.get('CLERK_ALLOWED_ORIGINS', 'http://127.0.0.1:3000,http://localhost:3000').split(',')
         if origin.strip()
     }
     if claims.get('azp') not in allowed:
