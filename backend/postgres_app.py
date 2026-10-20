@@ -14,8 +14,10 @@ from sqlalchemy import func, select
 
 from backend.auth import DB, CurrentUser, router as auth_router
 from backend.accounts_api import router as accounts_router, validate_account
+from backend.imports_api import router as imports_router
+from backend.subscriptions_api import router as subscriptions_router
 from backend.models import Transaction
-from backend import account_models, user_models  # noqa: F401 - ORM metadata
+from backend import account_models, user_models, import_models, subscription_models  # noqa: F401 - ORM metadata
 
 app = FastAPI(title="GInfinity Financial API", version="0.4.0")
 
@@ -32,6 +34,8 @@ async def require_write_intent(request: Request, call_next):
 
 app.include_router(auth_router)
 app.include_router(accounts_router)
+app.include_router(imports_router)
+app.include_router(subscriptions_router)
 
 
 class TransactionCreate(BaseModel):

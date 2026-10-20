@@ -2,7 +2,9 @@ from alembic import context
 from backend.database import engine
 from backend.models import Base
 import backend.account_models  # noqa: F401
-import backend.user_models  # noqa: F401
+import backend.user_models
+import backend.import_models
+import backend.subscription_models  # noqa: F401  # noqa: F401  # noqa: F401
 
 config = context.config
 

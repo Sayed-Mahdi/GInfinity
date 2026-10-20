@@ -2,8 +2,9 @@
 
 import {
   Activity, ArrowLeftRight, BarChart3, BriefcaseBusiness, ChevronLeft, ChevronRight,
-  CircleHelp, Coins, Command, Home, Menu, Moon, Search, Settings, Sparkles, Sun, Target,
+  CircleHelp, Coins, FileUp, Command, Home, Menu, Moon, Search, Settings, Sparkles, Sun, Target,
   Wallet, X, LogOut,
+  Repeat2,
 } from "lucide-react";
 import Link from "next/link";
 import { api, setSessionTokenGetter, type SignedInUser } from "@/lib/api";
@@ -15,6 +16,8 @@ const NAV = [
   { href: "/", text: "Overview", icon: Home },
   { href: "/accounts", text: "Accounts", icon: Wallet },
   { href: "/transactions", text: "Transactions", icon: ArrowLeftRight },
+  { href: "/imports", text: "Import Statement", icon: FileUp },
+  { href: "/subscriptions", text: "Subscriptions", icon: Repeat2 },
   { href: "/analytics", text: "Analytics", icon: BarChart3 },
   { href: "/budgets", text: "Budgets", icon: Coins },
   { href: "/goals", text: "Goals", icon: Target },

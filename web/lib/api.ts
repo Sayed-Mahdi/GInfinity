@@ -3,6 +3,20 @@ import type {
   Transaction, TransactionInput, Transfer, TransferInput,
 } from './types';
 
+export interface ImportRow {
+  index: number; date: string; description: string; amount: string;
+  kind: "income" | "expense"; category: string; fingerprint: string;
+  error: string | null; needs_review: boolean; duplicate: boolean;
+}
+export interface ImportPreview {
+  sha256: string; account_id: number; sign: "positive_income" | "positive_expense";
+  rows: ImportRow[]; eligible: number; duplicates: number; review: number;
+  invalid: number; notice: string;
+}
+export interface ImportResult {
+  imported: number; duplicate_skipped: number; account_id: number; message: string;
+}
+
 export interface SignedInUser { id: number; email: string; display_name: string }
 
 // Clerk's getToken() is registered inside AppShell once ClerkProvider is ready.
@@ -23,7 +37,7 @@ export async function request<T>(path: string, options?: RequestInit): Promise<T
       credentials: 'same-origin',
       ...options,
       headers: {
-        ...(options?.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(options?.body && !(options.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
         ...((options?.method || 'GET').toUpperCase() !== 'GET' ? { 'X-GInfinity-Intent': '1' } : {}),
         ...(options?.headers || {}),
         Authorization: `Bearer ${token}`,
@@ -59,5 +73,7 @@ export const api = {
   updateTransaction: (id: number, data: TransactionInput) => request<Transaction>(`/api/transactions/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteTransaction: (id: number) => request<{ message: string }>(`/api/transactions/${id}`, { method: 'DELETE' }),
   createAccount: (data: AccountInput) => request<Account>('/api/accounts', { method: 'POST', body: JSON.stringify(data) }),
+  previewImport: (body: FormData) => request<ImportPreview>('/api/imports/preview', { method: 'POST', body }),
+  commitImport: (body: FormData) => request<ImportResult>('/api/imports/commit', { method: 'POST', body }),
   createTransfer: (data: TransferInput) => request<Transfer>('/api/transfers', { method: 'POST', body: JSON.stringify(data) }),
 };
