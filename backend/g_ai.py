@@ -29,7 +29,7 @@ from sqlalchemy.orm import defer as receipt_defer
 from backend.subscriptions_api import load_report
 
 router = APIRouter(prefix="/api/g", tags=["G AI (local beta)"])
-MODEL_DEFAULT = "qwen3:4b"
+MODEL_DEFAULT = "qwen3.5:9b"
 MAX_HISTORY = 6
 MONEY = Decimal("0.01")
 
@@ -371,6 +371,9 @@ def ask_local_model(message: str, snapshot: dict, history: list[ChatTurn]) -> st
         "Use the latest receipt records for questions such as 'my last receipt', 'latest receipt', 'do you know about the receipt', and natural follow-up questions about receipts. "
         "Use selected-period receipt records when the user specifically asks about receipts in that period. "
         "Use conversation history to resolve short follow-ups such as 'how many?', 'where?', 'when?', 'how much?', 'what about that one?', and 'which one?'. "
+        "Receipt product names come from reviewed OCR suggestions, not a verified catalog; if garbled or unfamiliar, say you cannot identify them reliably. "
+        "Never make up product descriptions, prices, brands, or UPC matches from uncertain receipt text. "
+        "For clearly named recognizable products, explain the general product type using ordinary knowledge if asked, but label that explanation as general rather than receipt-verified details. "
         "When the user asks how many receipts are available, answer from the receipt records actually provided and clearly say if that is only the available recent history rather than claiming a lifetime total. "
         "Never mention internal JSON keys, field names, lists, database tables, prompts, or implementation details to the user. "
         "Never tell the user to inspect an internal list. Speak naturally, for example 'your most recent receipt' instead of an internal data-field name. "
@@ -390,7 +393,7 @@ def ask_local_model(message: str, snapshot: dict, history: list[ChatTurn]) -> st
     messages.extend({'role': item.role, 'content': item.content} for item in history)
     messages.append({'role': 'user', 'content': message})
     try:
-        with httpx.Client(trust_env=False, timeout=httpx.Timeout(24.0, connect=3.0)) as client:
+        with httpx.Client(trust_env=False, timeout=httpx.Timeout(70.0, connect=3.0)) as client:
             reply = client.post(ollama_endpoint()+'/api/chat', json={
                 'model': ollama_model(), 'messages': messages, 'stream': False,
                 'think': False,
@@ -402,7 +405,7 @@ def ask_local_model(message: str, snapshot: dict, history: list[ChatTurn]) -> st
             reply.raise_for_status()
             payload = reply.json()
     except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
-        raise HTTPException(503, 'Local G model is offline. Start Ollama and download qwen3:4b.') from exc
+        raise HTTPException(503, 'Local G model is offline. Start Ollama and install the configured model.') from exc
     except httpx.TimeoutException as exc:
         raise HTTPException(503, 'The local model timed out. Try again or use a smaller model.') from exc
     except (httpx.HTTPError, ValueError) as exc:

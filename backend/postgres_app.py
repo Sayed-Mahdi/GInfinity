@@ -17,6 +17,7 @@ from backend.accounts_api import router as accounts_router, validate_account
 from backend.imports_api import router as imports_router
 from backend.subscriptions_api import router as subscriptions_router
 from backend.g_ai import router as g_router
+from backend.g_voice import router as voice_router
 from backend.receipts_api import router as receipts_router
 from backend.models import Transaction
 from backend import account_models, user_models, import_models, subscription_models, receipt_models  # noqa: F401 - ORM metadata
@@ -39,6 +40,7 @@ app.include_router(accounts_router)
 app.include_router(imports_router)
 app.include_router(subscriptions_router)
 app.include_router(g_router)
+app.include_router(voice_router)
 app.include_router(receipts_router)
 
 

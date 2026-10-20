@@ -821,3 +821,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
 @media(prefers-reduced-motion:reduce) {
   .gi-v074-page *, .gi-v074-page *::before, .gi-v074-page *::after {scroll-behavior:auto!important;animation:none!important;transition:none!important;}
 }
+
+/* G AI voice control: minimal monochrome treatment respecting existing theme. */
+.gi-v074-page .g-ai-compose .gi-voice-mic {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px; flex: 0 0 42px; border: 1px solid rgba(195,204,219,.24);
+  background: transparent; color: #cdd5e0; border-radius: 12px; cursor: pointer;
+}
+.gi-v074-page .g-ai-compose .gi-voice-mic:hover:not(:disabled) {
+  background: rgba(207,217,230,.10); color: #fff;
+}
+.gi-v074-page .g-ai-compose .gi-voice-mic-active {
+  color: #fff; border-color: #e68f8f; background: rgba(201,79,79,.24);
+  animation: gi-voice-pulse 1.25s infinite;
+}
+.gi-v074-page .g-ai-compose .gi-voice-mic:disabled { opacity: .5; cursor: not-allowed; }
+.gi-voice-status { padding: 5px 12px 9px; color: #d3dae5; font-size: 12px; }
+@keyframes gi-voice-pulse { 50% { box-shadow: 0 0 0 4px rgba(201,79,79,.12); } }
+:root[data-theme="light"] .gi-v074-page .g-ai-compose .gi-voice-mic { color: #4b5361; border-color: #cfd5df; }
+:root[data-theme="light"] .gi-v074-page .g-ai-compose .gi-voice-mic-active { color: #a1232d; background: #fff0f0; border-color: #d98d91; }
+:root[data-theme="light"] .gi-voice-status { color: #4b5361; }
+@media (prefers-reduced-motion: reduce) { .gi-v074-page .g-ai-compose .gi-voice-mic-active { animation: none; } }

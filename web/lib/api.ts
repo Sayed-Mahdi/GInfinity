@@ -31,13 +31,13 @@ export interface SmartReceiptPreviewFields {
 }
 export interface ReceiptPreview {
   sha256: string; already_saved: boolean; suggestions: SmartReceiptPreviewFields;
-  extraction_notice: string; has_text: boolean; notice: string;
+  extraction_notice: string; has_text: boolean; notice: string; warnings?: string[];
 }
 export interface ReceiptMatch { id: number; date: string; description: string; amount: string; category: string; }
 export interface SavedReceipt {
   id: number; merchant: string; purchase_date: string; total: string;
   tax: string | null; category: string; note: string | null;
-  transaction_id: number | null; created_at: string; items: ReceiptLineItem[];
+  transaction_id: number | null; created_at: string; items: ReceiptLineItem[]; has_file?: boolean;
 }
 
 export interface SignedInUser { id: number; email: string; display_name: string }
@@ -67,7 +67,7 @@ export async function request<T>(path: string, options?: RequestInit): Promise<T
       },
     });
   } catch {
-    throw new Error('Cannot connect to GInfinity. Check FastAPI on port 8002 and Next.js on port 3001.');
+    throw new Error('Cannot connect to GInfinity. Check FastAPI on port 8002 and Next.js on port 3000.');
   }
   if (!response.ok) {
     let reason = `Request failed (${response.status})`;
@@ -111,6 +111,8 @@ export const api = {
   smartReceiptMatches: (amount: string, purchaseDate: string) => request<ReceiptMatch[]>(`/api/receipts/matches?amount=${encodeURIComponent(amount)}&purchase_date=${encodeURIComponent(purchaseDate)}`),
   listSmartReceipts: () => request<SavedReceipt[]>('/api/receipts'),
   saveSmartReceipt: (body: FormData) => request<SavedReceipt>('/api/receipts', { method: 'POST', body }),
+  updateSmartReceiptItems: (id: number, items: ReceiptLineItem[]) => request<SavedReceipt>(`/api/receipts/${id}/items`, { method: 'PATCH', body: JSON.stringify({ items }) }),
+  attachSmartReceiptFile: (id: number, body: FormData) => request<SavedReceipt>(`/api/receipts/${id}/file`, { method: 'PATCH', body }),
   deleteSmartReceipt: (id: number) => request<{ message: string }>(`/api/receipts/${id}`, { method: 'DELETE' }),
   me: () => request<SignedInUser>('/api/auth/me'),
   summary: (month?: string) => request<FinancialSummary>(`/api/summary${month ? `?month=${encodeURIComponent(month)}` : ''}`),

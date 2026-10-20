@@ -1,7 +1,7 @@
-"""Review-first local receipt scanner, separate from the transaction ledger.
+"""Review-first local receipt scanner with optional on-device vision recognition.
 
-Never writes a Transaction. No uploaded bytes or OCR text stored on disk or in DB.
-OCR is optional: Tesseract for images and poppler for PDFs, only on the local machine.
+Users explicitly choose whether to create an income/expense. Only reviewed facts
+and the original uploaded image/PDF are stored after saving.
 """
 from datetime import date, datetime, timedelta
 from decimal import Decimal
@@ -25,6 +25,7 @@ from backend.imports_api import detect_category
 from backend.models import Transaction
 from backend.receipt_models import SmartReceipt
 from backend.receipt_items import extract_items
+from backend.receipt_vision import recognize_receipt
 
 router = APIRouter(prefix='/api/receipts', tags=['Smart Receipts'])
 MAX_BYTES = 5 * 1024 * 1024
@@ -164,7 +165,7 @@ def parse_receipt(text: str) -> dict:
     skip = re.compile(r'^(?:\d|TEL|PHONE|FAX|WWW\.|HTTP|RECEIPT|INVOICE|ORDER|THANK|WELCOME|DATE|TIME|TAX)', re.I)
     for line in lines[:10]:
         if not skip.search(line) and len(line) >= 3 and not re.search(r'\d{4,}', line):
-            merchant = line[:120]
+            merchant = re.sub(r'[^\w)&. -]+$', '', line).strip(' >{<*:.- ')[:120]
             break
 
     purchase_date = ''
@@ -264,6 +265,92 @@ def parse_receipt(text: str) -> dict:
             'items': extract_items(text, total)}
 
 
+
+def _clean_money(value) -> str:
+    if value is None or isinstance(value, bool):
+        return ''
+    raw = str(value).strip().replace('$', '').replace(',', '')
+    if not re.fullmatch(r'\d{1,12}(?:\.\d{1,2})?', raw):
+        return ''
+    number = Decimal(raw)
+    return f'{number:.2f}' if number.is_finite() and number > 0 else ''
+
+
+def _date_from_vision(value) -> str:
+    if not isinstance(value, str):
+        return ''
+    raw = value.strip()
+    try:
+        parsed = date.fromisoformat(raw)
+    except ValueError:
+        return ''
+    return parsed.isoformat() if 2000 <= parsed.year <= date.today().year + 1 else ''
+
+
+def merge_visual_details(ocr: dict, visual: dict) -> tuple[dict, list[str]]:
+    """Treat visual output as untrusted suggestions, never an automatic ledger import."""
+    merged = dict(ocr)
+    warnings: list[str] = []
+    if not isinstance(visual, dict) or not visual:
+        return merged, warnings
+
+    visual_date = _date_from_vision(visual.get('purchase_date'))
+    if visual_date:
+        if merged.get('purchase_date') and merged['purchase_date'] != visual_date:
+            warnings.append('OCR and vision disagree about the date; check the image.')
+        else:
+            merged['purchase_date'] = visual_date
+    merchant = visual.get('merchant')
+    if isinstance(merchant, str) and 2 <= len(merchant.strip()) <= 120:
+        candidate = re.sub(r'[^\w)&. -]+$', '', merchant).strip(' >{<*:.- ')
+        if candidate and (not merged.get('merchant') or len(merged['merchant'].split()) > 4 or
+                          any(ch in merged['merchant'] for ch in '<>{}')):
+            merged['merchant'] = candidate
+    for key in ('total', 'tax'):
+        money = _clean_money(visual.get(key))
+        if not money:
+            continue
+        if not merged.get(key):
+            merged[key] = money
+        elif merged[key] != money:
+            warnings.append(f'OCR and vision disagree about {key}; verify the amount.')
+    cleaned_items: list[dict] = []
+    for raw in visual.get('items', []) if isinstance(visual.get('items'), list) else []:
+        if not isinstance(raw, dict):
+            continue
+        name = raw.get('name')
+        if not isinstance(name, str):
+            continue
+        name = re.sub(r'\s+', ' ', name).strip(' -.:#')[:160]
+        if len(name) < 2 or not re.search(r'[A-Za-z]{2}', name):
+            continue
+        # Treat vision mistakes like SUBTOTAL or TEND as non-products.
+        if re.search(r'\b(?:subtotal|total|tax|tend|tender|change|cash|payment|debit|credit|balance)\b', name, re.I):
+            continue
+        price = _clean_money(raw.get('price'))
+        if not price:
+            continue
+        if merged.get('total') and Decimal(price) > Decimal(merged['total']):
+            continue
+        quantity = raw.get('quantity', 1)
+        try:
+            qty = Decimal(str(quantity or 1))
+        except Exception:
+            qty = Decimal(1)
+        if not qty.is_finite() or not Decimal('0.01') <= qty <= Decimal('10000'):
+            qty = Decimal(1)
+        cleaned_items.append({'name': name, 'quantity': str(qty), 'price': price})
+        if len(cleaned_items) == 80:
+            break
+    if cleaned_items:
+        merged['items'] = cleaned_items
+    if not merged.get('purchase_date'):
+        warnings.append('Purchase date could not be confirmed. Enter it manually.')
+    if not merged.get('items'):
+        warnings.append('No reliable product names detected; add them manually if needed.')
+    return merged, warnings
+
+
 class ReceiptLineItem(BaseModel):
     name: str = Field(min_length=2, max_length=160)
     price: Decimal | None = Field(default=None, ge=0, max_digits=18, decimal_places=2)
@@ -291,6 +378,7 @@ def serialize_receipt(receipt: SmartReceipt) -> dict:
         'category': receipt.category, 'note': receipt.note,
         'transaction_id': receipt.transaction_id,
         'items': receipt.items or [],
+        'has_file': bool(receipt.file_mime),
         'created_at': receipt.created_at.isoformat(),
     }
 
@@ -300,11 +388,26 @@ async def preview_receipt(file: Annotated[UploadFile, File(...)], db: DB, user: 
     content, kind = await read_upload(file)
     digest = sha256(content).hexdigest()
     existing = db.scalar(select(SmartReceipt.id).where(SmartReceipt.user_id == user.id, SmartReceipt.sha256 == digest))
-    text, notice = extract_text(content, kind)
-    suggestions = parse_receipt(text)
+    # OCR and model inference are CPU/GPU-heavy: do not block the FastAPI event loop.
+    import asyncio
+    text, notice = await asyncio.to_thread(extract_text, content, kind)
+    base = parse_receipt(text)
+    visual_text, visual, warnings = await asyncio.to_thread(recognize_receipt, content, kind)
+    if visual_text:
+        visual_base = parse_receipt(visual_text)
+        for key in ('merchant', 'purchase_date', 'total', 'tax'):
+            if not base.get(key) and visual_base.get(key):
+                base[key] = visual_base[key]
+        if visual_base.get('items') and not base.get('items'):
+            base['items'] = visual_base['items']
+    suggestions, field_warnings = merge_visual_details(base, visual)
+    warnings.extend(field_warnings)
+    if visual_text or visual:
+        notice = 'Local vision AI suggestions are approximate; verify every field and product before saving.'
     return {'sha256': digest, 'already_saved': existing is not None, 'suggestions': suggestions,
-            'extraction_notice': notice,
-            'has_text': bool(text.strip()), 'notice': 'Suggestions require your review. No transaction is created.'}
+            'extraction_notice': notice, 'warnings': warnings,
+            'has_text': bool(text.strip() or visual_text or visual),
+            'notice': 'Suggestions require your review. No transaction is created unless you select Expense or Income.'}
 
 
 @router.get('')
@@ -406,6 +509,24 @@ async def save_receipt(data: Annotated[str, Form(...)], file: Annotated[UploadFi
     return serialize_receipt(receipt)
 
 
+class ReceiptItemsUpdate(BaseModel):
+    """Correct previously reviewed product names without changing the ledger."""
+    items: list[ReceiptLineItem] = Field(default_factory=list, max_length=80)
+
+
+@router.patch('/{receipt_id}/items')
+def update_receipt_items(receipt_id: int, payload: ReceiptItemsUpdate, db: DB, user: CurrentUser):
+    receipt = db.scalar(select(SmartReceipt).where(
+        SmartReceipt.id == receipt_id, SmartReceipt.user_id == user.id
+    ))
+    if receipt is None:
+        raise HTTPException(404, 'Receipt not found.')
+    receipt.items = [item.model_dump(mode='json', exclude_none=True) for item in payload.items]
+    db.commit()
+    db.refresh(receipt)
+    return serialize_receipt(receipt)
+
+
 @router.get('/{receipt_id}/file')
 def get_receipt_file(receipt_id: int, db: DB, user: CurrentUser):
     receipt = db.scalar(select(SmartReceipt).where(
@@ -445,6 +566,29 @@ def get_receipt_file(receipt_id: int, db: DB, user: CurrentUser):
             'Content-Security-Policy': 'sandbox',
         }
     )
+
+
+@router.patch('/{receipt_id}/file')
+async def attach_old_receipt_file(receipt_id: int, file: Annotated[UploadFile, File(...)], db: DB, user: CurrentUser):
+    """Restore an older receipt's original only when its SHA-256 matches exactly."""
+    receipt = db.scalar(select(SmartReceipt).where(
+        SmartReceipt.id == receipt_id, SmartReceipt.user_id == user.id
+    ))
+    if receipt is None:
+        raise HTTPException(404, 'Receipt not found.')
+    if receipt.file_content:
+        raise HTTPException(409, 'This receipt already has its original file.')
+    content, kind = await read_upload(file)
+    if sha256(content).hexdigest() != receipt.sha256:
+        raise HTTPException(409, 'This file is different from the original scanned receipt.')
+    receipt.file_content = content
+    receipt.file_mime = {
+        'jpeg': 'image/jpeg', 'png': 'image/png',
+        'webp': 'image/webp', 'pdf': 'application/pdf',
+    }[kind]
+    db.commit()
+    db.refresh(receipt)
+    return serialize_receipt(receipt)
 
 
 @router.delete('/{receipt_id}')

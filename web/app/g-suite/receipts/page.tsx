@@ -30,6 +30,9 @@ export default function SmartReceiptsPage() {
   const [matches, setMatches] = useState<ReceiptMatch[]>([]);
   const [receipts, setReceipts] = useState<SavedReceipt[]>([]);
   const [viewing, setViewing] = useState<SavedReceipt | null>(null);
+  const [editingItems, setEditingItems] = useState(false);
+  const [savedItemDraft, setSavedItemDraft] = useState<ReceiptLineItem[]>([]);
+  const [savingItems, setSavingItems] = useState(false);
   const [fileUrl, setFileUrl] = useState("");
   const [fileMime, setFileMime] = useState("");
   const [viewerBusy, setViewerBusy] = useState(false);
@@ -61,6 +64,8 @@ export default function SmartReceiptsPage() {
 
   useEffect(() => {
     if (!viewing) return;
+    setSavedItemDraft(viewing.items ?? []);
+    setEditingItems(false);
     if (dialogRef.current && !dialogRef.current.open) dialogRef.current.showModal();
 
     let active = true;
@@ -200,6 +205,37 @@ export default function SmartReceiptsPage() {
     finally { setBusy(false); }
   }
 
+  async function restoreOriginalFile(event: ChangeEvent<HTMLInputElement>) {
+    const selected = event.target.files?.[0];
+    event.target.value = "";
+    if (!viewing || !selected) return;
+    setViewerBusy(true); setViewerError("");
+    try {
+      const body = new FormData();
+      body.append("file", selected);
+      const updated = await api.attachSmartReceiptFile(viewing.id, body);
+      setReceipts(old => old.map(item => item.id === updated.id ? updated : item));
+      setViewing(updated);
+      setNotice("Original receipt file restored.");
+    } catch (exc) {
+      setViewerError(exc instanceof Error ? exc.message : "Couldn't restore original receipt.");
+    } finally { setViewerBusy(false); }
+  }
+
+  async function saveItemCorrections() {
+    if (!viewing || savingItems) return;
+    setSavingItems(true); setViewerError("");
+    try {
+      const result = await api.updateSmartReceiptItems(viewing.id, savedItemDraft);
+      setReceipts(old => old.map(item => item.id === result.id ? result : item));
+      setViewing(result);
+      setEditingItems(false);
+      setNotice("Product corrections saved. G will use the updated names.");
+    } catch (exc) {
+      setViewerError(exc instanceof Error ? exc.message : "Couldn't update the products.");
+    } finally { setSavingItems(false); }
+  }
+
   async function remove(receipt: SavedReceipt) {
     if (!window.confirm(`Delete saved receipt details for ${receipt.merchant}? The bank transaction will not be deleted.`)) return;
     setError(""); setNotice("");
@@ -239,7 +275,7 @@ export default function SmartReceiptsPage() {
             {busy ? "Reading receipt…" : "Extract details"}<ArrowRight size={17}/>
           </button>
         </form>
-        <div className={styles.privacy}><ShieldCheck size={18}/><p><strong>Local and private.</strong> Extraction runs using tools installed in Ubuntu. The original upload is discarded after processing; only details you confirm are saved.</p></div>
+        <div className={styles.privacy}><ShieldCheck size={18}/><p><strong>Local and private.</strong> Extraction runs using tools installed in Ubuntu. Your image or PDF is saved locally only when you approve the receipt. Review all AI suggestions before saving.</p></div>
       </section>
 
       <section className={styles.panel} aria-labelledby="review-heading">
@@ -373,7 +409,7 @@ export default function SmartReceiptsPage() {
             aria-label={`Open saved receipt from ${receipt.merchant}`}
             style={{ background: "transparent", border: 0, padding: 0, color: "inherit", textAlign: "left", cursor: "pointer" }}>
             <strong>{receipt.merchant}</strong>
-            <span>{receipt.purchase_date} · {receipt.category} · View receipt</span>
+            <span>{receipt.purchase_date} · {receipt.category} · {receipt.has_file ? "View receipt" : "View saved details (original unavailable)"}</span>
           </button>
           <div className={styles.savedAmount}><strong>{money(receipt.total)}</strong><span>{receipt.transaction_id ? <><Link2 size={12}/> Linked to transaction</> : "Receipt only · no expense added"}</span></div>
           <button className={styles.delete} type="button" onClick={() => remove(receipt)} aria-label={`Delete receipt for ${receipt.merchant}`} title="Delete saved details"><Trash2 size={17}/></button>
@@ -398,7 +434,42 @@ export default function SmartReceiptsPage() {
         </button>
       </div>
       <p>{viewing.purchase_date} · {viewing.category} · {money(viewing.total)}</p>
-      {viewing.items?.length > 0 && <section style={{ marginBottom: 20 }}>
+      {!viewing.has_file && <label style={{ display: "block", margin: "12px 0", fontSize: 13 }}>
+        Older receipt: original image unavailable. To restore it, select the exact file you scanned originally.
+        <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf"
+          disabled={viewerBusy} onChange={event => void restoreOriginalFile(event)}
+          style={{ display: "block", marginTop: 8 }}/>
+      </label>}
+      <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
+        <button type="button" className={styles.secondary}
+          onClick={() => setEditingItems(value => !value)}>
+          {editingItems ? "Cancel corrections" : "Correct product names"}
+        </button>
+      </div>
+      {editingItems && <section style={{ marginBottom: 20 }}>
+        <h3>Edit products</h3>
+        {savedItemDraft.map((item, index) => <div key={index} style={{ display: "flex", gap: 9, marginBottom: 9 }}>
+          <input aria-label={`Product name ${index + 1}`} style={{ flex: 3, minWidth: 0 }}
+            minLength={2} maxLength={160} value={item.name}
+            onChange={event => setSavedItemDraft(old => old.map((entry, i) => i === index ? { ...entry, name: event.target.value } : entry))}/>
+          <input aria-label={`Product price ${index + 1}`} style={{ flex: 1, minWidth: 0 }}
+            type="number" min="0" step="0.01" value={item.price ?? ""}
+            onChange={event => setSavedItemDraft(old => old.map((entry, i) => i === index ? { ...entry, price: event.target.value } : entry))}/>
+          <button type="button" className={styles.secondary} aria-label={`Remove product ${index + 1}`}
+            onClick={() => setSavedItemDraft(old => old.filter((_, i) => i !== index))}>Remove</button>
+        </div>)}
+        <div style={{ display: "flex", gap: 10 }}>
+          <button type="button" className={styles.secondary} disabled={savedItemDraft.length >= 80}
+            onClick={() => setSavedItemDraft(old => [...old, { name: "", quantity: "1", price: null }])}>
+            Add product
+          </button>
+          <button type="button" className={styles.primary} disabled={savingItems || savedItemDraft.some(item => item.name.trim().length < 2)}
+            onClick={() => void saveItemCorrections()}>
+            {savingItems ? "Saving…" : "Save corrected products"}
+          </button>
+        </div>
+      </section>}
+      {!editingItems && viewing.items?.length > 0 && <section style={{ marginBottom: 20 }}>
         <h3>Purchased items</h3>
         {viewing.items.map((item, index) =>
           <div key={index} style={{

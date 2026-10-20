@@ -1,9 +1,11 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ArrowUp, Check, Clipboard, Paperclip, Sparkles, Trash2, UserRound } from "lucide-react";
+import { ArrowUpRight, ArrowUp, Check, Clipboard, Paperclip, Sparkles, Trash2, UserRound, Mic, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
 import { request } from "@/lib/api";
+import GVoiceMode from "@/components/g-voice-mode";
+import "./voice-mode.css";
 
 type Turn = {
   role: "user" | "assistant";
@@ -46,16 +48,51 @@ export default function FinancialIntelligencePage() {
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState<number | null>(null);
+  const [voiceMode, setVoiceMode] = useState(false);
+  const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const pressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [turns, thinking]);
 
-  async function submit(message: string) {
+  useEffect(() => () => {
+    if (pressTimerRef.current) clearTimeout(pressTimerRef.current);
+  }, []);
+
+  function startVoiceHold() {
+    if (thinking || voiceMode) return;
+    pressTimerRef.current = setTimeout(() => { setVoiceMode(true); pressTimerRef.current = null; }, 350);
+  }
+
+  function cancelVoiceHold() {
+    if (pressTimerRef.current) clearTimeout(pressTimerRef.current);
+    pressTimerRef.current = null;
+  }
+
+  function speak(text: string, index: number) {
+    if (!("speechSynthesis" in window)) {
+      setError("Your browser doesn't support spoken responses.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    if (speakingIndex === index) {
+      setSpeakingIndex(null);
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(text.replace(/\*\*/g, ""));
+    utterance.rate = 1;
+    utterance.onend = () => setSpeakingIndex(null);
+    utterance.onerror = () => setSpeakingIndex(null);
+    setSpeakingIndex(index);
+    window.speechSynthesis.speak(utterance);
+  }
+
+  async function submit(message: string): Promise<string | null> {
     const question = message.trim();
-    if (!question || thinking) return;
+    if (!question || thinking) return null;
     const history = turns.slice(-6);
     setTurns(previous => [...previous, { role: "user" as const, content: question }]);
     setDraft("");
@@ -72,8 +109,10 @@ export default function FinancialIntelligencePage() {
         mode: reply.mode,
         duration_ms: reply.duration_ms,
       }]);
+      return reply.answer;
     } catch (exc) {
       setError(exc instanceof Error ? exc.message : "G couldn't respond. Please try again.");
+      return null;
     } finally {
       setThinking(false);
       inputRef.current?.focus();
@@ -91,6 +130,8 @@ export default function FinancialIntelligencePage() {
     setDraft("");
     setError("");
     setCopied(null);
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    setSpeakingIndex(null);
     inputRef.current?.focus();
   }
 
@@ -146,6 +187,12 @@ export default function FinancialIntelligencePage() {
                     <span>{turn.mode === "quick" ? "Instant reply" : turn.mode === "instant" ? "Verified calculation" : "Local AI"}
                       {typeof turn.duration_ms === "number" ? ` · ${(turn.duration_ms / 1000).toFixed(1)}s` : ""}
                     </span>
+                    <button type="button" onClick={() => speak(turn.content, index)}
+                      title={speakingIndex === index ? "Stop speaking" : "Read aloud"}
+                      aria-label={speakingIndex === index ? "Stop reading answer" : "Read answer aloud"}>
+                      {speakingIndex === index ? <VolumeX size={14}/> : <Volume2 size={14}/>}
+                      {speakingIndex === index ? "Stop" : "Listen"}
+                    </button>
                     <button type="button" onClick={() => void copyAnswer(turn.content, index)} title="Copy answer">
                       {copied === index ? <Check size={14} /> : <Clipboard size={14} />}
                       {copied === index ? "Copied" : "Copy"}
@@ -179,10 +226,18 @@ export default function FinancialIntelligencePage() {
               onChange={event => setDraft(event.target.value)}
               onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void submit(draft); } }}
               placeholder="Ask G about your finances…" disabled={thinking}/>
+            <button type="button" className="gi-voice-mic"
+              disabled={thinking} onClick={() => { cancelVoiceHold(); setVoiceMode(true); }}
+              onPointerDown={startVoiceHold} onPointerUp={cancelVoiceHold}
+              onPointerCancel={cancelVoiceHold} onPointerLeave={cancelVoiceHold}
+              aria-label="Open continuous voice conversation" title="Talk to G (tap or hold)">
+              <Mic size={20}/>
+            </button>
             <button type="submit" disabled={thinking || !draft.trim()} aria-label="Send message"><ArrowUp size={22}/></button>
           </form>
         </div>
       </section>
+      {voiceMode && <GVoiceMode onClose={() => setVoiceMode(false)} onAsk={submit}/>}
     </div>
   );
 }
