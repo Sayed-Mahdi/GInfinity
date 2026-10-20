@@ -22,7 +22,7 @@ from backend.receipts_api import router as receipts_router
 from backend.models import Transaction
 from backend import account_models, user_models, import_models, subscription_models, receipt_models  # noqa: F401 - ORM metadata
 
-app = FastAPI(title="GInfinity Financial API", version="0.4.0")
+app = FastAPI(title="GInfinity Financial API", version="0.9.0")
 
 
 @app.middleware("http")
@@ -81,7 +81,7 @@ def period_filters(month: str | None):
 
 @app.get("/")
 def home():
-    return {"application": "GInfinity", "status": "local prototype", "version": "0.4.0"}
+    return {"application": "GInfinity", "status": "local prototype", "version": "0.9.0"}
 
 
 @app.post("/api/transactions", response_model=TransactionResponse, status_code=201)

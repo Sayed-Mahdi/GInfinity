@@ -33,6 +33,15 @@ export interface ReceiptPreview {
   sha256: string; already_saved: boolean; suggestions: SmartReceiptPreviewFields;
   extraction_notice: string; has_text: boolean; notice: string; warnings?: string[];
 }
+export interface ReceiptRescan { suggestions: SmartReceiptPreviewFields; warnings: string[]; extraction_notice: string; }
+export interface SpendingInsights {
+  month: string; previous_month: string; expense_total: string; previous_expense_total: string;
+  change: string; data_status: 'both_months' | 'current_only' | 'previous_only' | 'no_data';
+  top_category: {name:string; amount:string} | null;
+  largest_expense: {amount:string; description:string; date:string} | null;
+  category_increases: {category:string; increase:string; current:string; previous:string}[]; note:string;
+}
+
 export interface ReceiptMatch { id: number; date: string; description: string; amount: string; category: string; }
 export interface SavedReceipt {
   id: number; merchant: string; purchase_date: string; total: string;
@@ -110,6 +119,9 @@ export const api = {
   previewSmartReceipt: (body: FormData) => request<ReceiptPreview>('/api/receipts/preview', { method: 'POST', body }),
   smartReceiptMatches: (amount: string, purchaseDate: string) => request<ReceiptMatch[]>(`/api/receipts/matches?amount=${encodeURIComponent(amount)}&purchase_date=${encodeURIComponent(purchaseDate)}`),
   listSmartReceipts: () => request<SavedReceipt[]>('/api/receipts'),
+  searchSmartReceipts: (q: string) => request<SavedReceipt[]>(`/api/receipts/search?q=${encodeURIComponent(q)}`),
+  rescanSmartReceipt: (id: number) => request<ReceiptRescan>(`/api/receipts/${id}/rescan`, { method: 'POST' }),
+  spendingInsights: (month?: string) => request<SpendingInsights>(`/api/g/insights${month ? `?month=${encodeURIComponent(month)}` : ''}`),
   saveSmartReceipt: (body: FormData) => request<SavedReceipt>('/api/receipts', { method: 'POST', body }),
   updateSmartReceiptItems: (id: number, items: ReceiptLineItem[]) => request<SavedReceipt>(`/api/receipts/${id}/items`, { method: 'PATCH', body: JSON.stringify({ items }) }),
   attachSmartReceiptFile: (id: number, body: FormData) => request<SavedReceipt>(`/api/receipts/${id}/file`, { method: 'PATCH', body }),

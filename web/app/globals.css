@@ -842,3 +842,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
 :root[data-theme="light"] .gi-v074-page .g-ai-compose .gi-voice-mic-active { color: #a1232d; background: #fff0f0; border-color: #d98d91; }
 :root[data-theme="light"] .gi-voice-status { color: #4b5361; }
 @media (prefers-reduced-motion: reduce) { .gi-v074-page .g-ai-compose .gi-voice-mic-active { animation: none; } }
+
+/* GInfinity v0.9: saved receipt search */
+.gi-v090-searchbar{display:flex;align-items:center;gap:10px;margin:14px 0 12px;padding:12px 15px;border:1px solid rgba(165,177,193,.25);border-radius:12px;}
+.gi-v090-searchbar input{border:none;outline:none;min-width:0;flex:1;background:transparent;color:inherit;font:inherit;}
+.gi-v090-searchbar input::placeholder{opacity:.6;}
+.gi-v090-searchcount{font-size:12px;opacity:.7;margin-bottom:12px;}

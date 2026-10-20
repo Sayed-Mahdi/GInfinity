@@ -27,8 +27,13 @@ export default function SmartReceiptsPage() {
   const [review, setReview] = useState<Review>(emptyReview);
   const [ledgerAction, setLedgerAction] =
     useState<"receipt_only" | "expense" | "income">("receipt_only");
+  const [confirmSimilarExpense, setConfirmSimilarExpense] = useState(false);
   const [matches, setMatches] = useState<ReceiptMatch[]>([]);
   const [receipts, setReceipts] = useState<SavedReceipt[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<SavedReceipt[] | null>(null);
+  const [searchBusy, setSearchBusy] = useState(false);
+  const [rescanBusy, setRescanBusy] = useState(false);
   const [viewing, setViewing] = useState<SavedReceipt | null>(null);
   const [editingItems, setEditingItems] = useState(false);
   const [savedItemDraft, setSavedItemDraft] = useState<ReceiptLineItem[]>([]);
@@ -51,6 +56,20 @@ export default function SmartReceiptsPage() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    const query = searchQuery.trim();
+    if (query.length < 2) { setSearchResults(null); setSearchBusy(false); return; }
+    let active = true;
+    const timer = setTimeout(() => {
+      setSearchBusy(true);
+      api.searchSmartReceipts(query)
+        .then(result => { if (active) setSearchResults(result); })
+        .catch((exc: Error) => { if (active) { setSearchResults([]); setError(exc.message); } })
+        .finally(() => { if (active) setSearchBusy(false); });
+    }, 300);
+    return () => { active = false; clearTimeout(timer); };
+  }, [searchQuery]);
 
   useEffect(() => {
     if (!file || file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
@@ -99,6 +118,7 @@ export default function SmartReceiptsPage() {
     setPreview(null);
     setReview(emptyReview);
     setLedgerAction("receipt_only");
+    setConfirmSimilarExpense(false);
     setMatches([]);
     setError(""); setNotice("");
   }
@@ -153,6 +173,7 @@ export default function SmartReceiptsPage() {
 
   function chooseLedger(mode: "receipt_only" | "expense" | "income") {
     setLedgerAction(mode);
+    setConfirmSimilarExpense(false);
     setReview(old => ({ ...old, transaction_id: "" }));
     setMatches([]);
   }
@@ -184,6 +205,7 @@ export default function SmartReceiptsPage() {
         category: review.category.trim(), note: review.note.trim() || null,
         transaction_id: review.transaction_id ? Number(review.transaction_id) : null,
         ledger_action: ledgerAction,
+        confirm_similar_expense: confirmSimilarExpense,
         items: review.items.map(item => ({
           name: item.name.trim(),
           quantity: item.quantity || null,
@@ -220,6 +242,24 @@ export default function SmartReceiptsPage() {
     } catch (exc) {
       setViewerError(exc instanceof Error ? exc.message : "Couldn't restore original receipt.");
     } finally { setViewerBusy(false); }
+  }
+
+  async function rescanOriginal() {
+    if (!viewing || !viewing.has_file || rescanBusy) return;
+    setRescanBusy(true); setViewerError("");
+    try {
+      const result = await api.rescanSmartReceipt(viewing.id);
+      if (!result.suggestions.items?.length) {
+        setViewerError("AI couldn't confidently identify products. Your saved receipt was not changed.");
+        return;
+      }
+      setSavedItemDraft(result.suggestions.items);
+      setEditingItems(true);
+      setViewerError(result.warnings.slice(0, 2).join(" "));
+      setNotice("AI suggestions loaded into the editor. Review them and select Save corrected products to keep changes.");
+    } catch (exc) {
+      setViewerError(exc instanceof Error ? exc.message : "Couldn't re-scan the receipt.");
+    } finally { setRescanBusy(false); }
   }
 
   async function saveItemCorrections() {
@@ -383,6 +423,11 @@ export default function SmartReceiptsPage() {
               <small>
                 Choose Receipt only if this purchase is already in your transactions.
               </small>
+              {ledgerAction === "expense" && <label style={{ display: "flex", gap: 10, marginTop: 12, alignItems: "start" }}>
+                <input type="checkbox" checked={confirmSimilarExpense}
+                  onChange={e => setConfirmSimilarExpense(e.target.checked)}/>
+                <span style={{ fontSize: 12 }}>Create a separate expense even if an expense with the same amount and a nearby date already exists.</span>
+              </label>}
             </fieldset>
 
             {ledgerAction === "receipt_only" && <>
@@ -399,9 +444,18 @@ export default function SmartReceiptsPage() {
 
     <section className={styles.saved} aria-labelledby="saved-heading">
       <div className={styles.savedHeader}><div><div className={styles.eyebrow}>YOUR WORKSPACE</div><h2 id="saved-heading">Saved receipts <span>{receipts.length}</span></h2></div><Link href="/transactions" className={styles.viewLink}>View transactions <ArrowRight size={15}/></Link></div>
-      {loading ? <p className={styles.empty}>Loading your receipts…</p> : receipts.length === 0 ?
-        <div className={styles.empty}><FileImage size={24}/><strong>No receipts saved yet</strong><span>Once reviewed, your receipts appear here.</span></div> :
-        <div className={styles.savedList}>{receipts.map(receipt => <div className={styles.savedRow} key={receipt.id}>
+      <div className="gi-v090-searchbar">
+        <Search size={18} aria-hidden="true"/>
+        <input aria-label="Search saved receipts and products" type="search"
+          placeholder="Search stores, products or notes across all dates…"
+          maxLength={80} value={searchQuery} onChange={e => setSearchQuery(e.target.value)}/>
+        {searchBusy && <LoaderCircle size={16} className={styles.spin} aria-label="Searching"/>}
+      </div>
+      {searchQuery.trim().length >= 2 && searchResults !== null &&
+        <p className="gi-v090-searchcount">{searchResults.length} matching receipt{searchResults.length === 1 ? "" : "s"}{searchResults.length === 50 ? " (first 50)" : ""}</p>}
+      {loading ? <p className={styles.empty}>Loading your receipts…</p> : (searchResults ?? receipts).length === 0 ?
+        <div className={styles.empty}><FileImage size={24}/><strong>{searchQuery.trim().length >= 2 ? "No matching receipts" : "No receipts saved yet"}</strong><span>{searchQuery.trim().length >= 2 ? "Try a merchant or product name." : "Once reviewed, your receipts appear here."}</span></div> :
+        <div className={styles.savedList}>{(searchResults ?? receipts).map(receipt => <div className={styles.savedRow} key={receipt.id}>
           <div className={styles.savedIcon}><FileText size={19}/></div>
           <button type="button"
             className={styles.savedName}
@@ -441,6 +495,10 @@ export default function SmartReceiptsPage() {
           style={{ display: "block", marginTop: 8 }}/>
       </label>}
       <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
+        {viewing.has_file && <button type="button" className={styles.secondary}
+          disabled={rescanBusy} onClick={() => void rescanOriginal()}>
+          {rescanBusy ? "AI scanning…" : "Re-scan products with AI"}
+        </button>}
         <button type="button" className={styles.secondary}
           onClick={() => setEditingItems(value => !value)}>
           {editingItems ? "Cancel corrections" : "Correct product names"}

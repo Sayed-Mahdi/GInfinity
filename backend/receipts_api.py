@@ -16,7 +16,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import select, cast, String, or_
 from sqlalchemy.orm import defer
 from sqlalchemy.exc import IntegrityError
 
@@ -26,6 +26,7 @@ from backend.models import Transaction
 from backend.receipt_models import SmartReceipt
 from backend.receipt_items import extract_items
 from backend.receipt_vision import recognize_receipt
+from backend.receipt_quality import quality_warnings
 
 router = APIRouter(prefix='/api/receipts', tags=['Smart Receipts'])
 MAX_BYTES = 5 * 1024 * 1024
@@ -368,6 +369,7 @@ class ReceiptSave(BaseModel):
     transaction_id: int | None = Field(default=None, gt=0)
     items: list[ReceiptLineItem] = Field(default_factory=list, max_length=80)
     ledger_action: Literal['receipt_only', 'expense', 'income'] = 'receipt_only'
+    confirm_similar_expense: bool = False
 
 
 def serialize_receipt(receipt: SmartReceipt) -> dict:
@@ -402,6 +404,9 @@ async def preview_receipt(file: Annotated[UploadFile, File(...)], db: DB, user: 
             base['items'] = visual_base['items']
     suggestions, field_warnings = merge_visual_details(base, visual)
     warnings.extend(field_warnings)
+    warnings.extend(quality_warnings(suggestions))
+    # An OCR/vision discrepancy is a review hint, not an automatic override.
+    warnings = list(dict.fromkeys(warnings))
     if visual_text or visual:
         notice = 'Local vision AI suggestions are approximate; verify every field and product before saving.'
     return {'sha256': digest, 'already_saved': existing is not None, 'suggestions': suggestions,
@@ -415,6 +420,54 @@ def list_receipts(db: DB, user: CurrentUser):
     receipts = db.scalars(select(SmartReceipt).options(defer(SmartReceipt.file_content)).where(SmartReceipt.user_id == user.id)
                           .order_by(SmartReceipt.created_at.desc(), SmartReceipt.id.desc()).limit(100)).all()
     return [serialize_receipt(r) for r in receipts]
+
+
+@router.get('/search')
+def search_receipts(db: DB, user: CurrentUser, q: str):
+    """Search merchant, reviewed product descriptions, category and notes, across all dates."""
+    needle = ' '.join(q.split())
+    if not 2 <= len(needle) <= 80:
+        raise HTTPException(422, 'Search must be 2 to 80 characters.')
+    escaped = needle.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+    pattern = f'%{escaped}%'
+    rows = db.scalars(
+        select(SmartReceipt).options(defer(SmartReceipt.file_content))
+        .where(SmartReceipt.user_id == user.id,
+               or_(SmartReceipt.merchant.ilike(pattern, escape='\\'),
+                   SmartReceipt.category.ilike(pattern, escape='\\'),
+                   SmartReceipt.note.ilike(pattern, escape='\\'),
+                   cast(SmartReceipt.items, String).ilike(pattern, escape='\\')))
+        .order_by(SmartReceipt.purchase_date.desc(), SmartReceipt.id.desc()).limit(50)
+    ).all()
+    return [serialize_receipt(r) for r in rows]
+
+
+@router.post('/{receipt_id}/rescan')
+async def rescan_saved_receipt(receipt_id: int, db: DB, user: CurrentUser):
+    """Preview new AI suggestions from a stored original; NEVER overwrite reviewed data."""
+    receipt = db.scalar(select(SmartReceipt).where(
+        SmartReceipt.user_id == user.id, SmartReceipt.id == receipt_id))
+    if receipt is None:
+        raise HTTPException(404, 'Receipt not found.')
+    formats = {'image/jpeg': 'jpeg', 'image/png': 'png',
+               'image/webp': 'webp', 'application/pdf': 'pdf'}
+    if not receipt.file_content or receipt.file_mime not in formats:
+        raise HTTPException(404, 'This receipt has no original image or PDF to scan.')
+    import asyncio
+    content, kind = bytes(receipt.file_content), formats[receipt.file_mime]
+    text, notice = await asyncio.to_thread(extract_text, content, kind)
+    base = parse_receipt(text)
+    visual_text, visual, warnings = await asyncio.to_thread(recognize_receipt, content, kind)
+    if visual_text:
+        fallback = parse_receipt(visual_text)
+        for key in ('merchant', 'purchase_date', 'total', 'tax', 'items'):
+            if not base.get(key) and fallback.get(key):
+                base[key] = fallback[key]
+    suggestions, issues = merge_visual_details(base, visual)
+    warnings.extend(issues)
+    warnings.extend(quality_warnings(suggestions))
+    return {'suggestions': suggestions, 'warnings': list(dict.fromkeys(warnings)),
+            'extraction_notice': 'Re-scan suggestions require review; existing receipt and transactions are unchanged.'}
 
 
 @router.get('/matches')
@@ -473,6 +526,16 @@ async def save_receipt(data: Annotated[str, Form(...)], file: Annotated[UploadFi
     if existing is not None:
         raise HTTPException(409, 'This receipt is already saved.')
     linked_transaction_id = payload.transaction_id
+
+    if payload.ledger_action == 'expense' and not payload.confirm_similar_expense:
+        duplicate = db.scalar(select(Transaction.id).where(
+            Transaction.user_id == user.id, Transaction.kind == 'expense',
+            Transaction.amount == payload.total,
+            Transaction.transaction_date >= payload.purchase_date - timedelta(days=1),
+            Transaction.transaction_date <= payload.purchase_date + timedelta(days=1)
+        ).limit(1))
+        if duplicate is not None:
+            raise HTTPException(409, 'An expense with the same amount and nearby date already exists. Choose Receipt only and link it, or explicitly allow a separate expense.')
 
     if payload.ledger_action in ('expense', 'income'):
         transaction = Transaction(

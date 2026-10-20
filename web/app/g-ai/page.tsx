@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ArrowUp, Check, Clipboard, Paperclip, Sparkles, Trash2, UserRound, Mic, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
-import { request } from "@/lib/api";
+import { request, api, type SpendingInsights } from "@/lib/api";
 import GVoiceMode from "@/components/g-voice-mode";
 import "./voice-mode.css";
 
@@ -27,6 +27,8 @@ type AIReply = {
 const SUGGESTIONS = [
   "How much did I spend this month?",
   "What are my biggest expense categories?",
+  "Where did my spending increase since last month?",
+  "When did I buy my last TV?",
 ];
 
 function currentMonth() {
@@ -49,10 +51,20 @@ export default function FinancialIntelligencePage() {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState<number | null>(null);
   const [voiceMode, setVoiceMode] = useState(false);
+  const [insights, setInsights] = useState<SpendingInsights | null>(null);
+  const [showInsights, setShowInsights] = useState(false);
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const pressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    api.spendingInsights(currentMonth())
+      .then(value => { if (active) setInsights(value); })
+      .catch(() => { /* Chat remains fully usable without insight summaries. */ });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -159,6 +171,21 @@ export default function FinancialIntelligencePage() {
           )}
         </header>
 
+        {insights && <div className="gi-v090-insights">
+          <button type="button" aria-expanded={showInsights}
+            onClick={() => setShowInsights(value => !value)}>
+            <span><Sparkles size={15} aria-hidden="true"/> Spending intelligence</span>
+            <span>${insights.expense_total} recorded this month {showInsights ? "−" : "+"}</span>
+          </button>
+          {showInsights && <div className="gi-v090-insights-content">
+            <p>Previous month: ${insights.previous_expense_total} recorded.
+              {insights.data_status !== "both_months" && " One or both months have incomplete or no recorded expenses."}</p>
+            {insights.top_category && <p>Top category: {insights.top_category.name} (${insights.top_category.amount}).</p>}
+            {insights.category_increases.length > 0 && insights.data_status === "both_months" &&
+              <p>Largest recorded category increase: {insights.category_increases[0].category} (+${insights.category_increases[0].increase}).</p>}
+            <p className="gi-v090-insights-foot">Based only on transactions in GInfinity, not receipt totals.</p>
+          </div>}
+        </div>}
         <div className="g-ai-thread" role="log" aria-live="polite" aria-label="Conversation">
           {turns.length === 0 && (
             <div className="g-ai-empty">
