@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from backend.database import engine
 from backend.models import Transaction
+from backend.accounts_api import router as accounts_router, validate_account
 
 
 # ==========================================
@@ -61,6 +62,7 @@ class TransactionCreate(BaseModel):
     )
 
     transaction_date: date
+    account_id: int | None = Field(default=None, gt=0)
 
 
 class TransactionResponse(TransactionCreate):
@@ -96,6 +98,7 @@ def create_transaction(
     data: TransactionCreate,
     db: DB,
 ):
+    validate_account(db, data.account_id)
     transaction = Transaction(**data.model_dump())
 
     db.add(transaction)
@@ -203,6 +206,7 @@ def update_transaction(
             detail="Transaction not found",
         )
 
+    validate_account(db, data.account_id)
     for key, value in data.model_dump().items():
         setattr(transaction, key, value)
 
@@ -449,3 +453,6 @@ def monthly_analytics(db: DB, year: int = 2026):
             for month in range(1, 13)
         ]
     }
+
+# v0.2 account and transfer routes
+app.include_router(accounts_router)

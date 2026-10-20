@@ -1,0 +1,141 @@
+"""GInfinity v0.2 local development accounts and transfers API.
+
+Account balances are derived from immutable opening balances, assigned income/expense
+transactions, and transfers. Unassigned v0.1 transactions do not affect accounts.
+"""
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from backend.account_models import Account, AccountTransfer
+from backend.database import engine
+from backend.models import Transaction
+
+router = APIRouter(tags=["Accounts and Transfers"])
+
+
+def get_account_db():
+    with Session(engine) as session:
+        yield session
+
+
+DB = Annotated[Session, Depends(get_account_db)]
+
+
+def validate_account(db: Session, account_id: int | None) -> None:
+    """Used by the existing transaction create/update endpoints."""
+    if account_id is not None and db.get(Account, account_id) is None:
+        raise HTTPException(status_code=422, detail="Selected account does not exist")
+
+
+class AccountCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    account_type: Literal["checking", "savings", "cash"]
+    currency: Literal["USD"] = "USD"
+    opening_balance: Decimal = Field(default=Decimal("0.00"), max_digits=18, decimal_places=2)
+
+
+class AccountResponse(AccountCreate):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    balance: str
+    created_at: datetime
+
+
+def money(value) -> Decimal:
+    return Decimal(str(value or 0)).quantize(Decimal("0.01"))
+
+
+def calculate_balance(db: Session, account: Account) -> Decimal:
+    income = money(db.scalar(select(func.sum(Transaction.amount)).where(
+        Transaction.account_id == account.id, Transaction.kind == "income"
+    )))
+    expense = money(db.scalar(select(func.sum(Transaction.amount)).where(
+        Transaction.account_id == account.id, Transaction.kind == "expense"
+    )))
+    incoming = money(db.scalar(select(func.sum(AccountTransfer.amount)).where(
+        AccountTransfer.destination_account_id == account.id
+    )))
+    outgoing = money(db.scalar(select(func.sum(AccountTransfer.amount)).where(
+        AccountTransfer.source_account_id == account.id
+    )))
+    return money(account.opening_balance) + income - expense + incoming - outgoing
+
+
+def account_payload(db: Session, account: Account):
+    return {
+        "id": account.id,
+        "name": account.name,
+        "account_type": account.account_type,
+        "currency": account.currency,
+        "opening_balance": account.opening_balance,
+        "created_at": account.created_at,
+        "balance": f"{calculate_balance(db, account):.2f}",
+    }
+
+
+@router.post("/api/accounts", response_model=AccountResponse, status_code=201)
+def create_account(data: AccountCreate, db: DB):
+    account = Account(**data.model_dump())
+    db.add(account)
+    db.commit()
+    db.refresh(account)
+    return account_payload(db, account)
+
+
+@router.get("/api/accounts", response_model=list[AccountResponse])
+def list_accounts(db: DB):
+    return [account_payload(db, a) for a in db.scalars(select(Account).order_by(Account.id)).all()]
+
+
+@router.get("/api/accounts/{account_id}", response_model=AccountResponse)
+def get_account(account_id: int, db: DB):
+    account = db.get(Account, account_id)
+    if account is None:
+        raise HTTPException(status_code=404, detail="Account not found")
+    return account_payload(db, account)
+
+
+class TransferCreate(BaseModel):
+    source_account_id: int = Field(gt=0)
+    destination_account_id: int = Field(gt=0)
+    amount: Decimal = Field(gt=0, max_digits=18, decimal_places=2)
+    transfer_date: date
+    description: str | None = Field(default=None, max_length=500)
+
+    @model_validator(mode="after")
+    def distinct_accounts(self):
+        if self.source_account_id == self.destination_account_id:
+            raise ValueError("Source and destination accounts must differ")
+        return self
+
+
+class TransferResponse(TransferCreate):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    created_at: datetime
+
+
+@router.post("/api/transfers", response_model=TransferResponse, status_code=201)
+def create_transfer(data: TransferCreate, db: DB):
+    source = db.get(Account, data.source_account_id)
+    target = db.get(Account, data.destination_account_id)
+    if source is None or target is None:
+        raise HTTPException(status_code=422, detail="One or both accounts do not exist")
+    if source.currency != target.currency:
+        raise HTTPException(status_code=422, detail="Cross-currency transfers are not supported")
+    transfer = AccountTransfer(**data.model_dump())
+    db.add(transfer)
+    db.commit()
+    db.refresh(transfer)
+    return transfer
+
+
+@router.get("/api/transfers", response_model=list[TransferResponse])
+def list_transfers(db: DB):
+    return db.scalars(select(AccountTransfer).order_by(AccountTransfer.id.desc()).limit(100)).all()

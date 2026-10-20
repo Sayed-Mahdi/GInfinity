@@ -10,3 +10,10 @@ ginfinity_env/
 .auth/
 __pycache__/
 *.pyc
+
+.v02-backups/
+.pytest_cache/
+
+.v02-backups/
+.pytest_cache/
+*.backup

@@ -161,6 +161,17 @@
       #transactions li { flex-wrap: wrap; }
       .panel { padding: 20px; }
     }
+
+    /* v0.2 account balances & transfers */
+    .account-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0 20px; }
+    .account-card { padding: 17px; background: var(--background); border: 1px solid var(--border); border-radius: 10px; }
+    .account-card strong { display: block; margin-bottom: 8px; }
+    .account-card .account-balance { color: var(--gold); font-size: 22px; font-weight: bold; }
+    .account-form-label { color: var(--muted); font-size: 13px; margin-top: 14px; }
+    .account-message { color: var(--gold); min-height: 18px; }
+    .transfers-list { margin-top: 14px; padding-left: 18px; color: var(--muted); }
+    .transfers-list li { margin: 7px 0; }
+    .inline-note { margin-top: 14px; }
   </style>
 </head>
 <body>
@@ -217,6 +228,33 @@
     <p id="trendNote" class="note">Each pair of bars compares income and expenses for one month. Hover over a bar for the amount.</p>
   </section>
 
+
+  <!-- v0.2: ACCOUNT BALANCES AND TRANSFERS -->
+  <section class="panel" aria-labelledby="accountsTitle">
+    <div class="section-title"><h2 id="accountsTitle">Accounts &amp; Transfers</h2><span class="note">USD · Local development</span></div>
+    <p class="note">Balances = opening balance + linked income − linked expenses + transfers. Existing v0.1 transactions remain Unassigned until edited.</p>
+    <div id="accountCards" class="account-grid"><span class="note">Loading accounts...</span></div>
+    <p class="account-form-label">Add an account</p>
+    <form id="accountForm">
+      <input name="name" type="text" maxlength="100" placeholder="Account name" aria-label="Account name" required>
+      <select name="account_type" aria-label="Account type"><option value="checking">Checking</option><option value="savings">Savings</option><option value="cash">Cash</option></select>
+      <input name="opening_balance" type="number" step="0.01" placeholder="Opening balance" value="0.00" aria-label="Opening balance" required>
+      <button type="submit">Create Account</button>
+    </form>
+    <p id="accountMessage" class="account-message" role="status"></p>
+    <p class="account-form-label">Transfer between your accounts</p>
+    <form id="transferForm">
+      <select name="source_account_id" id="sourceAccount" aria-label="From account" required><option value="">From account</option></select>
+      <select name="destination_account_id" id="destinationAccount" aria-label="To account" required><option value="">To account</option></select>
+      <input name="amount" type="number" min="0.01" step="0.01" placeholder="Amount" aria-label="Transfer amount" required>
+      <input name="transfer_date" type="date" aria-label="Transfer date" required>
+      <button type="submit">Transfer</button>
+    </form>
+    <p id="transferMessage" class="account-message" role="status"></p>
+    <p class="note inline-note">Transfers move money between accounts and are not counted as income or expenses. Transfer history shown below is all-time.</p>
+    <ul id="transfersList" class="transfers-list"></ul>
+  </section>
+
   <section class="panel" aria-labelledby="formTitle">
     <h2 id="formTitle">Add Transaction</h2>
     <form id="transactionForm">
@@ -228,6 +266,9 @@
       <input name="category" type="text" maxlength="100" placeholder="Category" aria-label="Category" required>
       <input name="transaction_date" type="date" aria-label="Transaction date" required>
       <input name="description" type="text" maxlength="500" placeholder="Description (optional)" aria-label="Description">
+      <select name="account_id" id="transactionAccount" aria-label="Financial account">
+        <option value="">Unassigned (legacy)</option>
+      </select>
       <button type="submit" id="saveButton">Save Transaction</button>
       <button type="button" id="cancelButton" class="cancel-button" hidden>Cancel Editing</button>
     </form>
@@ -242,7 +283,7 @@
     <ul id="transactions"></ul>
   </section>
 
-  <p class="note">Development prototype for local testing only. Not configured for multiple users or real financial accounts.</p>
+  <p class="note">Development prototype for local testing only. Single-user local prototype only. No authentication; never expose this server publicly.</p>
 
   <script>
     const form = document.getElementById("transactionForm");
@@ -258,6 +299,16 @@
     const formTitle = document.getElementById("formTitle");
     const monthFilter = document.getElementById("monthFilter");
     const allTimeButton = document.getElementById("allTimeButton");
+    const accountCards = document.getElementById("accountCards");
+    const accountForm = document.getElementById("accountForm");
+    const transferForm = document.getElementById("transferForm");
+    const accountMessage = document.getElementById("accountMessage");
+    const transferMessage = document.getElementById("transferMessage");
+    const transactionAccount = document.getElementById("transactionAccount");
+    const sourceAccount = document.getElementById("sourceAccount");
+    const destinationAccount = document.getElementById("destinationAccount");
+    const transfersList = document.getElementById("transfersList");
+    let accountsById = new Map();
     let editingId = null;
     let loadId = 0;
 
@@ -326,6 +377,7 @@
       form.elements.category.value = record.category;
       form.elements.transaction_date.value = record.transaction_date;
       form.elements.description.value = record.description || "";
+      form.elements.account_id.value = record.account_id == null ? "" : String(record.account_id);
       formTitle.textContent = "Edit Transaction";
       saveButton.textContent = "Update Transaction";
       cancelButton.hidden = false;
@@ -455,6 +507,11 @@
         date.className = "transaction-date";
         date.textContent = record.transaction_date;
         details.append(category, date);
+        const accountLabel = document.createElement("span");
+        accountLabel.className = "transaction-date";
+        accountLabel.textContent = record.account_id == null
+          ? "Unassigned" : (accountsById.get(record.account_id)?.name || "Unknown account");
+        details.appendChild(accountLabel);
 
         if (record.description) {
           const description = document.createElement("span");
@@ -496,6 +553,106 @@
       }
     }
 
+    function fillAccountOptions(selectElement, initialLabel, accounts) {
+      const selected = selectElement.value;
+      selectElement.replaceChildren();
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = initialLabel;
+      selectElement.appendChild(placeholder);
+      for (const account of accounts) {
+        const option = document.createElement("option");
+        option.value = String(account.id);
+        option.textContent = `${account.name} (${account.currency})`;
+        selectElement.appendChild(option);
+      }
+      if ([...selectElement.options].some(option => option.value === selected)) {
+        selectElement.value = selected;
+      }
+    }
+
+    function renderAccounts(accounts, transfers) {
+      accountsById = new Map(accounts.map(account => [account.id, account]));
+      accountCards.replaceChildren();
+      if (!accounts.length) {
+        const empty = document.createElement("p");
+        empty.className = "note";
+        empty.textContent = "No accounts yet. Create your first account below.";
+        accountCards.appendChild(empty);
+      }
+      for (const account of accounts) {
+        const card = document.createElement("div");
+        card.className = "account-card";
+        const title = document.createElement("strong");
+        title.textContent = account.name;
+        const balance = document.createElement("div");
+        balance.className = "account-balance";
+        balance.textContent = `${account.currency} ${formatAmount(account.balance)}`;
+        const type = document.createElement("span");
+        type.className = "note";
+        type.textContent = account.account_type;
+        card.append(title, balance, type);
+        accountCards.appendChild(card);
+      }
+      fillAccountOptions(transactionAccount, "Unassigned (legacy)", accounts);
+      fillAccountOptions(sourceAccount, "From account", accounts);
+      fillAccountOptions(destinationAccount, "To account", accounts);
+      transfersList.replaceChildren();
+      for (const transfer of transfers.slice(0, 10)) {
+        const item = document.createElement("li");
+        const from = accountsById.get(transfer.source_account_id)?.name || "Unknown";
+        const to = accountsById.get(transfer.destination_account_id)?.name || "Unknown";
+        item.textContent = `${transfer.transfer_date} · ${from} → ${to}: USD ${formatAmount(transfer.amount)}`;
+        transfersList.appendChild(item);
+      }
+    }
+
+    accountForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = accountForm.querySelector('button[type="submit"]');
+      button.disabled = true;
+      accountMessage.textContent = "Creating account...";
+      try {
+        const data = Object.fromEntries(new FormData(accountForm));
+        data.currency = "USD";
+        await fetchJson("/api/accounts", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        accountForm.reset();
+        accountMessage.textContent = "Account created.";
+        await loadDashboard();
+      } catch (error) {
+        accountMessage.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    transferForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = transferForm.querySelector('button[type="submit"]');
+      button.disabled = true;
+      transferMessage.textContent = "Transferring...";
+      try {
+        const data = Object.fromEntries(new FormData(transferForm));
+        data.source_account_id = Number(data.source_account_id);
+        data.destination_account_id = Number(data.destination_account_id);
+        await fetchJson("/api/transfers", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        transferForm.reset();
+        transferForm.elements.transfer_date.value = todayLocal();
+        transferMessage.textContent = "Transfer recorded.";
+        await loadDashboard();
+      } catch (error) {
+        transferMessage.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
     async function loadDashboard() {
       const month = monthFilter.value;
       const requestId = ++loadId;
@@ -505,13 +662,16 @@
         if (!Number.isInteger(year) || year < 1900 || year > 9998) {
           throw new Error("Choose a valid chart year between 1900 and 9998.");
         }
-        const [summary, transactions, categories, trends] = await Promise.all([
+        const [summary, transactions, categories, trends, accounts, transfers] = await Promise.all([
           fetchJson(`/api/summary${query}`),
           fetchJson(`/api/transactions${query}`),
           fetchJson(`/api/analytics/categories${query}`),
-          fetchJson(`/api/analytics/monthly?year=${year}`)
+          fetchJson(`/api/analytics/monthly?year=${year}`),
+          fetchJson("/api/accounts"),
+          fetchJson("/api/transfers")
         ]);
         if (requestId !== loadId) return;
+        renderAccounts(accounts, transfers);
         displaySummary(summary);
         displayTransactions(transactions);
         displayChart(categories, month);
@@ -544,6 +704,7 @@
 
       const data = Object.fromEntries(new FormData(form));
       if (!data.description) data.description = null;
+      data.account_id = data.account_id === "" ? null : Number(data.account_id);
       const isEditing = editingId !== null;
       const url = isEditing ? `/api/transactions/${editingId}` : "/api/transactions";
 
@@ -567,6 +728,7 @@
     });
 
     form.elements.transaction_date.value = todayLocal();
+    transferForm.elements.transfer_date.value = todayLocal();
     monthFilter.value = todayLocal().slice(0, 7);
     trendYear.value = todayLocal().slice(0, 4);
     loadDashboard();
