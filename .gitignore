@@ -1,0 +1,12 @@
+.auth/
+.env
+.venv/
+__pycache__/
+*.pyc
+
+.env
+.venv/
+ginfinity_env/
+.auth/
+__pycache__/
+*.pyc

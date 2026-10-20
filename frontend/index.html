@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GInfinity · GWealthWise</title>
+<style>
+:root{font-family:Inter,system-ui,sans-serif;color:#f6f0e4;background:#0c182b}*{box-sizing:border-box}
+body{max-width:1080px;margin:auto;padding:28px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #33415b;padding-bottom:18px}
+h1{font-size:34px;margin:0}h2{font-size:20px}small,.muted{color:#b3bfd0}main{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px}
+section{background:#15253c;border:1px solid #30425a;border-radius:18px;padding:22px}section.wide{grid-column:1/-1}
+input,select,button{padding:12px;border-radius:8px;border:1px solid #55647a;background:#0d1c31;color:#fff;width:100%;font:inherit}
+button{background:#bda267;color:#081426;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}form button{grid-column:1/-1}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #33415b}
+#message{min-height:24px;color:#e6c17c}.stat{font-size:25px;font-weight:700}a{color:#e6c17c}
+@media(max-width:720px){main{grid-template-columns:1fr}section.wide{grid-column:auto}form{grid-template-columns:1fr}table{font-size:12px}body{padding:14px}}
+</style></head><body>
+<header><div><h1>G∞ <span style="color:#c6a76b">GInfinity</span></h1><small>by GWealthWise · See Your Money Differently.</small></div><small id="folder">Checking Google Drive…</small></header>
+<p id="message" role="status"></p>
+<main>
+<section><h2>Monthly overview</h2><input id="month" type="month"><div id="summary" class="muted">Loading…</div><p><button onclick="refresh()">Sync Now</button></p></section>
+<section><h2>Add transaction</h2><form id="form"><input name="date" type="date" required><input name="amount" type="number" min=".01" step=".01" placeholder="Amount" required><input name="currency" maxlength="3" value="USD" required><select name="type"><option value="expense">Expense</option><option value="income">Income</option><option value="refund">Refund</option></select><input name="category" placeholder="Category" required><input name="merchant" placeholder="Merchant"><input name="notes" placeholder="Notes"><button id="save" type="submit">Save to Google Drive</button></form></section>
+<section class="wide"><h2>Transactions</h2><p><a href="/api/export.csv">Export CSV</a></p><div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Amount</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date().toLocaleDateString('en-CA');$('month').value=today.slice(0,7);document.querySelector('[name=date]').value=today;
+function message(s){$('message').textContent=s}
+async function request(url,opts){let r=await fetch(url,opts);let d=await r.json();if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:'Request failed');return d}
+async function refresh(){try{message('Reading from Google Drive…');let [status,records,dash]=await Promise.all([request('/api/status'),request('/api/transactions'),request('/api/dashboard?month='+$('month').value)]);$('folder').textContent='Drive: '+status.folder;$('summary').textContent='';for(let [c,v] of Object.entries(dash.by_currency)){let p=document.createElement('p');p.textContent=`${c} · Income ${v.income} · Expenses ${v.expenses} · Net savings ${v.net_savings}`;$('summary').append(p)}if(!Object.keys(dash.by_currency).length)$('summary').textContent='No transactions for this month';$('rows').replaceChildren();for(let t of records){let tr=document.createElement('tr');for(let value of [t.date,t.type,t.category,t.amount+' '+t.currency]){let td=document.createElement('td');td.textContent=value;tr.append(td)}let td=document.createElement('td'),b=document.createElement('button');b.textContent='Delete';b.onclick=()=>remove(t.id);td.append(b);tr.append(td);$('rows').append(tr)}message('Synced successfully')}catch(e){message('Sync failed: '+e.message)}}
+async function remove(id){if(!confirm('Delete this transaction from Google Drive?'))return;try{message('Saving…');await request('/api/transactions/'+encodeURIComponent(id),{method:'DELETE'});message('Saved to Google Drive');await refresh()}catch(e){message('Save failed: '+e.message)}}
+$('form').onsubmit=async e=>{e.preventDefault();let b=$('save');b.disabled=true;try{message('Saving…');let data=Object.fromEntries(new FormData(e.target));data.currency=data.currency.toUpperCase();await request('/api/transactions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});message('Saved to Google Drive');await refresh();e.target.reset();document.querySelector('[name=date]').value=today;document.querySelector('[name=currency]').value='USD'}catch(e){message('Save failed: '+e.message+' · Your form values are preserved for retry.')}finally{b.disabled=false}};
+$('month').onchange=refresh;refresh();
+</script></body></html>

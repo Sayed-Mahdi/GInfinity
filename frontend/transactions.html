@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GInfinity | Financial Dashboard</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0c172a;
+      --panel: #1c2940;
+      --border: #34445d;
+      --gold: #d6b36a;
+      --text: #ffffff;
+      --muted: #aab5c7;
+      --income: #4ade80;
+      --expense: #fb7185;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--background);
+      color: var(--text);
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    h1 { color: var(--gold); font-size: 38px; margin: 0 0 8px; }
+    h2 { margin: 0 0 20px; }
+    h3 { margin: 0; }
+    .subtitle, .muted, .note { color: var(--muted); }
+    .subtitle { margin-bottom: 36px; }
+    .note { font-size: 13px; line-height: 1.5; }
+
+    .month-filter {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 25px 0 28px;
+    }
+    .month-filter label { color: var(--gold); font-weight: bold; }
+    .month-filter input { flex: 0 1 190px; }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 25px;
+    }
+    .stat-card, .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .stat-card { padding: 26px; }
+    .stat-card h3 { font-size: 15px; color: var(--gold); margin-bottom: 18px; }
+    .stat-card .value { font-size: 30px; font-weight: bold; overflow-wrap: anywhere; }
+    .panel { padding: 30px; margin-top: 25px; }
+    .section-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .section-title h2 { margin: 0; }
+
+    input, select {
+      background: #fff;
+      color: #111;
+      border: 1px solid #ddd;
+      padding: 13px;
+      border-radius: 7px;
+      font-size: 15px;
+      min-width: 0;
+    }
+    button {
+      background: var(--gold);
+      color: #111;
+      padding: 12px 19px;
+      border: 0;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    button:hover { filter: brightness(1.08); }
+    button:disabled { cursor: not-allowed; opacity: .6; }
+    button[hidden] { display: none; }
+    .cancel-button { background: #48566d; color: #fff; }
+    .delete-button { background: #7f1d1d; color: #fff; }
+    .edit-button, .delete-button { flex-shrink: 0; padding: 10px 16px; }
+
+    form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    form input, form select { flex: 1 1 170px; }
+    #message { color: var(--gold); min-height: 20px; margin: 18px 0 0; }
+
+    /* No third-party chart library: bars are made with accessible HTML and CSS. */
+    #categoryChart { display: grid; gap: 19px; }
+    .chart-row { display: grid; gap: 7px; }
+    .chart-header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .chart-name { font-weight: bold; overflow-wrap: anywhere; }
+    .chart-value { font-variant-numeric: tabular-nums; color: var(--gold); white-space: nowrap; }
+    .bar-track { width: 100%; height: 14px; border-radius: 20px; background: var(--background); overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--gold); border-radius: 20px; }
+    .chart-empty { color: var(--muted); }
+    /* Twelve-month income vs. expense chart */
+    .trend-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .trend-controls label { color: var(--muted); font-size: 14px; }
+    .trend-controls input { width: 110px; padding: 9px 10px; }
+    .trend-legend { display: flex; gap: 18px; flex-wrap: wrap; margin: 0 0 19px; color: var(--muted); font-size: 13px; }
+    .legend-item { display: flex; align-items: center; gap: 7px; }
+    .legend-swatch { display: inline-block; width: 13px; height: 13px; border-radius: 3px; }
+    .legend-income { background: var(--income); }
+    .legend-expense { background: var(--gold); }
+    .trend-scroll { overflow-x: auto; padding-bottom: 4px; }
+    .trend-chart {
+      min-width: 650px;
+      min-height: 255px;
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 10px;
+      align-items: end;
+      border-bottom: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    .trend-month { height: 235px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .trend-bars { flex: 1; display: flex; width: 100%; gap: 4px; align-items: end; justify-content: center; }
+    .trend-bar { width: 42%; max-width: 22px; min-height: 0; border-radius: 4px 4px 0 0; }
+    .trend-bar-income { background: var(--income); }
+    .trend-bar-expense { background: var(--gold); }
+    .trend-label { font-size: 12px; color: var(--muted); }
+    .trend-chart .current-month .trend-label { color: var(--gold); font-weight: bold; }
+
+    #transactions { list-style: none; padding: 0; margin: 0; }
+    #transactions li {
+      padding: 18px;
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .transaction-details { flex: 1; min-width: 0; display: grid; gap: 6px; overflow-wrap: anywhere; }
+    .transaction-date { color: var(--muted); font-size: 13px; }
+    .transaction-amount { font-weight: bold; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .income { color: var(--income); }
+    .expense { color: var(--expense); }
+    .empty-state { color: var(--muted); }
+
+    @media (max-width: 700px) {
+      body { margin: 10px auto; }
+      .dashboard { grid-template-columns: 1fr; }
+      form { flex-direction: column; align-items: stretch; }
+      form input, form select { flex: none; width: 100%; }
+      #transactions li { flex-wrap: wrap; }
+      .panel { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>GInfinity</h1>
+  <p class="subtitle">Your Personal Financial Intelligence Platform</p>
+
+  <div class="month-filter">
+    <label for="monthFilter">Financial Period</label>
+    <input type="month" id="monthFilter" aria-label="Financial period">
+    <button type="button" id="allTimeButton">All Time</button>
+  </div>
+
+  <div class="dashboard" aria-label="Financial summary">
+    <div class="stat-card">
+      <h3>Total Income</h3>
+      <div class="value" id="income">—</div>
+    </div>
+    <div class="stat-card">
+      <h3>Total Expenses</h3>
+      <div class="value" id="expenses">—</div>
+    </div>
+    <div class="stat-card">
+      <h3>Net Cash Flow</h3>
+      <div class="value" id="balance">—</div>
+    </div>
+  </div>
+
+  <section class="panel" aria-labelledby="chartTitle">
+    <div class="section-title">
+      <h2 id="chartTitle">Spending by Category</h2>
+      <span class="note" id="chartPeriod">Selected period</span>
+    </div>
+    <div id="categoryChart" aria-live="polite">
+      <p class="chart-empty">Loading spending data...</p>
+    </div>
+    <p class="note">Bars compare expenses within the selected period. Values use the amounts recorded in your database; no currency has been configured yet.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="trendsTitle">
+    <div class="section-title">
+      <h2 id="trendsTitle">Monthly Income vs. Expenses</h2>
+      <div class="trend-controls">
+        <label for="trendYear">Year</label>
+        <input id="trendYear" type="number" min="1900" max="9998" step="1" aria-label="Chart year">
+      </div>
+    </div>
+    <div class="trend-legend" aria-label="Chart legend">
+      <span class="legend-item"><span class="legend-swatch legend-income"></span> Income</span>
+      <span class="legend-item"><span class="legend-swatch legend-expense"></span> Expenses</span>
+    </div>
+    <div id="trendChart" class="trend-scroll" aria-live="polite">
+      <p class="chart-empty">Loading monthly trends...</p>
+    </div>
+    <p id="trendNote" class="note">Each pair of bars compares income and expenses for one month. Hover over a bar for the amount.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="formTitle">
+    <h2 id="formTitle">Add Transaction</h2>
+    <form id="transactionForm">
+      <select name="kind" aria-label="Transaction type" required>
+        <option value="expense">Expense</option>
+        <option value="income">Income</option>
+      </select>
+      <input name="amount" type="number" min="0.01" step="0.01" placeholder="Amount" aria-label="Amount" required>
+      <input name="category" type="text" maxlength="100" placeholder="Category" aria-label="Category" required>
+      <input name="transaction_date" type="date" aria-label="Transaction date" required>
+      <input name="description" type="text" maxlength="500" placeholder="Description (optional)" aria-label="Description">
+      <button type="submit" id="saveButton">Save Transaction</button>
+      <button type="button" id="cancelButton" class="cancel-button" hidden>Cancel Editing</button>
+    </form>
+    <p id="message" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="historyTitle">
+    <div class="section-title">
+      <h2 id="historyTitle">Transaction History</h2>
+      <span class="note">Latest 100 matching transactions</span>
+    </div>
+    <ul id="transactions"></ul>
+  </section>
+
+  <p class="note">Development prototype for local testing only. Not configured for multiple users or real financial accounts.</p>
+
+  <script>
+    const form = document.getElementById("transactionForm");
+    const message = document.getElementById("message");
+    const list = document.getElementById("transactions");
+    const chart = document.getElementById("categoryChart");
+    const chartPeriod = document.getElementById("chartPeriod");
+    const trendChart = document.getElementById("trendChart");
+    const trendYear = document.getElementById("trendYear");
+    const trendNote = document.getElementById("trendNote");
+    const saveButton = document.getElementById("saveButton");
+    const cancelButton = document.getElementById("cancelButton");
+    const formTitle = document.getElementById("formTitle");
+    const monthFilter = document.getElementById("monthFilter");
+    const allTimeButton = document.getElementById("allTimeButton");
+    let editingId = null;
+    let loadId = 0;
+
+    function todayLocal() {
+      const date = new Date();
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatAmount(value) {
+      return Number(value).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function periodQuery(month) {
+      return month ? `?month=${encodeURIComponent(month)}` : "";
+    }
+
+    function labelForPeriod(month) {
+      if (!month) return "All Time";
+      const [year, number] = month.split("-").map(Number);
+      return new Intl.DateTimeFormat("en-US", {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC"
+      }).format(new Date(Date.UTC(year, number - 1, 1)));
+    }
+
+    async function fetchJson(url, options) {
+      const response = await fetch(url, options);
+      if (!response.ok) {
+        let detail = `Request failed (${response.status})`;
+        try {
+          const errorData = await response.json();
+          if (typeof errorData.detail === "string") detail = errorData.detail;
+        } catch (_) {}
+        throw new Error(detail);
+      }
+      return response.json();
+    }
+
+    function showEmptyList(text) {
+      const item = document.createElement("li");
+      item.className = "empty-state";
+      item.textContent = text;
+      list.replaceChildren(item);
+    }
+
+    function resetForm() {
+      editingId = null;
+      form.reset();
+      form.elements.transaction_date.value = todayLocal();
+      formTitle.textContent = "Add Transaction";
+      saveButton.textContent = "Save Transaction";
+      cancelButton.hidden = true;
+    }
+
+    function startEditing(record) {
+      editingId = record.id;
+      form.elements.kind.value = record.kind;
+      form.elements.amount.value = record.amount;
+      form.elements.category.value = record.category;
+      form.elements.transaction_date.value = record.transaction_date;
+      form.elements.description.value = record.description || "";
+      formTitle.textContent = "Edit Transaction";
+      saveButton.textContent = "Update Transaction";
+      cancelButton.hidden = false;
+      message.textContent = `Editing transaction #${record.id}`;
+      form.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function displaySummary(data) {
+      document.getElementById("income").textContent = formatAmount(data.total_income);
+      document.getElementById("expenses").textContent = formatAmount(data.total_expenses);
+      document.getElementById("balance").textContent = formatAmount(data.net_cash_flow);
+    }
+
+    function displayChart(data, month) {
+      chartPeriod.textContent = labelForPeriod(month);
+      chart.replaceChildren();
+      const categories = Array.isArray(data.categories) ? data.categories : [];
+      const amounts = categories.map(row => Number(row.total));
+      const max = Math.max(0, ...amounts.filter(Number.isFinite));
+
+      if (categories.length === 0 || max <= 0) {
+        const note = document.createElement("p");
+        note.className = "chart-empty";
+        note.textContent = "No expenses recorded for this period.";
+        chart.appendChild(note);
+        return;
+      }
+
+      for (const item of categories) {
+        const amount = Number(item.total);
+        if (!Number.isFinite(amount) || amount <= 0) continue;
+
+        const row = document.createElement("div");
+        row.className = "chart-row";
+        const header = document.createElement("div");
+        header.className = "chart-header";
+        const name = document.createElement("span");
+        name.className = "chart-name";
+        name.textContent = item.category;
+        const value = document.createElement("span");
+        value.className = "chart-value";
+        value.textContent = formatAmount(item.total);
+        const track = document.createElement("div");
+        track.className = "bar-track";
+        track.setAttribute("role", "img");
+        track.setAttribute("aria-label", `${item.category}: ${formatAmount(item.total)}`);
+        const fill = document.createElement("div");
+        fill.className = "bar-fill";
+        fill.style.width = `${Math.min(100, Math.max(0, amount / max * 100))}%`;
+        header.append(name, value);
+        track.appendChild(fill);
+        row.append(header, track);
+        chart.appendChild(row);
+      }
+    }
+
+    function displayTrends(data, year, activeMonth) {
+      trendChart.replaceChildren();
+      const records = Array.isArray(data.months) ? data.months : [];
+      const values = records.flatMap(item => [Number(item.income), Number(item.expenses)]);
+      const finite = values.filter(value => Number.isFinite(value) && value >= 0);
+      const maximum = Math.max(0, ...finite);
+
+      if (records.length !== 12) {
+        const note = document.createElement("p");
+        note.className = "chart-empty";
+        note.textContent = "Monthly data is unavailable.";
+        trendChart.appendChild(note);
+        return;
+      }
+
+      const plot = document.createElement("div");
+      plot.className = "trend-chart";
+      plot.setAttribute("role", "img");
+      plot.setAttribute("aria-label", `Monthly income and expense comparison for ${year}`);
+
+      for (const record of records) {
+        const income = Number(record.income);
+        const expenses = Number(record.expenses);
+        const month = record.month; // YYYY-MM supplied by the API
+        const monthIndex = Number(month.slice(5, 7));
+        const name = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" })
+          .format(new Date(Date.UTC(year, monthIndex - 1, 1)));
+
+        const group = document.createElement("div");
+        group.className = "trend-month";
+        if (month === activeMonth) group.classList.add("current-month");
+
+        const bars = document.createElement("div");
+        bars.className = "trend-bars";
+
+        for (const [kind, value] of [["income", income], ["expense", expenses]]) {
+          const bar = document.createElement("div");
+          bar.className = `trend-bar trend-bar-${kind}`;
+          bar.style.height = `${maximum > 0 && Number.isFinite(value) ? Math.max(0, Math.min(100, value / maximum * 100)) : 0}%`;
+          bar.title = `${name} ${year} • ${kind === "income" ? "Income" : "Expenses"}: ${formatAmount(value)}`;
+          bars.appendChild(bar);
+        }
+
+        const label = document.createElement("span");
+        label.className = "trend-label";
+        label.textContent = name;
+        group.append(bars, label);
+        plot.appendChild(group);
+      }
+
+      trendChart.appendChild(plot);
+      trendNote.textContent = maximum > 0
+        ? `Showing the full year ${year}. Hover over each bar to see its value. Amounts have no configured currency.`
+        : `No income or expenses recorded for ${year}.`;
+    }
+
+    function displayTransactions(records) {
+      list.replaceChildren();
+      if (!records.length) {
+        showEmptyList("No transactions recorded for this period.");
+        return;
+      }
+
+      for (const record of records) {
+        const item = document.createElement("li");
+        const details = document.createElement("div");
+        details.className = "transaction-details";
+        const category = document.createElement("strong");
+        category.textContent = record.category;
+        const date = document.createElement("span");
+        date.className = "transaction-date";
+        date.textContent = record.transaction_date;
+        details.append(category, date);
+
+        if (record.description) {
+          const description = document.createElement("span");
+          description.className = "transaction-date";
+          description.textContent = record.description;
+          details.appendChild(description);
+        }
+
+        const amount = document.createElement("span");
+        amount.className = "transaction-amount " + record.kind;
+        amount.textContent = (record.kind === "income" ? "+" : "-") + formatAmount(record.amount);
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "edit-button";
+        editButton.textContent = "Edit";
+        editButton.addEventListener("click", () => startEditing(record));
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "Delete";
+        deleteButton.addEventListener("click", async () => {
+          if (!window.confirm(`Permanently delete "${record.category}" (${formatAmount(record.amount)})?`)) return;
+          deleteButton.disabled = true;
+          try {
+            await fetchJson(`/api/transactions/${record.id}`, { method: "DELETE" });
+            if (editingId === record.id) resetForm();
+            message.textContent = "Transaction deleted successfully.";
+            await loadDashboard();
+          } catch (error) {
+            message.textContent = error.message;
+            deleteButton.disabled = false;
+          }
+        });
+
+        item.append(details, amount, editButton, deleteButton);
+        list.appendChild(item);
+      }
+    }
+
+    async function loadDashboard() {
+      const month = monthFilter.value;
+      const requestId = ++loadId;
+      const query = periodQuery(month);
+      try {
+        const year = Number(trendYear.value);
+        if (!Number.isInteger(year) || year < 1900 || year > 9998) {
+          throw new Error("Choose a valid chart year between 1900 and 9998.");
+        }
+        const [summary, transactions, categories, trends] = await Promise.all([
+          fetchJson(`/api/summary${query}`),
+          fetchJson(`/api/transactions${query}`),
+          fetchJson(`/api/analytics/categories${query}`),
+          fetchJson(`/api/analytics/monthly?year=${year}`)
+        ]);
+        if (requestId !== loadId) return;
+        displaySummary(summary);
+        displayTransactions(transactions);
+        displayChart(categories, month);
+        displayTrends(trends, year, month);
+      } catch (error) {
+        if (requestId !== loadId) return;
+        message.textContent = `Could not refresh dashboard: ${error.message}`;
+      }
+    }
+
+    monthFilter.addEventListener("change", () => {
+      if (monthFilter.value) trendYear.value = monthFilter.value.slice(0, 4);
+      loadDashboard();
+    });
+    trendYear.addEventListener("change", loadDashboard);
+    allTimeButton.addEventListener("click", () => {
+      monthFilter.value = "";
+      loadDashboard();
+    });
+    cancelButton.addEventListener("click", () => {
+      resetForm();
+      message.textContent = "Editing cancelled.";
+    });
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      saveButton.disabled = true;
+      cancelButton.disabled = true;
+      message.textContent = "Saving...";
+
+      const data = Object.fromEntries(new FormData(form));
+      if (!data.description) data.description = null;
+      const isEditing = editingId !== null;
+      const url = isEditing ? `/api/transactions/${editingId}` : "/api/transactions";
+
+      try {
+        await fetchJson(url, {
+          method: isEditing ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        resetForm();
+        message.textContent = isEditing
+          ? "Transaction updated successfully."
+          : "Transaction saved successfully.";
+        await loadDashboard();
+      } catch (error) {
+        message.textContent = error.message;
+      } finally {
+        saveButton.disabled = false;
+        cancelButton.disabled = false;
+      }
+    });
+
+    form.elements.transaction_date.value = todayLocal();
+    monthFilter.value = todayLocal().slice(0, 7);
+    trendYear.value = todayLocal().slice(0, 4);
+    loadDashboard();
+  </script>
+</body>
+</html>
