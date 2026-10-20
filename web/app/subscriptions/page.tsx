@@ -82,7 +82,7 @@ export default function SubscriptionsPage() {
         <RefreshCw size={16}/> Refresh
       </button>}/>
 
-    {error && <ErrorBanner message={error} onRetry={() => { setLoading(true); void reload(); }}/>} 
+    {error && <ErrorBanner message={error} onRetry={() => { setLoading(true); void reload(); }}/>}
     {notice && <div className="subs-toast" role="status"><CheckCircle2 size={17}/>{notice}</div>}
     {loading && !data ? <Loading label="Checking recurring transactions..."/> : data && <>
       <div className="subs-information" role="note" aria-label="How subscription expenses are counted">
