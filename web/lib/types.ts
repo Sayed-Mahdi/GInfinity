@@ -1,0 +1,66 @@
+export type TransactionKind = "income" | "expense";
+export type AccountType = "checking" | "savings" | "cash";
+
+export interface FinancialSummary {
+  month: string;
+  total_income: string;
+  total_expenses: string;
+  net_cash_flow: string;
+}
+export interface Transaction {
+  id: number;
+  kind: TransactionKind;
+  amount: string;
+  category: string;
+  description: string | null;
+  transaction_date: string;
+  account_id: number | null;
+  created_at: string;
+}
+export interface TransactionInput {
+  kind: TransactionKind;
+  amount: string;
+  category: string;
+  description: string | null;
+  transaction_date: string;
+  account_id: number | null;
+}
+export interface Account {
+  id: number;
+  name: string;
+  account_type: AccountType;
+  currency: "USD";
+  opening_balance: string;
+  balance: string;
+  created_at: string;
+}
+export interface AccountInput {
+  name: string;
+  account_type: AccountType;
+  currency: "USD";
+  opening_balance: string;
+}
+export interface Transfer {
+  id: number;
+  source_account_id: number;
+  destination_account_id: number;
+  amount: string;
+  transfer_date: string;
+  description: string | null;
+  created_at: string;
+}
+export interface TransferInput {
+  source_account_id: number;
+  destination_account_id: number;
+  amount: string;
+  transfer_date: string;
+  description: string | null;
+}
+export interface CategoriesResponse {
+  month: string;
+  categories: { category: string; total: string }[];
+}
+export interface MonthlyResponse {
+  year: number;
+  months: { month: string; income: string; expenses: string }[];
+}
