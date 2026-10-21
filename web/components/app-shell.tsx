@@ -25,7 +25,7 @@ const NAV = [
 ];
 
 const isSuiteNavActive = (href: string, pathname: string) =>
-  pathname === href || (href === "/g-suite" && (pathname === "/imports" || pathname === "/subscriptions"));
+  pathname === href || (href === "/g-suite" && (pathname.startsWith("/g-suite/") || pathname === "/imports" || pathname === "/subscriptions"));
 
 type Theme = "dark" | "light";
 
@@ -136,10 +136,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <nav className="nav-links">
           {NAV.map(({ href, text, icon: Icon }) => (
-            <Link key={href} href={href} className={`nav-link ${isSuiteNavActive(href, pathname) ? "active" : ""}`} title={collapsed ? text : undefined} aria-current={pathname === href ? "page" : undefined}>
-              <Icon size={19} strokeWidth={1.8}/><span>{text}</span>
-              {pathname === href && <span className="nav-active-dot" />}
-            </Link>
+            <div key={href}>
+              <Link href={href} className={`nav-link ${isSuiteNavActive(href, pathname) ? "active" : ""}`} title={collapsed ? text : undefined} aria-current={pathname === href ? "page" : undefined}>
+                <Icon size={19} strokeWidth={1.8}/><span>{text}</span>
+                {pathname === href && <span className="nav-active-dot" />}
+              </Link>
+            </div>
           ))}
         </nav>
         <div className="sidebar-bottom">
@@ -156,7 +158,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="topbar">
           <div className="top-left">
             <button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={21}/></button>
-            <span className="breadcrumb">{NAV.find(n => n.href === pathname)?.text || (pathname === "/imports" ? "Import Statement" : pathname === "/subscriptions" ? "Subscriptions" : pathname === "/settings" ? "Settings" : "Workspace")}</span>
+            <span className="breadcrumb">{NAV.find(n => n.href === pathname)?.text || (pathname === "/imports" ? "Import Statement" : pathname === "/subscriptions" ? "Subscriptions" : pathname === "/settings" ? "Settings" : pathname === "/g-suite/split" ? "G Split" : "Workspace")}</span>
           </div>
           <div className="top-actions">
             {!isFinancialIntelligence && (

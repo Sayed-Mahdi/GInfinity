@@ -3,7 +3,7 @@
 import Link from "next/link";
 import {
   ArrowLeft, ArrowRight, Check, CheckCircle2, FileImage, FileText, Link2,
-  LoaderCircle, ScanLine, Search, ShieldCheck, Trash2, UploadCloud, X,
+  LoaderCircle, ScanLine, Search, ShieldCheck, Trash2, UploadCloud, X, UsersRound,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import {
@@ -466,6 +466,7 @@ export default function SmartReceiptsPage() {
             <span>{receipt.purchase_date} · {receipt.category} · {receipt.has_file ? "View receipt" : "View saved details (original unavailable)"}</span>
           </button>
           <div className={styles.savedAmount}><strong>{money(receipt.total)}</strong><span>{receipt.transaction_id ? <><Link2 size={12}/> Linked to transaction</> : "Receipt only · no expense added"}</span></div>
+          <Link href={`/g-suite/split?receipt=${receipt.id}`} className={styles.secondary} title={`Split receipt from ${receipt.merchant}`} style={{ minHeight: 32, fontSize: 11, padding: "5px 8px" }}><UsersRound size={14}/> Split</Link>
           <button className={styles.delete} type="button" onClick={() => remove(receipt)} aria-label={`Delete receipt for ${receipt.merchant}`} title="Delete saved details"><Trash2 size={17}/></button>
         </div>)}</div>}
     </section>

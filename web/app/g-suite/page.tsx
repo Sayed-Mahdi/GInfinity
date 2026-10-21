@@ -50,6 +50,7 @@ const TOOLS: SuiteTool[] = [
     description: "Share costs with clarity.",
     detail: "Divide shared expenses and track who owes what.",
     icon: UsersRound,
+    href: "/g-suite/split",
   },
   {
     name: "Receipt Vault",

@@ -49,6 +49,28 @@ export interface SavedReceipt {
   transaction_id: number | null; created_at: string; items: ReceiptLineItem[]; has_file?: boolean;
 }
 
+
+export type SplitMethod = 'equal' | 'custom' | 'percentage';
+export interface SplitGroupSummary { id:number; name:string; created_at:string; }
+export interface SplitMember { id:number; name:string; is_self:boolean; balance:string; }
+export interface SplitShare { member_id:number; amount:string; }
+export interface SplitExpense {
+  id:number; title:string; amount:string; spent_on:string; paid_by_id:number;
+  receipt_id:number|null; method:SplitMethod; shares:SplitShare[];
+}
+export interface SplitSettlement {
+  id:number; from_member_id:number; to_member_id:number; amount:string; settled_on:string; note:string|null;
+}
+export interface SplitSuggestion { from_member_id:number; to_member_id:number; amount:string; }
+export interface SplitGroup extends SplitGroupSummary {
+  members:SplitMember[]; expenses:SplitExpense[]; settlements:SplitSettlement[];
+  suggestions:SplitSuggestion[]; total_expenses:string;
+}
+export interface SplitExpenseInput {
+  title:string; amount:string; spent_on:string; paid_by_id:number;
+  method:SplitMethod; shares:{member_id:number; value:string}[]; receipt_id:number|null;
+}
+
 export interface SignedInUser { id: number; email: string; display_name: string }
 
 // Clerk's getToken() is registered inside AppShell once ClerkProvider is ready.
@@ -116,6 +138,15 @@ export async function fetchSmartReceiptFile(id: number): Promise<Blob> {
 }
 
 export const api = {
+  splitGroups: () => request<SplitGroupSummary[]>('/api/split/groups'),
+  splitGroup: (id:number) => request<SplitGroup>(`/api/split/groups/${id}`),
+  createSplitGroup: (body:{name:string; your_name:string; people:string[]}) => request<SplitGroup>('/api/split/groups', {method:'POST', body:JSON.stringify(body)}),
+  addSplitMember: (id:number, name:string) => request<SplitGroup>(`/api/split/groups/${id}/members`, {method:'POST', body:JSON.stringify({name})}),
+  addSplitExpense: (id:number, body:SplitExpenseInput) => request<SplitGroup>(`/api/split/groups/${id}/expenses`, {method:'POST', body:JSON.stringify(body)}),
+  removeSplitExpense: (id:number, expenseId:number) => request<SplitGroup>(`/api/split/groups/${id}/expenses/${expenseId}`, {method:'DELETE'}),
+  settleSplitBalance: (id:number, body:{from_member_id:number;to_member_id:number;amount:string;settled_on:string;note?:string}) => request<SplitGroup>(`/api/split/groups/${id}/settlements`, {method:'POST', body:JSON.stringify(body)}),
+  removeSplitSettlement: (id:number, settlementId:number) => request<SplitGroup>(`/api/split/groups/${id}/settlements/${settlementId}`, {method:'DELETE'}),
+  removeSplitGroup: (id:number) => request<{deleted:boolean;id:number}>(`/api/split/groups/${id}`, {method:'DELETE'}),
   previewSmartReceipt: (body: FormData) => request<ReceiptPreview>('/api/receipts/preview', { method: 'POST', body }),
   smartReceiptMatches: (amount: string, purchaseDate: string) => request<ReceiptMatch[]>(`/api/receipts/matches?amount=${encodeURIComponent(amount)}&purchase_date=${encodeURIComponent(purchaseDate)}`),
   listSmartReceipts: () => request<SavedReceipt[]>('/api/receipts'),
