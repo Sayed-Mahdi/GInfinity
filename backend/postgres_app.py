@@ -83,7 +83,7 @@ def period_filters(month: str | None):
 
 @app.get("/")
 def home():
-    return {"application": "GInfinity", "status": "local prototype", "version": "0.9.2"}
+    return {"application": "GInfinity", "status": "local prototype", "version": "0.9.3"}
 
 
 @app.post("/api/transactions", response_model=TransactionResponse, status_code=201)

@@ -58,6 +58,8 @@ export interface SplitExpense {
   id:number; title:string; amount:string; spent_on:string; paid_by_id:number;
   receipt_id:number|null; method:SplitMethod; shares:SplitShare[];
   revision?:number; edited_at?:string|null; edited_by?:string|null;
+  has_group_receipt?:boolean; receipt_filename?:string|null;
+  receipt_uploaded_by?:string|null; receipt_uploaded_at?:string|null;
 }
 export interface SplitSettlement {
   id:number; from_member_id:number; to_member_id:number; amount:string; settled_on:string; note:string|null;
@@ -72,7 +74,7 @@ export interface SplitGroup extends SplitGroupSummary {
 }
 export interface SplitExpenseInput {
   title:string; amount:string; spent_on:string; paid_by_id:number;
-  method:SplitMethod; shares:{member_id:number; value:string}[]; receipt_id:number|null;
+  method:SplitMethod; shares:{member_id:number; value:string}[]; receipt_id:number|null; remove_receipt?:boolean;
 }
 
 export interface SignedInUser { id: number; email: string; display_name: string }
@@ -141,6 +143,21 @@ export async function fetchSmartReceiptFile(id: number): Promise<Blob> {
   return response.blob();
 }
 
+export async function fetchGroupSplitReceipt(groupId:number, expenseId:number):Promise<Blob> {
+  if (!getSessionToken) throw new Error('GInfinity authentication is still initializing.');
+  const token = await getSessionToken();
+  if (!token) throw new Error('Please sign in to GInfinity.');
+  const response = await fetch(`/api/split/groups/${groupId}/expenses/${expenseId}/receipt`,{
+    cache:'no-store',credentials:'same-origin',headers:{Authorization:`Bearer ${token}`}
+  });
+  if (!response.ok) {
+    let message = `Could not open the shared receipt (${response.status}).`;
+    try { const result = await response.json(); if(typeof result.detail==='string')message=result.detail; }catch{}
+    throw new Error(message);
+  }
+  return response.blob();
+}
+
 export const api = {
   splitGroups: () => request<SplitGroupSummary[]>('/api/split/groups'),
   splitGroup: (id:number) => request<SplitGroup>(`/api/split/groups/${id}`),
@@ -148,6 +165,8 @@ export const api = {
   addSplitMember: (id:number, name:string) => request<SplitGroup>(`/api/split/groups/${id}/members`, {method:'POST', body:JSON.stringify({name})}),
   addSplitExpense: (id:number, body:SplitExpenseInput) => request<SplitGroup>(`/api/split/groups/${id}/expenses`, {method:'POST', body:JSON.stringify(body)}),
   editSplitExpense: (id:number, expenseId:number, body:SplitExpenseInput & {revision:number}) => request<SplitGroup>(`/api/split/groups/${id}/expenses/${expenseId}`, {method:'PUT', body:JSON.stringify(body)}),
+  uploadSplitExpense: (id:number, body:FormData) => request<SplitGroup>(`/api/split/groups/${id}/expenses/upload`,{method:'POST',body}),
+  editUploadedSplitExpense: (id:number, expenseId:number, body:FormData) => request<SplitGroup>(`/api/split/groups/${id}/expenses/${expenseId}/upload`,{method:'PUT',body}),
   createSplitInvite: (id:number, memberId:number) => request<{code:string;member_name:string;expires_at:string}>(`/api/split/groups/${id}/invites`, {method:'POST',body:JSON.stringify({member_id:memberId})}),
   disconnectSplitMember: (id:number, memberId:number) => request<SplitGroup>(`/api/split/groups/${id}/members/${memberId}/disconnect`,{method:'POST'}),
   joinSplitInvite: (code:string) => request<SplitGroup>('/api/split/join', {method:'POST',body:JSON.stringify({code})}),

@@ -4,11 +4,11 @@ import Link from "next/link";
 import {
   ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, Check, CheckCircle2,
   ChevronRight, CircleDollarSign, CreditCard, FileText, LoaderCircle,
-  Plus, Receipt, ShieldCheck, Trash2, UsersRound, Wallet, X, Pencil, Link2, RefreshCw, History, Copy,
+  Plus, Receipt, ShieldCheck, Trash2, UsersRound, Wallet, X, Pencil, Link2, RefreshCw, History, Copy, Upload, Paperclip, Download,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
-  api, type SavedReceipt, type SplitExpenseInput, type SplitGroup,
+  api, fetchGroupSplitReceipt, type SavedReceipt, type SplitExpenseInput, type SplitGroup,
   type SplitGroupSummary, type SplitMethod, type SplitSuggestion, type SplitExpense, type SplitActivity,
 } from "@/lib/api";
 import s from "./split.module.css";
@@ -27,7 +27,7 @@ const money = (amount: string | number) => {
 const moneyOrBlank = (value:string) => /^\d+(\.\d{1,2})?$/.test(value.trim()) && Number(value) > 0;
 const countWords = (n:number) => n === 1 ? "person" : "people";
 
-const emptyExpense = () => ({ title:"", amount:"", spent_on:today(), paid_by_id:0, method:"equal" as SplitMethod, receipt_id:null as number|null });
+const emptyExpense = () => ({ title:"", amount:"", spent_on:today(), paid_by_id:0, method:"equal" as SplitMethod, receipt_id:null as number|null, remove_receipt:false });
 
 export default function GSplitPage() {
   const [groups, setGroups] = useState<SplitGroupSummary[]>([]);
@@ -47,6 +47,13 @@ export default function GSplitPage() {
   const [shares, setShares] = useState<Record<number,string>>({});
   const [showExpense, setShowExpense] = useState(false);
   const [selectedReceiptId, setSelectedReceiptId] = useState<number | null>(null);
+  const [receiptMode, setReceiptMode] = useState<'closed'|'saved'|'upload'>('closed');
+  const [uploadFile, setUploadFile] = useState<File|null>(null);
+  const [receiptPreview, setReceiptPreview] = useState<string>('');
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [saveToPersonalVault, setSaveToPersonalVault] = useState(false);
+  const uploadRef = useRef<HTMLInputElement|null>(null);
+  const uploadSequence = useRef(0);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editingRevision, setEditingRevision] = useState(1);
   const [inviteCode, setInviteCode] = useState("");
@@ -195,12 +202,26 @@ export default function GSplitPage() {
         title:expense.title.trim(), amount:expense.amount, spent_on:expense.spent_on,
         paid_by_id:expense.paid_by_id, method:expense.method, receipt_id:expense.receipt_id,
         shares:expense.method === "equal" ? [] : group.members.map(m=>({member_id:m.id,value:shares[m.id] || "0"})),
+        remove_receipt:expense.remove_receipt,
       };
-      const next = editingId !== null
-        ? await api.editSplitExpense(group.id, editingId, {...payload, revision:editingRevision})
-        : await api.addSplitExpense(group.id,payload);
+      let next:SplitGroup;
+      if (uploadFile) {
+        const form=new FormData();
+        form.append('file',uploadFile);
+        form.append('data',JSON.stringify(editingId!==null?{...payload,revision:editingRevision}:payload));
+        form.append('save_to_vault',String(saveToPersonalVault));
+        next=editingId!==null
+          ? await api.editUploadedSplitExpense(group.id,editingId,form)
+          : await api.uploadSplitExpense(group.id,form);
+      } else {
+        next=editingId!==null
+          ? await api.editSplitExpense(group.id, editingId, {...payload, revision:editingRevision})
+          : await api.addSplitExpense(group.id,payload);
+      }
       setGroup(next);setExpense({...emptyExpense(),paid_by_id:next.members.find(m=>m.is_self)?.id||0});
+      uploadSequence.current++;setPreviewLoading(false);
       setShares({});setShowExpense(false);setSelectedReceiptId(null);setEditingId(null);
+      setUploadFile(null);setReceiptMode('closed');setReceiptPreview('');setSaveToPersonalVault(false);
       setSuccess(editingId !== null ? "Expense updated. Everyone in this group can view the edit history." : "Expense split saved. Group balances are updated.");
     } catch(err) { setError((err as Error).message); }
     finally { setBusy(false); }
@@ -208,7 +229,9 @@ export default function GSplitPage() {
 
 
   function startExpense() {
+    uploadSequence.current++;
     setEditingId(null); setSelectedReceiptId(null); setShares({});
+    setReceiptMode('closed');setUploadFile(null);setReceiptPreview('');setSaveToPersonalVault(false);
     setExpense({...emptyExpense(), paid_by_id:group?.members.find(m=>m.is_self)?.id ?? 0});
     setShowExpense(true); setShowCreate(false);
     rightPanel.current?.scrollTo({top:0,behavior:'smooth'});
@@ -216,12 +239,14 @@ export default function GSplitPage() {
 
   function startEdit(item:SplitExpense) {
     if (!group) return;
+    uploadSequence.current++;
     setShowCreate(false);setShowExpense(true);setEditingId(item.id);
     setEditingRevision(item.revision || 1);setSelectedReceiptId(null);
+    setReceiptMode('closed');setUploadFile(null);setReceiptPreview('');setSaveToPersonalVault(false);
     // The original percentages were not stored in v0.9.1. Exact saved amounts
     // preserve balances when an older percentage split is opened for editing.
     setExpense({title:item.title, amount:item.amount,spent_on:item.spent_on,
-                paid_by_id:item.paid_by_id, receipt_id:item.receipt_id,
+                paid_by_id:item.paid_by_id, receipt_id:item.receipt_id,remove_receipt:false,
                 method:item.method === 'percentage' ? 'custom' : item.method});
     setShares(Object.fromEntries(item.shares.map(share=>[share.member_id,share.amount])));
     setError('');setSuccess('');
@@ -229,7 +254,9 @@ export default function GSplitPage() {
   }
 
   function stopEdit() {
+    uploadSequence.current++;
     setEditingId(null);setSelectedReceiptId(null);setShowExpense(false);
+    setReceiptMode('closed');setUploadFile(null);setReceiptPreview('');setSaveToPersonalVault(false);
     setExpense({...emptyExpense(),paid_by_id:group?.members.find(m=>m.is_self)?.id ?? 0});setShares({});
   }
 
@@ -277,7 +304,7 @@ export default function GSplitPage() {
 
   function describeChanges(a:SplitActivity) {
     if (!a.before || !a.after) return '';
-    const names:Record<string,string> = {title:'Description',amount:'Amount',spent_on:'Date',paid_by_id:'Payer',method:'Method',shares:'Shares'};
+    const names:Record<string,string> = {title:'Description',amount:'Amount',spent_on:'Date',paid_by_id:'Payer',method:'Method',shares:'Shares',receipt_filename:'Receipt'};
     return Object.entries(names).filter(([key])=>JSON.stringify(a.before?.[key])!==JSON.stringify(a.after?.[key]))
       .map(([key,label])=>{
         if(key==='shares')return 'Shares: updated';
@@ -325,10 +352,58 @@ export default function GSplitPage() {
   }
 
   function receiptChange(value:string) {
-    if (!value) {setSelectedReceiptId(null);setExpense(v=>({...v,receipt_id:null}));return;}
+    uploadSequence.current++;
+    if (!value) {setSelectedReceiptId(null);setExpense(v=>({...v,receipt_id:null,remove_receipt:true}));return;}
     const id=Number(value);
     if (!receipts.some(r=>r.id===id)) return;
     setSelectedReceiptId(id);
+    setUploadFile(null);setReceiptPreview('');setSaveToPersonalVault(false);
+    setExpense(v=>({...v,receipt_id:id,remove_receipt:false}));
+  }
+
+  async function chooseUpload(file:File|undefined) {
+    if (!file) return;
+    if(file.size>5*1024*1024 || !/\.(jpe?g|png|webp|pdf)$/i.test(file.name)){
+      setError('Choose a JPG, PNG, WEBP or PDF receipt smaller than 5 MB.');return;
+    }
+    const sequence=++uploadSequence.current;
+    setError('');setReceiptMode('upload');setUploadFile(file);setSaveToPersonalVault(false);
+    setReceiptPreview('Scanning locally. Review the extracted details before saving.');
+    setSelectedReceiptId(null);setExpense(v=>({...v,receipt_id:null,remove_receipt:false}));
+    setPreviewLoading(true);
+    try {
+      const body=new FormData();body.append('file',file);
+      const result=await api.previewSmartReceipt(body);
+      if(sequence!==uploadSequence.current)return;
+      const suggestions=result.suggestions;
+      setExpense(v=>({...v,
+        title:suggestions.merchant?.trim() || v.title,
+        amount:/^\d+(\.\d{1,2})?$/.test(suggestions.total||'') && Number(suggestions.total)>0 ? suggestions.total : v.amount,
+        spent_on:/^\d{4}-\d{2}-\d{2}$/.test(suggestions.purchase_date||'') ? suggestions.purchase_date : v.spent_on,
+      }));
+      setReceiptPreview(result.already_saved
+        ? 'Already in your private Smart Receipts. Saving a shared copy will not create a second expense transaction.'
+        : (result.warnings?.length ? 'AI suggestions need review: '+result.warnings.slice(0,2).join(' · ') : 'AI scan complete. Confirm the description, date and total.'));
+    }catch(err){if(sequence===uploadSequence.current)setReceiptPreview(`Receipt selected. AI scan was unavailable (${(err as Error).message}). Enter its details manually.`)}
+    finally{if(sequence===uploadSequence.current)setPreviewLoading(false)}
+  }
+
+  function removeAttachedReceipt(){
+    uploadSequence.current++;setPreviewLoading(false);
+    setUploadFile(null);setSelectedReceiptId(null);setReceiptMode('closed');setReceiptPreview('');setSaveToPersonalVault(false);
+    setExpense(v=>({...v,receipt_id:null,remove_receipt:true}));
+  }
+
+  async function viewReceipt(item:SplitExpense){
+    if(!group)return;
+    try{
+      const blob=await fetchGroupSplitReceipt(group.id,item.id);
+      const url=URL.createObjectURL(blob);
+      const extension=blob.type==='application/pdf'?'pdf':blob.type==='image/png'?'png':blob.type==='image/webp'?'webp':'jpg';
+      const anchor=document.createElement('a');anchor.href=url;
+      anchor.download=`split-receipt-${item.id}.${extension}`;anchor.click();
+      window.setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }catch(err){setError((err as Error).message)}
   }
 
   return <div className={s.page}>
@@ -407,10 +482,34 @@ export default function GSplitPage() {
               <div className={s.panelHeading}><div><span className={s.kicker}>ACTIVE GROUP</span><h2>{group.name}</h2><p>Share expenses fairly, with every cent accounted for.</p></div><button className={s.secondary} onClick={startExpense}><Plus size={15}/> Add expense</button></div>
               {showExpense && <form onSubmit={addExpense} className={s.expenseForm}>
                 <div className={s.formTop}><div className={s.labelCaps}>{editingId ? `EDIT EXPENSE · REVISION ${editingRevision}` : 'NEW SHARED EXPENSE'}</div><button type="button" className={s.iconButton} onClick={stopEdit} aria-label="Close expense form"><X size={16}/></button></div>
-                <label className={s.receiptPick}><Receipt size={16}/> Start from a saved receipt <select value={selectedReceiptId ?? expense.receipt_id ?? ""} onChange={e=>receiptChange(e.target.value)}><option value="">Enter details manually</option>{expense.receipt_id && !receipts.some(r=>r.id===expense.receipt_id) && <option value={expense.receipt_id}>Receipt linked by another member</option>}{receipts.map(r=><option key={r.id} value={r.id}>{r.merchant} · {money(r.total)} · {r.purchase_date}</option>)}</select></label>
+                <div className={s.receiptBlock}>
+                  <span className={s.receiptTitle}><Paperclip size={14}/> RECEIPT (OPTIONAL)</span>
+                  <div className={s.receiptActions}>
+                    <button type="button" className={receiptMode==='saved'?s.receiptActionActive:s.receiptAction} onClick={()=>{uploadSequence.current++;setPreviewLoading(false);setReceiptMode('saved');setUploadFile(null);setReceiptPreview('');setSaveToPersonalVault(false);}}><Receipt size={16}/> Use saved receipt</button>
+                    <button type="button" className={receiptMode==='upload'?s.receiptActionActive:s.receiptAction} onClick={()=>uploadRef.current?.click()}><Upload size={16}/> Upload receipt</button>
+                  </div>
+                  <input ref={uploadRef} type="file" hidden accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e=>{void chooseUpload(e.target.files?.[0]);e.target.value='';}} aria-label="Upload receipt image or PDF"/>
+                  {receiptMode==='saved' && <label className={s.receiptSelector}>Choose a saved receipt
+                    <select value={selectedReceiptId ?? (expense.receipt_id && receipts.some(r=>r.id===expense.receipt_id)?expense.receipt_id:'')} onChange={e=>receiptChange(e.target.value)}>
+                      <option value="">Select a receipt…</option>
+                      {receipts.map(r=><option key={r.id} value={r.id}>{r.merchant} · {money(r.total)} · {r.purchase_date}</option>)}
+                    </select>
+                    <small>Choosing a receipt shares a copy of its original file with this group, when available. Your personal vault stays private.</small>
+                  </label>}
+                  {receiptMode==='upload' && uploadFile && <div className={s.receiptUploadStatus}>
+                    <div><FileText size={16}/><strong>{uploadFile.name}</strong><span>{(uploadFile.size/1024).toFixed(0)} KB</span></div>
+                    <p>{previewLoading?'Scanning receipt with local AI…':receiptPreview}</p>
+                    <label className={s.saveVault}><input type="checkbox" checked={saveToPersonalVault} onChange={e=>setSaveToPersonalVault(e.target.checked)}/> Also save to my private Smart Receipts (receipt only; no ledger transaction)</label>
+                  </div>}
+                  {editingId!==null && (group.expenses.find(e=>e.id===editingId)?.has_group_receipt || expense.receipt_id) && !uploadFile && <div className={s.linkedReceipt}>
+                    <span><CheckCircle2 size={14}/> {expense.receipt_id ? 'Saved receipt linked' : 'Receipt attached'} · viewable by group members when the original file is available</span>
+                    <button type="button" onClick={removeAttachedReceipt}>Remove attachment</button>
+                  </div>}
+                  {(expense.receipt_id || uploadFile) && <p className={s.receiptHint}>You can adjust the amount, including tips or discounts. Everyone will see the revised split and edit history.</p>}
+                </div>
                 <div className={s.formGrid}>
                   <label className={s.wide}>What was this for?<input required maxLength={160} placeholder="Dinner, groceries, gas, hotel…" value={expense.title} onChange={e=>setExpense(v=>({...v,title:e.target.value}))}/></label>
-                  <label>Total amount ($)<input type="number" min="0.01" step="0.01" required value={expense.amount} readOnly={!!expense.receipt_id} onChange={e=>setExpense(v=>({...v,amount:e.target.value}))} placeholder="0.00"/></label>
+                  <label>Total amount ($)<input type="number" min="0.01" step="0.01" required value={expense.amount} onChange={e=>setExpense(v=>({...v,amount:e.target.value}))} placeholder="0.00"/></label>
                   <label>Date<input type="date" required value={expense.spent_on} onChange={e=>setExpense(v=>({...v,spent_on:e.target.value}))}/></label>
                   <label className={s.wide}>Who paid?<select value={expense.paid_by_id} onChange={e=>setExpense(v=>({...v,paid_by_id:Number(e.target.value)}))}>{group.members.map(m=><option key={m.id} value={m.id}>{m.name}{m.is_self?" (you)":""}</option>)}</select></label>
                 </div>
@@ -427,14 +526,14 @@ export default function GSplitPage() {
                 {expense.method!=="equal" && <div className={s.sumNotice}>
                   {expense.method==="percentage"?`Percentage total: ${enteredSum.toFixed(2)}% (must be 100%)`:`Allocated: ${money(enteredSum)} of ${money(expense.amount||0)}`}
                 </div>}
-                <div className={s.formFoot}><div><ShieldCheck size={15}/> Saved only to G Split — no new bank transaction.</div><button disabled={busy || !moneyOrBlank(expense.amount) || (expense.method === "percentage" && Math.abs(enteredSum-100) > .001) || (expense.method === "custom" && Math.abs(enteredSum-Number(expense.amount)) > .001)} className={s.primary}>{busy?<LoaderCircle size={17} className={s.spin}/>:<Check size={17}/>} {editingId ? "Save changes" : "Save expense"}</button></div>
+                <div className={s.formFoot}><div><ShieldCheck size={15}/> Saved only to G Split — no new bank transaction.</div><button disabled={busy || previewLoading || !moneyOrBlank(expense.amount) || (expense.method === "percentage" && Math.abs(enteredSum-100) > .001) || (expense.method === "custom" && Math.abs(enteredSum-Number(expense.amount)) > .001)} className={s.primary}>{busy?<LoaderCircle size={17} className={s.spin}/>:<Check size={17}/>} {editingId ? "Save changes" : "Save expense"}</button></div>
               </form>}
               <div className={s.activityHeader}><h3>Shared expenses <span className={s.count}>{group.expenses.length}</span></h3><span>Latest first</span></div>
               {group.expenses.length===0?<div className={s.emptyActivity}><CircleDollarSign size={28}/><strong>No expenses yet</strong><p>Add the first bill and we&apos;ll calculate everyone&apos;s share.</p><button className={s.secondary} onClick={()=>setShowExpense(true)}><Plus size={15}/> Add first expense</button></div>:
                 <div className={s.expenseList}>{group.expenses.map(item=><div className={s.expenseRow} key={item.id}>
                   <div className={s.expenseIcon}>{item.receipt_id?<FileText size={18}/>:<CreditCard size={18}/>}</div>
                   <div className={s.expenseInfo}><strong>{item.title} {item.edited_at && <span className={s.editedBadge} title={`Edited ${new Date(item.edited_at).toLocaleString()}`}>Edited · {item.edited_by || 'A member'}</span>}</strong><span>{item.spent_on} · Paid by {nameOf(item.paid_by_id)} · {item.method=== "percentage"?"Percentage":item.method==="custom"?"Custom":"Equal"} split</span><div className={s.expenseShares}>{item.shares.map(sh=><small key={sh.member_id}>{nameOf(sh.member_id)}: {money(sh.amount)}</small>)}</div></div>
-                  <div className={s.expenseValue}><strong>{money(item.amount)}</strong><button className={s.editButton} disabled={busy} type="button" title="Edit this expense" aria-label={`Edit ${item.title}`} onClick={()=>startEdit(item)}><Pencil size={15}/></button><button disabled={busy} type="button" title="Delete this expense" aria-label={`Delete ${item.title}`} onClick={()=>void removeExpense(item.id)}><Trash2 size={15}/></button></div>
+                  <div className={s.expenseValue}><strong>{money(item.amount)}</strong>{item.has_group_receipt && <button type="button" className={s.viewReceipt} title="Download shared receipt" aria-label={`View receipt for ${item.title}`} onClick={()=>void viewReceipt(item)}><Download size={13}/> Receipt</button>}<button className={s.editButton} disabled={busy} type="button" title="Edit this expense" aria-label={`Edit ${item.title}`} onClick={()=>startEdit(item)}><Pencil size={15}/></button><button disabled={busy} type="button" title="Delete this expense" aria-label={`Delete ${item.title}`} onClick={()=>void removeExpense(item.id)}><Trash2 size={15}/></button></div>
                 </div>)}</div>}
             </section>
             <section className={s.panel}>

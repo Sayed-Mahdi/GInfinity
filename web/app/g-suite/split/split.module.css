@@ -101,3 +101,27 @@
 }
 @media(max-width:900px){.columns{height:auto;overflow:visible}.left,.right{overflow:visible}}
 @media(max-width:590px){.metric{min-height:94px;padding:10px}.metric strong{font-size:21px}.compactHeader{min-height:64px}.expenseValue{grid-template-columns:repeat(2,20px)}.joinBanner{flex-wrap:wrap}}
+
+/* G Split v0.9.3: two purposeful receipt actions, no extra page or oversized card. */
+.receiptBlock{display:flex;flex-direction:column;gap:7px}
+.receiptTitle{display:flex;align-items:center;gap:7px;letter-spacing:1.2px;font-size:9px;font-weight:750;color:var(--muted-subtle)}
+.receiptActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.receiptAction,.receiptActionActive{min-height:37px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:11px;font-weight:650;padding:7px 9px;border:1px solid var(--border);border-radius:9px;color:var(--text);background:var(--surface)}
+.receiptAction:hover{background:var(--surface-soft)}
+.receiptActionActive{border-color:var(--accent);background:var(--surface-soft)}
+.receiptSelector{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:10px;font-weight:600}
+.receiptSelector select{width:100%;color:var(--text);font-size:11px}
+.receiptSelector small,.receiptHint{font-weight:400;color:var(--muted);font-size:10px;line-height:1.5;margin:0}
+.receiptUploadStatus{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+.receiptUploadStatus>div{display:flex;align-items:center;gap:8px;min-width:0}
+.receiptUploadStatus strong{font-size:11px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.receiptUploadStatus>div>span{margin-left:auto;font-size:10px;color:var(--muted);white-space:nowrap}
+.receiptUploadStatus p{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+.receiptUploadStatus .saveVault{display:flex;align-items:flex-start;gap:8px;color:var(--text);font-size:10px;line-height:1.5;cursor:pointer}
+.receiptUploadStatus .saveVault input{width:14px;min-height:14px;height:14px;flex:0 0 14px;margin-top:2px;accent-color:var(--accent)}
+.linkedReceipt{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;font-size:10px;color:var(--muted)}
+.linkedReceipt span{display:inline-flex;align-items:center;gap:5px}
+.linkedReceipt button{background:none;border:0;color:var(--text);font-size:10px;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+.expenseValue .viewReceipt{grid-column:span 2;width:100%;height:auto;display:inline-flex;align-items:center;gap:4px;justify-content:flex-end;font-size:10px;color:var(--muted)}
+.expenseValue .viewReceipt:hover{color:var(--text)}
+@media(max-width:590px){.receiptActions{gap:6px}.receiptAction,.receiptActionActive{font-size:10px;padding:7px 6px}}

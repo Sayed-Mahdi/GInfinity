@@ -1,14 +1,19 @@
 """G Split: auditable shared-account groups; no bank money is moved or duplicated."""
 from datetime import date, datetime, timedelta, timezone
+from hashlib import sha256
+from pathlib import Path
+from typing import Annotated
+import re
 from decimal import Decimal, ROUND_DOWN
 import hashlib
 import secrets
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, UploadFile, File, Form
+from fastapi.responses import Response
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select, or_, exists
-from sqlalchemy.orm import load_only
+from sqlalchemy.orm import defer
 
 from backend.auth import DB, CurrentUser
 from backend.receipt_models import SmartReceipt
@@ -90,6 +95,7 @@ class ExpenseCreate(BaseModel):
     method: Literal["equal", "custom", "percentage"] = "equal"
     shares: list[ShareInput] = Field(default_factory=list, max_length=25)
     receipt_id: int | None = Field(default=None, gt=0)
+    remove_receipt: bool = False
 
 
 class ExpenseEdit(ExpenseCreate):
@@ -128,7 +134,7 @@ def members_for(db, group_id: int) -> list[SplitMember]:
 
 
 def rows_for(db, group_id: int):
-    expenses = list(db.scalars(select(SplitExpense).where(SplitExpense.group_id == group_id).order_by(SplitExpense.spent_on.desc(), SplitExpense.id.desc())).all())
+    expenses = list(db.scalars(select(SplitExpense).options(defer(SplitExpense.receipt_file_content)).where(SplitExpense.group_id == group_id).order_by(SplitExpense.spent_on.desc(), SplitExpense.id.desc())).all())
     expense_ids = [row.id for row in expenses]
     shares = list(db.scalars(select(SplitShare).where(SplitShare.expense_id.in_(expense_ids))).all()) if expense_ids else []
     settlements = list(db.scalars(select(SplitSettlement).where(SplitSettlement.group_id == group_id).order_by(SplitSettlement.settled_on.desc(), SplitSettlement.id.desc())).all())
@@ -181,24 +187,100 @@ def record_activity(db, group: SplitGroup, user_id: int, action: str, summary: s
 def snapshot(db, expense: SplitExpense) -> dict:
     shares = db.scalars(select(SplitShare).where(SplitShare.expense_id == expense.id).order_by(SplitShare.member_id)).all()
     return {"title": expense.title, "amount": str(expense.amount), "spent_on": expense.spent_on.isoformat(),
+            "receipt_id": expense.receipt_id, "receipt_filename": expense.receipt_filename,
+            "receipt_uploaded_at": expense.receipt_uploaded_at.isoformat() if expense.receipt_uploaded_at else None,
             "paid_by_id": expense.paid_by_id, "method": expense.split_method,
             "shares": [{"member_id": x.member_id, "amount": str(x.amount)} for x in shares]}
 
 
 def validate_receipt(db, receipt_id: int | None, amount: Decimal, group_id: int, user_id: int,
                      existing_expense_id: int | None = None):
+    """Find an owned receipt to explicitly share. The bill may include tips or discounts."""
     if receipt_id is None:
-        return
-    receipt = db.scalar(select(SmartReceipt).options(load_only(SmartReceipt.id, SmartReceipt.total))
-                        .where(SmartReceipt.id == receipt_id, SmartReceipt.user_id == user_id))
+        return None
+    receipt = db.scalar(select(SmartReceipt).where(SmartReceipt.id == receipt_id, SmartReceipt.user_id == user_id))
     if receipt is None:
         raise HTTPException(404, "Receipt not found in your workspace.")
-    if cents(receipt.total) != cents(amount):
-        raise HTTPException(422, "The split total must match the selected receipt total.")
     other = db.scalar(select(SplitExpense.id).where(SplitExpense.group_id == group_id,
                      SplitExpense.receipt_id == receipt_id, SplitExpense.id != (existing_expense_id or -1)).limit(1))
     if other is not None:
         raise HTTPException(409, "This receipt is already included in this group.")
+    return receipt
+
+
+MIME_TYPES = {".jpg": ("image/jpeg", b"\xff\xd8\xff"),
+              ".jpeg": ("image/jpeg", b"\xff\xd8\xff"),
+              ".png": ("image/png", b"\x89PNG\r\n\x1a\n"),
+              ".pdf": ("application/pdf", b"%PDF-")}
+MAX_RECEIPT_BYTES = 5 * 1024 * 1024
+
+
+async def read_split_upload(file: UploadFile) -> tuple[bytes, str, str]:
+    """Bound size and verify content signature, not just the file extension."""
+    try:
+        content = await file.read(MAX_RECEIPT_BYTES + 1)
+    finally:
+        await file.close()
+    if not content or len(content) > MAX_RECEIPT_BYTES:
+        raise HTTPException(413, "Choose a receipt smaller than 5 MB.")
+    filename = Path(file.filename or "receipt").name[:140]
+    ext = Path(filename).suffix.lower()
+    if ext == ".webp":
+        valid = content.startswith(b"RIFF") and content[8:12] == b"WEBP"
+        mime = "image/webp"
+    else:
+        item = MIME_TYPES.get(ext)
+        valid = bool(item and content.startswith(item[1]))
+        mime = item[0] if item else ""
+    if not valid:
+        raise HTTPException(422, "Upload an actual JPG, PNG, WEBP, or PDF receipt.")
+    return content, mime, filename
+
+
+def set_receipt_copy(expense: SplitExpense, content: bytes, mime: str, filename: str, user_id: int):
+    expense.receipt_file_content = content
+    expense.receipt_file_mime = mime
+    expense.receipt_filename = filename
+    expense.receipt_uploaded_by_user_id = user_id
+    expense.receipt_uploaded_at = datetime.now(timezone.utc)
+
+
+def clear_receipt_copy(expense: SplitExpense):
+    expense.receipt_file_content = None
+    expense.receipt_file_mime = None
+    expense.receipt_filename = None
+    expense.receipt_uploaded_by_user_id = None
+    expense.receipt_uploaded_at = None
+
+
+def copy_personal_receipt(expense: SplitExpense, receipt, user_id: int):
+    """Explicit selection grants only this group a copy, never the private vault."""
+    if receipt and getattr(receipt, "file_content", None) and getattr(receipt, "file_mime", None):
+        mime = receipt.file_mime
+        ext = {"image/jpeg":"jpg", "image/png":"png", "image/webp":"webp", "application/pdf":"pdf"}.get(mime)
+        if ext:
+            set_receipt_copy(expense, bytes(receipt.file_content), mime, f"receipt-{receipt.id}.{ext}", user_id)
+        else:
+            clear_receipt_copy(expense)
+    else:
+        clear_receipt_copy(expense)
+
+
+def optionally_save_personal_receipt(db, user_id: int, expense_data: ExpenseCreate,
+                                     content: bytes, mime: str) -> int:
+    """Optional receipt-only personal copy; never creates an expense transaction."""
+    digest = sha256(content).hexdigest()
+    existing = db.scalar(select(SmartReceipt.id).where(SmartReceipt.user_id == user_id,
+                          SmartReceipt.sha256 == digest))
+    if existing is not None:
+        return existing
+    receipt = SmartReceipt(user_id=user_id, sha256=digest, merchant=expense_data.title.strip()[:120],
+                           purchase_date=expense_data.spent_on, total=expense_data.amount,
+                           tax=None, category="Shared expense", note="Uploaded from G Split",
+                           transaction_id=None, file_content=content, file_mime=mime, items=[])
+    db.add(receipt)
+    db.flush()
+    return receipt.id
 
 
 def view_group(db, group: SplitGroup, user_id: int) -> dict:
@@ -222,6 +304,10 @@ def view_group(db, group: SplitGroup, user_id: int) -> dict:
                      "is_linked": m.user_id is not None, "balance": fmt(balance[m.id])} for m in members],
         "expenses": [{"id": e.id, "title": e.title, "amount": fmt(cents(e.amount)), "spent_on": e.spent_on.isoformat(),
                       "paid_by_id": e.paid_by_id, "receipt_id": e.receipt_id, "method": e.split_method,
+                      "has_group_receipt": bool(e.receipt_file_mime),
+                      "receipt_filename": e.receipt_filename,
+                      "receipt_uploaded_by": edited_names.get(e.receipt_uploaded_by_user_id, "A member") if e.receipt_uploaded_by_user_id else None,
+                      "receipt_uploaded_at": e.receipt_uploaded_at.isoformat() if e.receipt_uploaded_at else None,
                       "shares": by_expense[e.id], "revision": e.revision,
                       "edited_at": e.edited_at.isoformat() if e.edited_at else None,
                       "edited_by": edited_names.get(e.edited_by_user_id, "A member") if e.edited_at else None} for e in expenses],
@@ -277,8 +363,8 @@ def add_member(group_id: int, data: MemberCreate, db: DB, user: CurrentUser):
     return view_group(db, group, user.id)
 
 
-@router.post("/groups/{group_id}/expenses", status_code=201)
-def create_expense(group_id: int, data: ExpenseCreate, db: DB, user: CurrentUser):
+def _create_expense(group_id: int, data: ExpenseCreate, db, user,
+                    uploaded: tuple[bytes, str, str] | None = None, save_to_vault: bool = False):
     group = owned_group(db, group_id, user.id, lock=True)
     member_ids = [m.id for m in members_for(db, group.id)]
     if data.paid_by_id not in member_ids:
@@ -286,10 +372,21 @@ def create_expense(group_id: int, data: ExpenseCreate, db: DB, user: CurrentUser
     if not data.title.strip():
         raise HTTPException(422, "Enter an expense description.")
     share_values = allocations(data.amount, data.method, member_ids, [(s.member_id, s.value) for s in data.shares])
-    validate_receipt(db, data.receipt_id, data.amount, group.id, user.id)
+    receipt = validate_receipt(db, data.receipt_id, data.amount, group.id, user.id)
     expense = SplitExpense(group_id=group.id, paid_by_id=data.paid_by_id, receipt_id=data.receipt_id,
                            title=data.title.strip(), amount=data.amount, spent_on=data.spent_on, split_method=data.method)
     db.add(expense)
+    if uploaded:
+        content, mime, filename = uploaded
+        set_receipt_copy(expense, content, mime, filename, user.id)
+        if save_to_vault:
+            # An uploaded group attachment and a private vault copy are distinct.
+            # Reusing an existing private receipt ID here can falsely trigger the
+            # duplicate check when that private receipt is already used elsewhere
+            # in the group. Keep receipt_id for explicit "Use saved receipt" only.
+            optionally_save_personal_receipt(db, user.id, data, content, mime)
+    elif receipt:
+        copy_personal_receipt(expense, receipt, user.id)
     db.flush()
     for member_id, share in share_values.items():
         db.add(SplitShare(expense_id=expense.id, member_id=member_id, amount=Decimal(share) / 100))
@@ -299,8 +396,25 @@ def create_expense(group_id: int, data: ExpenseCreate, db: DB, user: CurrentUser
     return view_group(db, group, user.id)
 
 
-@router.put("/groups/{group_id}/expenses/{expense_id}")
-def update_expense(group_id: int, expense_id: int, data: ExpenseEdit, db: DB, user: CurrentUser):
+@router.post("/groups/{group_id}/expenses", status_code=201)
+def create_expense(group_id: int, data: ExpenseCreate, db: DB, user: CurrentUser):
+    return _create_expense(group_id, data, db, user)
+
+
+@router.post("/groups/{group_id}/expenses/upload", status_code=201)
+async def create_uploaded_expense(group_id: int, data: Annotated[str, Form(...)],
+                                  file: Annotated[UploadFile, File(...)], db: DB, user: CurrentUser,
+                                  save_to_vault: bool = Form(False)):
+    try:
+        payload = ExpenseCreate.model_validate_json(data)
+    except Exception as exc:
+        raise HTTPException(422, "Review the expense details and try again.") from exc
+    uploaded = await read_split_upload(file)
+    return _create_expense(group_id, payload, db, user, uploaded, save_to_vault)
+
+
+def _update_expense(group_id: int, expense_id: int, data: ExpenseEdit, db, user,
+                    uploaded: tuple[bytes, str, str] | None = None, save_to_vault: bool = False):
     group = owned_group(db, group_id, user.id, lock=True)
     expense = db.scalar(select(SplitExpense).where(SplitExpense.group_id == group.id,
                                                   SplitExpense.id == expense_id).with_for_update())
@@ -318,18 +432,28 @@ def update_expense(group_id: int, expense_id: int, data: ExpenseEdit, db: DB, us
                         or amounts != old_shares)
     if balances_changed and db.scalar(select(SplitSettlement.id).where(SplitSettlement.group_id == group.id).limit(1)) is not None:
         raise HTTPException(409, "A repayment is already recorded. Undo repayments before changing amounts, payer or shares.")
-    if data.receipt_id is not None:
-        # A collaborator can preserve a receipt attached by its owner without gaining access to its content.
-        if data.receipt_id != expense.receipt_id:
-            validate_receipt(db, data.receipt_id, data.amount, group.id, user.id, expense.id)
-        elif data.receipt_id == expense.receipt_id and cents(data.amount) != cents(expense.amount):
-            raise HTTPException(422, "Unlink the receipt before changing the expense amount.")
+    new_receipt = None
+    if data.receipt_id is not None and data.receipt_id != expense.receipt_id and not uploaded:
+        new_receipt = validate_receipt(db, data.receipt_id, data.amount, group.id, user.id, expense.id)
     expense.title = data.title.strip()
     expense.amount = data.amount
     expense.spent_on = data.spent_on
     expense.paid_by_id = data.paid_by_id
     expense.split_method = data.method
     expense.receipt_id = data.receipt_id
+    if uploaded:
+        content, mime, filename = uploaded
+        set_receipt_copy(expense, content, mime, filename, user.id)
+        # Uploading a new group attachment never implicitly links an existing
+        # personal SmartReceipt to the split expense. The checkbox is optional
+        # archival only, not a request to reuse the saved-receipt ID.
+        expense.receipt_id = None
+        if save_to_vault:
+            optionally_save_personal_receipt(db, user.id, data, content, mime)
+    elif new_receipt:
+        copy_personal_receipt(expense, new_receipt, user.id)
+    elif data.remove_receipt or (before.get("receipt_id") is not None and data.receipt_id is None):
+        clear_receipt_copy(expense)
     for old in db.scalars(select(SplitShare).where(SplitShare.expense_id == expense.id)).all():
         db.delete(old)
     db.flush()
@@ -346,6 +470,40 @@ def update_expense(group_id: int, expense_id: int, data: ExpenseEdit, db: DB, us
                     expense.id, before=before, after=after)
     db.commit()
     return view_group(db, group, user.id)
+
+
+@router.put("/groups/{group_id}/expenses/{expense_id}")
+def update_expense(group_id: int, expense_id: int, data: ExpenseEdit, db: DB, user: CurrentUser):
+    return _update_expense(group_id, expense_id, data, db, user)
+
+
+@router.put("/groups/{group_id}/expenses/{expense_id}/upload")
+async def update_uploaded_expense(group_id: int, expense_id: int, data: Annotated[str, Form(...)],
+                                  file: Annotated[UploadFile, File(...)], db: DB, user: CurrentUser,
+                                  save_to_vault: bool = Form(False)):
+    try:
+        payload = ExpenseEdit.model_validate_json(data)
+    except Exception as exc:
+        raise HTTPException(422, "Review the expense details and try again.") from exc
+    uploaded = await read_split_upload(file)
+    return _update_expense(group_id, expense_id, payload, db, user, uploaded, save_to_vault)
+
+
+@router.get("/groups/{group_id}/expenses/{expense_id}/receipt")
+def group_receipt_file(group_id: int, expense_id: int, db: DB, user: CurrentUser):
+    group = owned_group(db, group_id, user.id)
+    expense = db.scalar(select(SplitExpense).where(SplitExpense.group_id == group.id,
+                                                   SplitExpense.id == expense_id))
+    if expense is None or not expense.receipt_file_content or not expense.receipt_file_mime:
+        raise HTTPException(404, "No receipt attachment available for this expense.")
+    mime = expense.receipt_file_mime
+    ext = {"image/jpeg":"jpg", "image/png":"png", "image/webp":"webp", "application/pdf":"pdf"}.get(mime)
+    if ext is None:
+        raise HTTPException(415, "Unsupported receipt type.")
+    return Response(content=bytes(expense.receipt_file_content), media_type=mime,
+                    headers={"Content-Disposition":f'attachment; filename="g-split-receipt-{expense.id}.{ext}"',
+                             "Cache-Control":"private, no-store", "X-Content-Type-Options":"nosniff",
+                             "Content-Security-Policy":"sandbox"})
 
 
 @router.delete("/groups/{group_id}/expenses/{expense_id}")

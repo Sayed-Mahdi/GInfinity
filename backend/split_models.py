@@ -2,7 +2,7 @@
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
-from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, Numeric, String, UniqueConstraint
+from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, Numeric, String, UniqueConstraint, LargeBinary
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.models import Base
@@ -37,6 +37,12 @@ class SplitExpense(Base):
     group_id: Mapped[int] = mapped_column(ForeignKey("split_groups.id", ondelete="CASCADE"), index=True, nullable=False)
     paid_by_id: Mapped[int] = mapped_column(ForeignKey("split_members.id", ondelete="RESTRICT"), nullable=False)
     receipt_id: Mapped[int | None] = mapped_column(ForeignKey("smart_receipts.id", ondelete="SET NULL"), nullable=True)
+    # A dedicated GROUP-SCOPED copy. Members never gain access to the owner's receipt vault.
+    receipt_file_content: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
+    receipt_file_mime: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    receipt_filename: Mapped[str | None] = mapped_column(String(140), nullable=True)
+    receipt_uploaded_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    receipt_uploaded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     title: Mapped[str] = mapped_column(String(160), nullable=False)
     amount: Mapped[Decimal] = mapped_column(Numeric(18, 2), nullable=False)
     spent_on: Mapped[date] = mapped_column(Date, nullable=False)
