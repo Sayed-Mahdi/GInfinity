@@ -277,3 +277,35 @@ export const reimbursementsApi = {
   undo: (id:number, paymentId:number) => request<ReimbursementClaim>(`/api/reimbursements/${id}/payments/${paymentId}`, {method:'DELETE'}),
   delete: (id:number) => request<{deleted:boolean;id:number}>(`/api/reimbursements/${id}`, {method:'DELETE'}),
 };
+
+// v0.10.0 — planning records never post ledger transactions or execute trades.
+export interface BudgetRow {id:number; category:string;limit_amount:string;spent:string;remaining:string;utilization:string;status:'healthy'|'warning'|'over'}
+export interface BudgetListing {month:string;budgets:BudgetRow[];total_allocated:string;budgeted_spending:string;remaining:string;total_expenses:string;unbudgeted_spending:string;alerts:number;categories_used:{category:string;spent:string}[];note:string}
+export interface BudgetInput {month:string;category:string;limit_amount:string}
+export const budgetsApi={
+  list:(month:string)=>request<BudgetListing>(`/api/planning/budgets?month=${encodeURIComponent(month)}`),
+  create:(data:BudgetInput)=>request<BudgetListing>('/api/planning/budgets',{method:'POST',body:JSON.stringify(data)}),
+  update:(id:number,data:Omit<BudgetInput,'month'>)=>request<BudgetListing>(`/api/planning/budgets/${id}`,{method:'PUT',body:JSON.stringify(data)}),
+  remove:(id:number)=>request<BudgetListing>(`/api/planning/budgets/${id}`,{method:'DELETE'}),
+};
+export interface GoalRecord {id:number;title:string;target_amount:string;saved:string;remaining:string;recommended_monthly:string|null;progress:string;achieved:boolean;target_date:string|null;note:string|null;entries:{id:number;kind:'deposit'|'withdrawal';amount:string;entry_date:string;note:string|null}[]}
+export interface GoalListing {goals:GoalRecord[];note:string}
+export interface GoalInput {title:string;target_amount:string;target_date:string|null;note:string|null}
+export const goalsApi={
+  list:()=>request<GoalListing>('/api/planning/goals'),
+  create:(data:GoalInput)=>request<GoalRecord>('/api/planning/goals',{method:'POST',body:JSON.stringify(data)}),
+  update:(id:number,data:GoalInput)=>request<GoalRecord>(`/api/planning/goals/${id}`,{method:'PUT',body:JSON.stringify(data)}),
+  entry:(id:number,data:{kind:'deposit'|'withdrawal';amount:string;entry_date:string;note:string|null})=>request<GoalRecord>(`/api/planning/goals/${id}/entries`,{method:'POST',body:JSON.stringify(data)}),
+  remove:(id:number)=>request<{deleted:boolean}>(`/api/planning/goals/${id}`,{method:'DELETE'}),
+};
+export interface InvestmentTrade {id:number;side:'buy'|'sell';quantity:string;unit_price:string;fee:string;traded_on:string;note:string|null}
+export interface InvestmentAsset {id:number;symbol:string;name:string;asset_type:'stock'|'etf'|'crypto'|'fund'|'other';quantity:string;cost_basis:string;average_cost:string|null;marked_price:string|null;marked_on:string|null;marked_value:string|null;unrealized:string|null;realized:string;trades:InvestmentTrade[]}
+export interface InvestmentListing {assets:InvestmentAsset[];summary:{open_cost_basis:string;marked_value:string;unrealized_on_priced_assets:string;realized:string;unpriced_holdings:number};note:string}
+export const investmentsApi={
+  list:()=>request<InvestmentListing>('/api/planning/investments'),
+  asset:(body:{symbol:string;name:string;asset_type:InvestmentAsset['asset_type']})=>request<InvestmentListing>('/api/planning/investments/assets',{method:'POST',body:JSON.stringify(body)}),
+  trade:(id:number,body:{side:'buy'|'sell';quantity:string;unit_price:string;fee:string;traded_on:string;note:string|null})=>request<InvestmentListing>(`/api/planning/investments/assets/${id}/trades`,{method:'POST',body:JSON.stringify(body)}),
+  mark:(id:number,body:{price:string;marked_on:string})=>request<InvestmentListing>(`/api/planning/investments/assets/${id}/price`,{method:'PUT',body:JSON.stringify(body)}),
+  undoTrade:(id:number,tradeId:number)=>request<InvestmentListing>(`/api/planning/investments/assets/${id}/trades/${tradeId}`,{method:'DELETE'}),
+  removeAsset:(id:number)=>request<InvestmentListing>(`/api/planning/investments/assets/${id}`,{method:'DELETE'}),
+};

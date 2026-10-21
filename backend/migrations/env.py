@@ -9,6 +9,7 @@ import backend.subscription_models  # noqa: F401
 import backend.split_models  # noqa: F401
 import backend.vault_models  # noqa: F401
 import backend.reimbursement_models  # noqa: F401
+import backend.planning_models  # noqa: F401
 
 config = context.config
 
