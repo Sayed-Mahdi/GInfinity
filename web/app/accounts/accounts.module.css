@@ -1,0 +1,99 @@
+/* v0.10.2 — Accounts quick actions. Scoped only to the Accounts page. */
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.actions button {
+  white-space: nowrap;
+}
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: min(510px, calc(100vw - 30px));
+  max-width: none;
+  max-height: min(90dvh, 750px);
+  overflow-y: auto;
+  margin: auto;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 0;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 28px 85px rgba(0, 0, 0, .5);
+}
+.dialog::backdrop {
+  background: rgba(0, 0, 0, .75);
+  backdrop-filter: blur(4px);
+}
+.dialogContent { padding: 23px; }
+.dialogHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+.eyebrow {
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 1.8px;
+  color: var(--muted-subtle);
+  margin: 1px 0 5px;
+}
+.dialogHeader h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(24px, 4vw, 29px);
+  font-weight: 400;
+  letter-spacing: -.7px;
+  line-height: 1.2;
+  margin: 0 0 7px;
+}
+.dialogHeader p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0;
+}
+.closeButton {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-elevated);
+  color: var(--muted);
+  cursor: pointer;
+}
+.closeButton:hover { background: var(--surface-hover); color: var(--text); }
+.closeButton:disabled { opacity: .5; cursor: wait; }
+.modalForm { gap: 14px; }
+.modalFooter {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 5px;
+  padding-top: 17px;
+  border-top: 1px solid var(--border);
+}
+.formError {
+  margin: 0;
+  color: var(--negative);
+  font-size: 12px;
+  line-height: 1.6;
+}
+@media (max-width: 680px) {
+  .actions { width: 100%; justify-content: flex-start; }
+  .actions button { flex: 1 1 auto; }
+  .dialogContent { padding: 19px 16px; }
+}
+@media (max-width: 400px) {
+  .modalFooter button { flex: 1 1 auto; }
+  .dialog :global(.form-two) { grid-template-columns: 1fr; }
+}
