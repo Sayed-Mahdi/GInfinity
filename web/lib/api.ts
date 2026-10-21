@@ -199,3 +199,42 @@ export const api = {
   commitImport: (body: FormData) => request<ImportResult>('/api/imports/commit', { method: 'POST', body }),
   createTransfer: (data: TransferInput) => request<Transfer>('/api/transfers', { method: 'POST', body: JSON.stringify(data) }),
 };
+
+export type VaultEntry = {
+  kind: 'receipt' | 'document'; id: number; title: string; filename: string | null;
+  date: string; created_at: string; updated_at: string; folder: string;
+  tags: string[]; favorite: boolean; note: string | null;
+  total: string | null; category: string | null; has_file: boolean; item_count: number;
+};
+export type VaultListing = {entries: VaultEntry[]; folders: string[]; has_more: boolean};
+export type VaultEdit = {folder: string; tags: string[]; favorite: boolean; note: string | null; title?: string};
+
+export const vaultApi = {
+  list: (options: {q?: string; kind?: 'all' | 'receipt' | 'document'; folder?: string; favorites?: boolean} = {}) => {
+    const query = new URLSearchParams();
+    if (options.q?.trim()) query.set('q', options.q.trim());
+    if (options.kind && options.kind !== 'all') query.set('kind', options.kind);
+    if (options.folder) query.set('folder', options.folder);
+    if (options.favorites) query.set('favorites', 'true');
+    return request<VaultListing>(`/api/vault${query.size ? '?' + query.toString() : ''}`);
+  },
+  updateReceipt: (id: number, body: VaultEdit) => request<VaultEntry>(`/api/vault/receipts/${id}`, {method:'PATCH', body:JSON.stringify(body)}),
+  updateDocument: (id: number, body: VaultEdit) => request<VaultEntry>(`/api/vault/documents/${id}`, {method:'PATCH', body:JSON.stringify(body)}),
+  uploadDocument: (body: FormData) => request<VaultEntry>('/api/vault/documents', {method:'POST', body}),
+  deleteDocument: (id: number) => request<{deleted: boolean; id: number}>(`/api/vault/documents/${id}`, {method:'DELETE'}),
+};
+
+export async function fetchVaultDocumentFile(id: number): Promise<Blob> {
+  if (!getSessionToken) throw new Error('Authentication is still initializing.');
+  const token = await getSessionToken();
+  if (!token) throw new Error('Please sign in to GInfinity.');
+  const response = await fetch(`/api/vault/documents/${id}/file`, {
+    cache: 'no-store', credentials: 'same-origin', headers: {Authorization: `Bearer ${token}`},
+  });
+  if (!response.ok) {
+    let reason = `Unable to view this document (${response.status}).`;
+    try { const data = await response.json(); if (typeof data.detail === 'string') reason = data.detail; } catch { /* ignore */ }
+    throw new Error(reason);
+  }
+  return response.blob();
+}

@@ -55,8 +55,9 @@ const TOOLS: SuiteTool[] = [
   {
     name: "Receipt Vault",
     description: "Keep the important details.",
-    detail: "Find your receipts, purchases and supporting documents.",
+    detail: "Organize, search, and securely view your receipts and financial documents.",
     icon: FolderOpen,
+    href: "/g-suite/vault",
   },
   {
     name: "Reimbursements",
