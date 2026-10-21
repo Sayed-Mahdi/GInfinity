@@ -26,7 +26,9 @@ class SplitMember(Base):
     group_id: Mapped[int] = mapped_column(ForeignKey("split_groups.id", ondelete="CASCADE"), index=True, nullable=False)
     name: Mapped[str] = mapped_column(String(80), nullable=False)
     is_self: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    __table_args__ = (UniqueConstraint("group_id", "name", name="uq_split_group_member_name"),)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    __table_args__ = (UniqueConstraint("group_id", "name", name="uq_split_group_member_name"),
+                      UniqueConstraint("group_id", "user_id", name="uq_split_group_member_account"))
 
 
 class SplitExpense(Base):
@@ -40,6 +42,9 @@ class SplitExpense(Base):
     spent_on: Mapped[date] = mapped_column(Date, nullable=False)
     split_method: Mapped[str] = mapped_column(String(12), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    revision: Mapped[int] = mapped_column(default=1, nullable=False)
+    edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    edited_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     __table_args__ = (
         CheckConstraint("amount > 0", name="ck_split_expense_amount_positive"),
         CheckConstraint("split_method IN ('equal','custom','percentage')", name="ck_split_expense_method"),
@@ -72,3 +77,34 @@ class SplitSettlement(Base):
         CheckConstraint("amount > 0", name="ck_split_settlement_amount_positive"),
         CheckConstraint("from_member_id <> to_member_id", name="ck_split_settlement_distinct"),
     )
+
+
+# G Split v0.9.2: authenticated members, one-time invites, and an append-only audit trail.
+from sqlalchemy import JSON, Text
+
+
+class SplitInvite(Base):
+    __tablename__ = "split_invites"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    group_id: Mapped[int] = mapped_column(ForeignKey("split_groups.id", ondelete="CASCADE"), index=True, nullable=False)
+    target_member_id: Mapped[int] = mapped_column(ForeignKey("split_members.id", ondelete="CASCADE"), nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    created_by_user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    claimed_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    claimed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class SplitActivity(Base):
+    __tablename__ = "split_activity"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    group_id: Mapped[int] = mapped_column(ForeignKey("split_groups.id", ondelete="CASCADE"), index=True, nullable=False)
+    expense_id: Mapped[int | None] = mapped_column(nullable=True)
+    actor_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    actor_name: Mapped[str] = mapped_column(String(80), nullable=False)
+    action: Mapped[str] = mapped_column(String(30), nullable=False)
+    summary: Mapped[str] = mapped_column(String(300), nullable=False)
+    before: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    after: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)

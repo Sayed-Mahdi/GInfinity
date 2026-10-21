@@ -52,17 +52,21 @@ export interface SavedReceipt {
 
 export type SplitMethod = 'equal' | 'custom' | 'percentage';
 export interface SplitGroupSummary { id:number; name:string; created_at:string; }
-export interface SplitMember { id:number; name:string; is_self:boolean; balance:string; }
+export interface SplitMember { id:number; name:string; is_self:boolean; is_linked?:boolean; balance:string; }
 export interface SplitShare { member_id:number; amount:string; }
 export interface SplitExpense {
   id:number; title:string; amount:string; spent_on:string; paid_by_id:number;
   receipt_id:number|null; method:SplitMethod; shares:SplitShare[];
+  revision?:number; edited_at?:string|null; edited_by?:string|null;
 }
 export interface SplitSettlement {
   id:number; from_member_id:number; to_member_id:number; amount:string; settled_on:string; note:string|null;
 }
 export interface SplitSuggestion { from_member_id:number; to_member_id:number; amount:string; }
+export interface SplitActivity { id:number; actor:string; action:string; summary:string; expense_id:number|null; at:string;
+  before?:Record<string,unknown>|null; after?:Record<string,unknown>|null; }
 export interface SplitGroup extends SplitGroupSummary {
+  is_owner?:boolean; activity?:SplitActivity[];
   members:SplitMember[]; expenses:SplitExpense[]; settlements:SplitSettlement[];
   suggestions:SplitSuggestion[]; total_expenses:string;
 }
@@ -143,6 +147,10 @@ export const api = {
   createSplitGroup: (body:{name:string; your_name:string; people:string[]}) => request<SplitGroup>('/api/split/groups', {method:'POST', body:JSON.stringify(body)}),
   addSplitMember: (id:number, name:string) => request<SplitGroup>(`/api/split/groups/${id}/members`, {method:'POST', body:JSON.stringify({name})}),
   addSplitExpense: (id:number, body:SplitExpenseInput) => request<SplitGroup>(`/api/split/groups/${id}/expenses`, {method:'POST', body:JSON.stringify(body)}),
+  editSplitExpense: (id:number, expenseId:number, body:SplitExpenseInput & {revision:number}) => request<SplitGroup>(`/api/split/groups/${id}/expenses/${expenseId}`, {method:'PUT', body:JSON.stringify(body)}),
+  createSplitInvite: (id:number, memberId:number) => request<{code:string;member_name:string;expires_at:string}>(`/api/split/groups/${id}/invites`, {method:'POST',body:JSON.stringify({member_id:memberId})}),
+  disconnectSplitMember: (id:number, memberId:number) => request<SplitGroup>(`/api/split/groups/${id}/members/${memberId}/disconnect`,{method:'POST'}),
+  joinSplitInvite: (code:string) => request<SplitGroup>('/api/split/join', {method:'POST',body:JSON.stringify({code})}),
   removeSplitExpense: (id:number, expenseId:number) => request<SplitGroup>(`/api/split/groups/${id}/expenses/${expenseId}`, {method:'DELETE'}),
   settleSplitBalance: (id:number, body:{from_member_id:number;to_member_id:number;amount:string;settled_on:string;note?:string}) => request<SplitGroup>(`/api/split/groups/${id}/settlements`, {method:'POST', body:JSON.stringify(body)}),
   removeSplitSettlement: (id:number, settlementId:number) => request<SplitGroup>(`/api/split/groups/${id}/settlements/${settlementId}`, {method:'DELETE'}),
