@@ -21,10 +21,11 @@ from backend.g_voice import router as voice_router
 from backend.receipts_api import router as receipts_router
 from backend.split_api import router as split_router
 from backend.vault_api import router as vault_router
+from backend.reimbursements_api import router as reimbursements_router
 from backend.models import Transaction
-from backend import account_models, user_models, import_models, subscription_models, receipt_models, split_models, vault_models  # noqa: F401 - ORM metadata
+from backend import account_models, user_models, import_models, subscription_models, receipt_models, split_models, vault_models, reimbursement_models  # noqa: F401 - ORM metadata
 
-app = FastAPI(title="GInfinity Financial API", version="0.9.4")
+app = FastAPI(title="GInfinity Financial API", version="0.9.5")
 
 
 @app.middleware("http")
@@ -46,6 +47,7 @@ app.include_router(voice_router)
 app.include_router(receipts_router)
 app.include_router(split_router)
 app.include_router(vault_router)
+app.include_router(reimbursements_router)
 
 
 class TransactionCreate(BaseModel):
@@ -85,7 +87,7 @@ def period_filters(month: str | None):
 
 @app.get("/")
 def home():
-    return {"application": "GInfinity", "status": "local prototype", "version": "0.9.4"}
+    return {"application": "GInfinity", "status": "local prototype", "version": "0.9.5"}
 
 
 @app.post("/api/transactions", response_model=TransactionResponse, status_code=201)

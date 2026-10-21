@@ -62,8 +62,9 @@ const TOOLS: SuiteTool[] = [
   {
     name: "Reimbursements",
     description: "Stay on top of repayments.",
-    detail: "Track claims, shared payments and money owed to you.",
+    detail: "Track claims, partial payments and who owes what — without double counting.",
     icon: HandCoins,
+    href: "/g-suite/reimbursements",
   },
 ];
 

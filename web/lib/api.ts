@@ -238,3 +238,42 @@ export async function fetchVaultDocumentFile(id: number): Promise<Blob> {
   }
   return response.blob();
 }
+
+// G Suite Reimbursements v0.9.5 — private claims, separate from transactions.
+export type ReimbursementWorkflow = 'draft' | 'submitted' | 'approved' | 'denied' | 'cancelled';
+export type ReimbursementDirection = 'incoming' | 'outgoing';
+export type ReimbursementPartyType = 'person' | 'employer' | 'insurance' | 'other';
+export interface ReimbursementPayment {
+  id: number; amount: string; paid_on: string; note: string | null;
+}
+export interface ReimbursementActivity {
+  id: number; action: string; description: string; at: string;
+}
+export interface ReimbursementClaim {
+  id: number; title: string; counterparty: string; counterparty_type: ReimbursementPartyType;
+  direction: ReimbursementDirection; amount: string; paid: string; outstanding: string;
+  expense_date: string; due_date: string | null; workflow: ReimbursementWorkflow;
+  status: ReimbursementWorkflow | 'partial' | 'paid'; note: string | null;
+  receipt_id: number | null; vault_document_id: number | null; split_expense_id: number | null;
+  revision: number; created_at: string; updated_at: string;
+  payments: ReimbursementPayment[]; activity: ReimbursementActivity[];
+}
+export interface ReimbursementInput {
+  title: string; counterparty: string; counterparty_type: ReimbursementPartyType;
+  direction: ReimbursementDirection; amount: string; expense_date: string;
+  due_date: string | null; workflow: ReimbursementWorkflow; note: string | null;
+  receipt_id: number | null; vault_document_id: number | null; split_expense_id: number | null;
+}
+export interface ReimbursementListing {
+  claims: ReimbursementClaim[]; has_more: boolean;
+  summary: {owed_to_you: string; you_owe: string; received: string; total_claims: number}; note: string;
+}
+export const reimbursementsApi = {
+  list: () => request<ReimbursementListing>('/api/reimbursements'),
+  detail: (id: number) => request<ReimbursementClaim>(`/api/reimbursements/${id}`),
+  create: (body: ReimbursementInput) => request<ReimbursementClaim>('/api/reimbursements', {method:'POST',body:JSON.stringify(body)}),
+  update: (id:number, body:ReimbursementInput & {revision:number}) => request<ReimbursementClaim>(`/api/reimbursements/${id}`, {method:'PUT',body:JSON.stringify(body)}),
+  record: (id:number, body:{amount:string;paid_on:string;note:string|null}) => request<ReimbursementClaim>(`/api/reimbursements/${id}/payments`, {method:'POST',body:JSON.stringify(body)}),
+  undo: (id:number, paymentId:number) => request<ReimbursementClaim>(`/api/reimbursements/${id}/payments/${paymentId}`, {method:'DELETE'}),
+  delete: (id:number) => request<{deleted:boolean;id:number}>(`/api/reimbursements/${id}`, {method:'DELETE'}),
+};
