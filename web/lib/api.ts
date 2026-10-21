@@ -196,6 +196,7 @@ export const api = {
   deleteTransaction: (id: number) => request<{ message: string }>(`/api/transactions/${id}`, { method: 'DELETE' }),
   createAccount: (data: AccountInput) => request<Account>('/api/accounts', { method: 'POST', body: JSON.stringify(data) }),
   updateAccount: (id: number, data: Partial<Pick<AccountInput, 'name' | 'account_type' | 'opening_balance'>>) => request<Account>(`/api/accounts/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  deleteAccount: (id: number) => request<{ message: string }>(`/api/accounts/${id}`, { method: 'DELETE' }),
   previewImport: (body: FormData) => request<ImportPreview>('/api/imports/preview', { method: 'POST', body }),
   commitImport: (body: FormData) => request<ImportResult>('/api/imports/commit', { method: 'POST', body }),
   createTransfer: (data: TransferInput) => request<Transfer>('/api/transfers', { method: 'POST', body: JSON.stringify(data) }),

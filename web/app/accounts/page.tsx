@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, Pencil, Plus, Wallet, X } from "lucide-react";
+import { ArrowLeftRight, Pencil, Plus, Trash2, Wallet, X } from "lucide-react";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { dateToday, shortDate, usd } from "@/lib/format";
@@ -18,6 +18,7 @@ export default function AccountsPage() {
   const [busy, setBusy] = useState(false);
   const [tick, setTick] = useState(0);
   const [editingAccount, setEditingAccount] = useState<Account | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [name, setName] = useState("");
   const [type, setType] = useState<AccountType>("checking");
   const [opening, setOpening] = useState("0.00");
@@ -44,6 +45,7 @@ export default function AccountsPage() {
 
   const total = accounts.reduce((sum, a) => sum + Number(a.balance), 0);
   function openCreateAccount() {
+    setConfirmDelete(false);
     setEditingAccount(null);
     setName("");
     setType("checking");
@@ -51,6 +53,7 @@ export default function AccountsPage() {
     openDialog(accountDialog.current);
   }
   function openEditAccount(account: Account) {
+    setConfirmDelete(false);
     setEditingAccount(account);
     setName(account.name);
     setType(account.account_type);
@@ -88,6 +91,24 @@ export default function AccountsPage() {
     finally { setBusy(false); }
   }
 
+  async function deleteAccount() {
+    if (!editingAccount || !confirmDelete || busy) return;
+    setBusy(true);
+    setFormError("");
+    try {
+      await api.deleteAccount(editingAccount.id);
+      accountDialog.current?.close();
+      setEditingAccount(null);
+      setConfirmDelete(false);
+      setNotice("Account deleted.");
+      reload();
+    } catch (e) {
+      setFormError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function createTransfer(event: FormEvent) {
     event.preventDefault();
     setFormError("");
@@ -117,7 +138,7 @@ export default function AccountsPage() {
 
   return <div className="page-stack">
     <div className={styles.toolbar}>
-      <h1 className={styles.srOnly}>Accounts</h1>
+      <h1 className={styles.pageTitle}>Accounts</h1>
       <div className={styles.actions}>
         <button type="button" className="secondary-button" onClick={() => openDialog(transferDialog.current)} disabled={loading || accounts.length < 2} title={accounts.length < 2 ? "Add at least two accounts to make a transfer" : "Record a transfer between your accounts"}>
           <ArrowLeftRight size={16} /> Transfer money
@@ -166,7 +187,7 @@ export default function AccountsPage() {
       ref={accountDialog}
       className={styles.dialog}
       aria-labelledby="account-dialog-title"
-      onClose={() => { setFormError(""); setEditingAccount(null); }}
+      onClose={() => { setFormError(""); setEditingAccount(null); setConfirmDelete(false); }}
       onCancel={e => { if (busy) e.preventDefault(); }}
       onClick={e => { if (e.target === e.currentTarget && !busy) accountDialog.current?.close(); }}
     >
@@ -185,10 +206,28 @@ export default function AccountsPage() {
           </select></label>
           <label>Opening balance (USD)<input type="number" step="0.01" value={opening} onChange={e => setOpening(e.target.value)} disabled={Boolean(editingAccount?.has_activity)} required /></label>
           {editingAccount?.has_activity && <p className={styles.fieldHelp}>This account has transaction or transfer history. Its opening balance is locked to protect recorded balances; its name and type can still be edited.</p>}
+          {confirmDelete && editingAccount && <div className={styles.deleteConfirm} role="group" aria-label="Confirm account deletion">
+            <strong>Delete {editingAccount.name}?</strong>
+            <p>This removes the account and its {usd(editingAccount.balance)} recorded balance from your overview. This cannot be undone. No transactions or transfers will be deleted.</p>
+            <div className={styles.deleteConfirmActions}>
+              <button type="button" className="secondary-button" disabled={busy} onClick={() => setConfirmDelete(false)}>Keep account</button>
+              <button type="button" className={styles.confirmDeleteButton} disabled={busy} onClick={deleteAccount}>
+                <Trash2 size={15}/> {busy ? "Deleting..." : "Yes, delete account"}
+              </button>
+            </div>
+          </div>}
           {formError && <p className={styles.formError} role="alert">{formError}</p>}
           <div className={styles.modalFooter}>
+            {editingAccount && !confirmDelete && <button type="button" className={styles.deleteButton} disabled={busy} onClick={() => {
+              if (editingAccount.has_activity) {
+                setFormError("This account has transaction, transfer, or import history and cannot be deleted.");
+              } else {
+                setFormError("");
+                setConfirmDelete(true);
+              }
+            }}><Trash2 size={15}/> Delete account</button>}
             <button type="button" className="secondary-button" disabled={busy} onClick={() => accountDialog.current?.close()}>Cancel</button>
-            <button type="submit" className="primary-button" disabled={busy}>{editingAccount ? <Pencil size={16}/> : <Plus size={16}/>} {busy ? "Saving..." : editingAccount ? "Save changes" : "Create account"}</button>
+            <button type="submit" className="primary-button" disabled={busy || confirmDelete}>{editingAccount ? <Pencil size={16}/> : <Plus size={16}/>} {busy ? "Saving..." : editingAccount ? "Save changes" : "Create account"}</button>
           </div>
         </form>
       </div>

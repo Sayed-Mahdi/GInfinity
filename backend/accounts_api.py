@@ -5,9 +5,11 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import func, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from backend.account_models import Account, AccountTransfer
+from backend.import_models import ImportReceipt
 from backend.auth import DB, CurrentUser
 from backend.models import Transaction
 
@@ -70,7 +72,11 @@ def account_has_activity(db: Session, account: Account) -> bool:
         or_(AccountTransfer.source_account_id == account.id,
             AccountTransfer.destination_account_id == account.id)
     ).limit(1))
-    return transaction is not None or transfer is not None
+    imported = db.scalar(select(ImportReceipt.id).where(
+        ImportReceipt.user_id == account.user_id,
+        ImportReceipt.account_id == account.id
+    ).limit(1))
+    return transaction is not None or transfer is not None or imported is not None
 
 
 def account_payload(db: Session, account: Account):
@@ -141,6 +147,34 @@ def update_account(account_id: int, data: AccountUpdate, db: DB, user: CurrentUs
     db.commit()
     db.refresh(account)
     return account_payload(db, account)
+
+
+@router.delete("/api/accounts/{account_id}")
+def delete_account(account_id: int, db: DB, user: CurrentUser):
+    """Delete only an owner's unused account; never orphan financial activity.
+
+    Lock the account row while checking references so concurrent transaction writes
+    cannot bypass the check. The DB constraints remain the final defense.
+    """
+    account = db.scalar(select(Account).where(
+        Account.id == account_id, Account.user_id == user.id
+    ).with_for_update())
+    if account is None:
+        raise HTTPException(status_code=404, detail="Account not found")
+    if account_has_activity(db, account):
+        raise HTTPException(status_code=409, detail=(
+            "This account has transactions, transfers, or import history and cannot be deleted. "
+            "Keep it to preserve your financial records."
+        ))
+    db.delete(account)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail=(
+            "This account is referenced by other financial records and cannot be deleted."
+        )) from exc
+    return {"message": "Account deleted."}
 
 
 class TransferCreate(BaseModel):

@@ -158,7 +158,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="topbar">
           <div className="top-left">
             <button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={21}/></button>
-            <span className="breadcrumb">{NAV.find(n => n.href === pathname)?.text || (pathname === "/imports" ? "Import Statement" : pathname === "/subscriptions" ? "Subscriptions" : pathname === "/settings" ? "Settings" : pathname === "/g-suite/split" ? "G Split" : "Workspace")}</span>
+            {pathname !== "/accounts" && <span className="breadcrumb">{NAV.find(n => n.href === pathname)?.text || (pathname === "/imports" ? "Import Statement" : pathname === "/subscriptions" ? "Subscriptions" : pathname === "/settings" ? "Settings" : pathname === "/g-suite/split" ? "G Split" : "Workspace")}</span>}
           </div>
           <div className="top-actions">
             {!isFinancialIntelligence && (
