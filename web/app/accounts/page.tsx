@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowLeftRight, Plus, Wallet, X } from "lucide-react";
+import { ArrowLeftRight, Pencil, Plus, Wallet, X } from "lucide-react";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { dateToday, shortDate, usd } from "@/lib/format";
 import type { Account, AccountType, Transfer } from "@/lib/types";
-import { Empty, ErrorBanner, Loading, PageTitle, Panel } from "@/components/ui";
+import { Empty, ErrorBanner, Loading, Panel } from "@/components/ui";
 import styles from "./accounts.module.css";
 
 export default function AccountsPage() {
@@ -17,6 +17,7 @@ export default function AccountsPage() {
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
   const [tick, setTick] = useState(0);
+  const [editingAccount, setEditingAccount] = useState<Account | null>(null);
   const [name, setName] = useState("");
   const [type, setType] = useState<AccountType>("checking");
   const [opening, setOpening] = useState("0.00");
@@ -42,24 +43,46 @@ export default function AccountsPage() {
   }, [tick]);
 
   const total = accounts.reduce((sum, a) => sum + Number(a.balance), 0);
+  function openCreateAccount() {
+    setEditingAccount(null);
+    setName("");
+    setType("checking");
+    setOpening("0.00");
+    openDialog(accountDialog.current);
+  }
+  function openEditAccount(account: Account) {
+    setEditingAccount(account);
+    setName(account.name);
+    setType(account.account_type);
+    setOpening(String(account.opening_balance));
+    openDialog(accountDialog.current);
+  }
   const openDialog = (dialog: HTMLDialogElement | null) => {
     setNotice("");
     setFormError("");
     if (dialog && !dialog.open) dialog.showModal();
   };
 
-  async function createAccount(event: FormEvent) {
+  async function saveAccount(event: FormEvent) {
     event.preventDefault();
     setFormError("");
     setBusy(true);
     try {
       if (!name.trim()) throw new Error("Enter an account name.");
-      await api.createAccount({ name: name.trim(), account_type: type, currency: "USD", opening_balance: opening });
+      if (editingAccount) {
+        await api.updateAccount(editingAccount.id, {
+          name: name.trim(), account_type: type,
+          ...(!editingAccount.has_activity ? {opening_balance: opening} : {}),
+        });
+      } else {
+        await api.createAccount({ name: name.trim(), account_type: type, currency: "USD", opening_balance: opening });
+      }
       setName("");
       setType("checking");
       setOpening("0.00");
       accountDialog.current?.close();
-      setNotice("Account created.");
+      setNotice(editingAccount ? "Account updated." : "Account created.");
+      setEditingAccount(null);
       reload();
     } catch (e) { setFormError((e as Error).message); }
     finally { setBusy(false); }
@@ -93,30 +116,32 @@ export default function AccountsPage() {
   }
 
   return <div className="page-stack">
-    <PageTitle
-      eyebrow="MONEY / ACCOUNTS"
-      title="Your accounts."
-      subtitle="Every balance, one simple view."
-      right={<div className={styles.actions}>
+    <div className={styles.toolbar}>
+      <h1 className={styles.srOnly}>Accounts</h1>
+      <div className={styles.actions}>
         <button type="button" className="secondary-button" onClick={() => openDialog(transferDialog.current)} disabled={loading || accounts.length < 2} title={accounts.length < 2 ? "Add at least two accounts to make a transfer" : "Record a transfer between your accounts"}>
           <ArrowLeftRight size={16} /> Transfer money
         </button>
-        <button type="button" className="primary-button" onClick={() => openDialog(accountDialog.current)}>
+        <button type="button" className="primary-button" onClick={openCreateAccount}>
           <Plus size={16} /> Add account
         </button>
-      </div>}
-    />
+      </div>
+    </div>
     {error && <ErrorBanner message={error} onRetry={reload} />}
     {notice && <div className="notice" role="status">{notice}</div>}
 
     <div className="single-summary">
-      <div><span>Combined tracked account balances</span><strong>{usd(total)}</strong><p>USD · Calculated from your opening balances, linked transactions, and transfers.</p></div>
+      <div><span>Total balance</span><strong>{usd(total)}</strong><p>USD · Based on recorded account activity</p></div>
       <Wallet size={28} />
     </div>
 
     {loading && accounts.length === 0 ? <Loading /> : <div className="account-card-grid">
       {accounts.length ? accounts.map(a => <div className="account-card" key={a.id}>
-        <span className="account-kind"><Wallet size={17} /> {a.account_type}</span>
+        <div className={styles.accountCardHead}>
+          <span className="account-kind"><Wallet size={17} /> {a.account_type}</span>
+          <button type="button" className={styles.editButton} onClick={() => openEditAccount(a)}
+            aria-label={`Edit ${a.name}`} title={`Edit ${a.name}`}><Pencil size={15}/><span>Edit</span></button>
+        </div>
         <h3>{a.name}</h3><strong>{usd(a.balance)}</strong><p>Opening balance {usd(a.opening_balance)}</p>
       </div>) : <div className="account-card">
         <Empty text="No accounts yet" sub="Use Add account above to create your first account." />
@@ -141,29 +166,29 @@ export default function AccountsPage() {
       ref={accountDialog}
       className={styles.dialog}
       aria-labelledby="account-dialog-title"
-      onClose={() => setFormError("")}
+      onClose={() => { setFormError(""); setEditingAccount(null); }}
       onCancel={e => { if (busy) e.preventDefault(); }}
       onClick={e => { if (e.target === e.currentTarget && !busy) accountDialog.current?.close(); }}
     >
       <div className={styles.dialogContent}>
         <div className={styles.dialogHeader}>
           <div>
-            <div className={styles.eyebrow}>ACCOUNTS</div>
-            <h2 id="account-dialog-title">Add an account</h2>
-            <p>Track a checking, savings, or cash account in USD.</p>
+            <h2 id="account-dialog-title">{editingAccount ? "Edit account" : "Add account"}</h2>
+            <p>{editingAccount ? "Update the account details without changing its transactions." : "Track checking, savings, or cash in USD."}</p>
           </div>
-          <button type="button" className={styles.closeButton} aria-label="Close add account" onClick={() => accountDialog.current?.close()} disabled={busy}><X size={20} /></button>
+          <button type="button" className={styles.closeButton} aria-label="Close account form" onClick={() => accountDialog.current?.close()} disabled={busy}><X size={20} /></button>
         </div>
-        <form className={`field-stack ${styles.modalForm}`} onSubmit={createAccount}>
+        <form className={`field-stack ${styles.modalForm}`} onSubmit={saveAccount}>
           <label>Account name<input autoFocus value={name} onChange={e => setName(e.target.value)} required maxLength={100} placeholder="e.g. Everyday Checking" /></label>
           <label>Account type<select value={type} onChange={e => setType(e.target.value as AccountType)}>
             <option value="checking">Checking</option><option value="savings">Savings</option><option value="cash">Cash</option>
           </select></label>
-          <label>Opening balance (USD)<input type="number" step="0.01" value={opening} onChange={e => setOpening(e.target.value)} required /></label>
+          <label>Opening balance (USD)<input type="number" step="0.01" value={opening} onChange={e => setOpening(e.target.value)} disabled={Boolean(editingAccount?.has_activity)} required /></label>
+          {editingAccount?.has_activity && <p className={styles.fieldHelp}>This account has transaction or transfer history. Its opening balance is locked to protect recorded balances; its name and type can still be edited.</p>}
           {formError && <p className={styles.formError} role="alert">{formError}</p>}
           <div className={styles.modalFooter}>
             <button type="button" className="secondary-button" disabled={busy} onClick={() => accountDialog.current?.close()}>Cancel</button>
-            <button type="submit" className="primary-button" disabled={busy}><Plus size={16} /> {busy ? "Saving..." : "Create account"}</button>
+            <button type="submit" className="primary-button" disabled={busy}>{editingAccount ? <Pencil size={16}/> : <Plus size={16}/>} {busy ? "Saving..." : editingAccount ? "Save changes" : "Create account"}</button>
           </div>
         </form>
       </div>

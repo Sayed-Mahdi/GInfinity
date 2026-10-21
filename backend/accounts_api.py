@@ -4,7 +4,7 @@ from decimal import Decimal
 from typing import Literal
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from backend.account_models import Account, AccountTransfer
@@ -35,6 +35,7 @@ class AccountResponse(AccountCreate):
     id: int
     balance: str
     created_at: datetime
+    has_activity: bool
 
 
 def money(value) -> Decimal:
@@ -58,10 +59,25 @@ def calculate_balance(db: Session, account: Account) -> Decimal:
     return money(account.opening_balance) + income - expenses + incoming - outgoing
 
 
+def account_has_activity(db: Session, account: Account) -> bool:
+    # An opening balance is the baseline for all subsequent ledger activity.
+    # Never rewrite that baseline once any transaction or transfer references it.
+    transaction = db.scalar(select(Transaction.id).where(
+        Transaction.user_id == account.user_id, Transaction.account_id == account.id
+    ).limit(1))
+    transfer = db.scalar(select(AccountTransfer.id).where(
+        AccountTransfer.user_id == account.user_id,
+        or_(AccountTransfer.source_account_id == account.id,
+            AccountTransfer.destination_account_id == account.id)
+    ).limit(1))
+    return transaction is not None or transfer is not None
+
+
 def account_payload(db: Session, account: Account):
     return dict(id=account.id, name=account.name, account_type=account.account_type,
                 currency=account.currency, opening_balance=account.opening_balance,
-                created_at=account.created_at, balance=f"{calculate_balance(db, account):.2f}")
+                created_at=account.created_at, balance=f"{calculate_balance(db, account):.2f}",
+                has_activity=account_has_activity(db, account))
 
 
 @router.post("/api/accounts", response_model=AccountResponse, status_code=201)
@@ -85,6 +101,45 @@ def get_account(account_id: int, db: DB, user: CurrentUser):
     account = owned_account(db, account_id, user.id)
     if account is None:
         raise HTTPException(status_code=404, detail="Account not found")
+    return account_payload(db, account)
+
+
+class AccountUpdate(BaseModel):
+    """Partial edits: owner-only and no silent rewrites of active balance baselines."""
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    account_type: Literal["checking", "savings", "cash"] | None = None
+    opening_balance: Decimal | None = Field(default=None, max_digits=18, decimal_places=2)
+
+    @model_validator(mode="after")
+    def validate_edit(self):
+        if not self.model_fields_set:
+            raise ValueError("Provide an account field to update")
+        if any(getattr(self, key) is None for key in self.model_fields_set):
+            raise ValueError("Account fields cannot be null")
+        if self.name is not None and not self.name.strip():
+            raise ValueError("Account name cannot be blank")
+        return self
+
+
+@router.patch("/api/accounts/{account_id}", response_model=AccountResponse)
+def update_account(account_id: int, data: AccountUpdate, db: DB, user: CurrentUser):
+    account = owned_account(db, account_id, user.id)
+    if account is None:
+        raise HTTPException(status_code=404, detail="Account not found")
+    changes = data.model_dump(exclude_unset=True)
+    if "opening_balance" in changes:
+        new_balance = changes["opening_balance"]
+        if new_balance != account.opening_balance and account_has_activity(db, account):
+            raise HTTPException(status_code=409, detail=(
+                "Opening balance cannot be edited after transactions or transfers exist. "
+                "You can still edit the account name and type."
+            ))
+    if "name" in changes:
+        changes["name"] = changes["name"].strip()
+    for field, value in changes.items():
+        setattr(account, field, value)
+    db.commit()
+    db.refresh(account)
     return account_payload(db, account)
 
 

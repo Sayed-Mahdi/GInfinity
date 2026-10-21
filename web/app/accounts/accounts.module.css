@@ -1,4 +1,16 @@
-/* v0.10.2 — Accounts quick actions. Scoped only to the Accounts page. */
+/* v0.10.3 — Compact Accounts header + safe editing. */
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 42px;
+}
+.srOnly { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; padding:0; }
+.accountCardHead { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.editButton { display:inline-flex; align-items:center; gap:5px; border:1px solid var(--border); border-radius:9px; padding:7px 9px; background:var(--surface-elevated); color:var(--muted); font-size:11px; cursor:pointer; }
+.editButton:hover, .editButton:focus-visible { color:var(--text); background:var(--surface-hover); }
+.fieldHelp { color:var(--muted); font-size:12px; line-height:1.5; margin:0; }
+
 .actions {
   display: flex;
   align-items: center;

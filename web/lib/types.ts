@@ -31,6 +31,7 @@ export interface Account {
   account_type: AccountType;
   currency: "USD";
   opening_balance: string;
+  has_activity: boolean;
   balance: string;
   created_at: string;
 }
