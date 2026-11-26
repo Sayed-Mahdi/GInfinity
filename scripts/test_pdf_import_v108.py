@@ -20,7 +20,7 @@ from backend.import_pdf import pdf_to_csv
 # a running PostgreSQL instance, DB credentials or a network connection.
 backend_text = (Path(__file__).resolve().parents[1] / "backend/imports_api.py").read_text()
 module = ast.parse(backend_text)
-pure_names = {"normalize_header", "pick", "detect_category", "parse_money", "parse_date", "parse_csv_bytes", "parse_statement_bytes"}
+pure_names = {"normalize_header", "pick", "detect_category", "parse_money", "blank_amount", "parse_date", "parse_csv_bytes", "parse_statement_bytes"}
 selected_defs = [node for node in module.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in pure_names]
 namespace = dict(csv=csv, io=io, hashlib=hashlib, re=re, defaultdict=defaultdict,
                  date=date, datetime=datetime, Decimal=Decimal, InvalidOperation=InvalidOperation,

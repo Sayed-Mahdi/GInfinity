@@ -58,6 +58,8 @@ const kinds: { value: KindFilter; label: string }[] = [
   {value:"expense",label:"Expenses"}, {value:"transfer",label:"Transfers"},
 ];
 
+const LEDGER_LIMIT = 1000;
+
 export default function TransactionsPage() {
   // Preserve the current GInfinity Midnight Blue transaction identity icons.
   const enhanced = useAppearanceStyle() !== "classic-silver";
@@ -68,6 +70,8 @@ export default function TransactionsPage() {
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>("all");
   const [rows, setRows] = useState<Transaction[]>([]);
   const [transfers, setTransfers] = useState<Transfer[]>([]);
+  // The API returns the newest rows first; reaching the cap means older rows were left out.
+  const truncated = rows.length >= LEDGER_LIMIT || transfers.length >= LEDGER_LIMIT;
   const [bankRows, setBankRows] = useState<BankTransaction[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [archivedIds, setArchivedIds] = useState<number[]>([]);
@@ -101,7 +105,7 @@ export default function TransactionsPage() {
     // A missing optional bank source must never conceal manually recorded activity.
     const load = async () => {
       const results = await Promise.allSettled([
-        api.transactions(month), api.accounts(), api.transfers(),
+        api.transactions(month, LEDGER_LIMIT), api.accounts(), api.transfers(LEDGER_LIMIT),
         request<{archived_ids:number[]}>("/api/account-lifecycle/archived"),
         request<{transactions:BankTransaction[]}>("/api/plaid/transactions?limit=200"),
       ] as const);
@@ -294,6 +298,7 @@ export default function TransactionsPage() {
             </tr>)}</tbody>
           </table>
         </div>}
+      {truncated && <div className={styles.footerNote} role="status"><span>Showing the newest {LEDGER_LIMIT.toLocaleString()} records. Choose a month to see older activity.</span></div>}
       <div className={styles.footerNote}>
         <Wallet size={13}/><span>{hasManual ? "Manual transactions and transfers are shown together; transfers don't affect income/expense totals." : "Manual ledger activity will appear here when recorded."} {hasBank ? "Bank rows are simulated Plaid Sandbox data, excluded from budgets and real totals." : "Linked bank activity appears after Sandbox sync."} Up to 100 manual transactions per period and 200 latest synced bank rows are loaded.</span>
       </div>

@@ -7,7 +7,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
@@ -15,7 +15,7 @@ from sqlalchemy import func, select
 from backend.auth import DB, CurrentUser, router as auth_router
 from backend.cancellation_partner_api import router as cancellation_partner_router
 from backend.plaid_api import router as plaid_router
-from backend.accounts_api import router as accounts_router, validate_account
+from backend.accounts_api import MAX_LIST, router as accounts_router, validate_account
 from backend.account_lifecycle import router as account_lifecycle_router
 from backend.imports_api import router as imports_router
 from backend.manual_subscriptions_api import router as manual_subscriptions_router
@@ -124,9 +124,10 @@ def create_transaction(data: TransactionCreate, db: DB, user: CurrentUser):
 
 
 @app.get("/api/transactions", response_model=list[TransactionResponse])
-def list_transactions(db: DB, user: CurrentUser, month: str | None = None):
+def list_transactions(db: DB, user: CurrentUser, month: str | None = None,
+                      limit: int = Query(default=100, ge=1, le=MAX_LIST)):
     return db.scalars(select(Transaction).where(Transaction.user_id == user.id, *period_filters(month))
-                      .order_by(Transaction.id.desc()).limit(100)).all()
+                      .order_by(Transaction.transaction_date.desc(), Transaction.id.desc()).limit(limit)).all()
 
 
 @app.get("/api/transactions/{transaction_id}", response_model=TransactionResponse)

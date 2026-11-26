@@ -14,7 +14,7 @@ checks = {
     "native accessible editor dialog": '<dialog' in page and 'aria-labelledby="transaction-dialog-title"' in page and 'showModal()' in page,
     "edit from history opens dialog": 'onClick={() => openEdit(item.transaction!)}' in page and 'setEditingId(tx.id)' in page,
     "no persistent create form": '<Panel title={editingId' not in page and 'id="transaction-editor"' not in page,
-    "create/edit/delete APIs preserved": all(s in page for s in ('api.transactions(month)', 'api.accounts()', 'api.createTransaction(form)', 'api.updateTransaction(editingId, form)', 'api.deleteTransaction(tx.id)')),
+    "create/edit/delete APIs preserved": all(s in page for s in ('api.transactions(month, LEDGER_LIMIT)', 'api.accounts()', 'api.createTransaction(form)', 'api.updateTransaction(editingId, form)', 'api.deleteTransaction(tx.id)')),
     "history table and controls preserved": all(s in page for s in ('styles.activityTable', 'Edit manual transaction', 'Delete manual transaction', 'shortDate(item.date)', 'onClick={() => remove(item.transaction!)}')),
     "save errors remain in dialog": 'role="alert">{formError}' in page,
     "modal close while saving blocked": 'if (busy) e.preventDefault()' in page and 'if (!busy) editor.current?.close()' in page,

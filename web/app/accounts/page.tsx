@@ -63,7 +63,9 @@ export default function AccountsPage() {
   const connections = plaid?.connections ?? [];
   const bankAccounts = connections.flatMap(c => c.accounts.map(a => ({...a, institution:c.institution, connectionId:c.id})));
   const usdLinked = bankAccounts.filter(a => a.currency === "USD" && a.current_balance !== null && Number.isFinite(Number(a.current_balance)));
-  const sandboxTotal = usdLinked.reduce((sum, a) => sum + Number(a.current_balance), 0);
+  // Plaid reports credit-card and loan balances as the amount owed, so they reduce the total.
+  const owed = (type: string) => type === "credit" || type === "loan";
+  const sandboxTotal = usdLinked.reduce((sum, a) => sum + (owed(a.type) ? -1 : 1) * Number(a.current_balance), 0);
   const latestCheck = connections.map(c => c.last_checked_at).filter((v): v is string => Boolean(v)).sort().at(-1);
   const currency = (value: string | null, code: string) => {
     if (value === null || !Number.isFinite(Number(value))) return "Unavailable";
@@ -263,7 +265,7 @@ export default function AccountsPage() {
       {hasLinked && <div className={styles.balanceSummary}>
         <div className={styles.summaryHeading}><span className={styles.linkedDot}/> <span>Linked test balance</span><span className={styles.sandboxBadge}>SANDBOX</span></div>
         <strong>{usdLinked.length > 0 ? usd(sandboxTotal) : "Unavailable"}</strong>
-        <small>{bankAccounts.length} linked test {bankAccounts.length === 1 ? "account" : "accounts"} · Sandbox · Not included in Overview{latestCheck ? ` · ${new Date(latestCheck).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}` : ""}</small>
+        <small>{bankAccounts.length} linked test {bankAccounts.length === 1 ? "account" : "accounts"} · Credit cards and loans subtracted · Sandbox · Not included in Overview{latestCheck ? ` · ${new Date(latestCheck).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}` : ""}</small>
       </div>}
     </div>}
 

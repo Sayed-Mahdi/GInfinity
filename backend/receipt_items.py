@@ -19,6 +19,16 @@ DATE_RE = re.compile(r"\b\d{1,4}\s*[/.-]\s*\d{1,2}\s*[/.-]\s*\d{2,4}\b")
 BARCODE_RE = re.compile(r"\b\d{12,}\b")
 
 
+def receipt_matches(needle: str, receipt, tags=None) -> bool:
+    """Exact check behind the broad SQL filter: match merchant, category, note, product
+    names and tags, never the JSON field names ("name", "price", "quantity")."""
+    n = needle.casefold()
+    fields = [receipt.merchant, receipt.category, receipt.note or '']
+    fields += [str(item.get('name', '')) for item in (receipt.items or []) if isinstance(item, dict)]
+    fields += [str(tag) for tag in (tags or [])]
+    return any(n in (value or '').casefold() for value in fields)
+
+
 def extract_items(text: str, receipt_total: str = "") -> list[dict]:
     items: list[dict] = []
     try:

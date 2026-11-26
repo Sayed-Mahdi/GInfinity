@@ -17,6 +17,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import defer
 
 from backend.auth import CurrentUser, DB
+from backend.receipt_items import receipt_matches
 from backend.receipt_models import SmartReceipt
 from backend.vault_models import VaultDocument, VaultReceiptMeta
 
@@ -167,7 +168,11 @@ def list_vault(db: DB, user: CurrentUser, q: str = '', kind: Literal['all', 'rec
         if favorites:
             stmt = stmt.where(VaultReceiptMeta.favorite.is_(True))
         rows = db.execute(stmt.options(defer(SmartReceipt.file_content))
-                          .order_by(SmartReceipt.purchase_date.desc(), SmartReceipt.id.desc()).limit(251)).all()
+                          .order_by(SmartReceipt.purchase_date.desc(), SmartReceipt.id.desc())
+                          .limit(1000 if needle else 251)).all()
+        if needle:
+            # The SQL text cast of items also matches JSON keys; keep only real matches.
+            rows = [(r, meta) for r, meta in rows if receipt_matches(needle, r, meta.tags if meta else None)]
         has_more = has_more or len(rows) > 250
         entries += [receipt_entry(r, meta) for r, meta in rows[:250]]
     if kind in ('all', 'document'):
@@ -270,6 +275,7 @@ def document_file(document_id: int, db: DB, user: CurrentUser):
         'Cache-Control': 'private, no-store',
         'X-Content-Type-Options': 'nosniff',
         'Content-Disposition': 'inline',
+        'Content-Security-Policy': 'sandbox',
     })
 
 
