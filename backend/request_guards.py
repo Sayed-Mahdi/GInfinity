@@ -80,7 +80,8 @@ def _too_many(retry: float) -> HTTPException:
 def enforce_user_limits(user_id: int, method: str, path: str) -> None:
     """Called from backend.auth.get_current_user once the session token is verified."""
     buckets = ['user']
-    if path.startswith('/api/me/export') or (method in WRITE_METHODS and any(p in path for p in HEAVY_PATHS)):
+    if path.startswith('/api/me/export') or (method == 'DELETE' and path == '/api/me') \
+            or (method in WRITE_METHODS and any(p in path for p in HEAVY_PATHS)):
         buckets.append('heavy')
     if method in WRITE_METHODS and path.startswith('/api/control/'):
         buckets.append('staff')

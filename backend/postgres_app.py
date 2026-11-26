@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
+from backend.account_privacy import router as account_privacy_router
 from backend.error_tracking import capture_errors
 from backend.request_guards import RequestGuardMiddleware
 from backend.settings import api_docs_enabled, check_production_ready
@@ -77,6 +78,7 @@ app.include_router(market_prices_router)
 app.include_router(plaid_router)
 app.include_router(control_center_router)
 app.include_router(control_ops_router)
+app.include_router(account_privacy_router)
 app.middleware("http")(observe_request)
 # Records unhandled errors (scrubbed) for the developer console and optional alerts (ADM-03).
 app.middleware("http")(capture_errors)

@@ -148,7 +148,7 @@ def test_retried_create_with_the_same_idempotency_key_is_stored_once(fixture_app
         assert db.execute(text("SELECT COUNT(*) FROM transactions WHERE category='Retry'")).scalar_one() == 1
 
 
-@pytest.mark.xfail(strict=True, reason='INT-06: deleting a group owner cascades the whole shared group (other members lose history)')
+# INT-06 (fixed): split_groups.user_id is RESTRICT; account deletion transfers shared groups.
 def test_deleting_a_group_owner_does_not_erase_a_shared_group(fixture_app):
     a, b, engine = fixture_app
     assert a.get('/api/accounts', headers=bearer('test-token-a')).status_code == 200
@@ -171,13 +171,13 @@ def test_platform_owner_can_open_the_classic_admin_overview(fixture_app, monkeyp
     assert a.get('/api/control/admin/overview', headers=bearer('test-token-a')).status_code == 200
 
 
-@pytest.mark.xfail(strict=True, reason='ADM-01: no way for a customer to delete their account and data (GDPR/CCPA)')
+# ADM-01 (fixed): DELETE /api/me - full behaviour in tests/test_account_privacy.py.
 def test_customer_can_request_account_deletion(fixture_app):
     a, _, _ = fixture_app
     assert any(m == 'DELETE' and p in ('/api/auth/me', '/api/me', '/api/account') for m, p, _, _ in api_routes())
 
 
-@pytest.mark.xfail(strict=True, reason='ADM-02: no way for a customer to export all their data')
+# ADM-02 (fixed): GET /api/me/export - full behaviour in tests/test_account_privacy.py.
 def test_customer_can_export_their_data():
     assert any(m == 'GET' and 'export' in p for m, p, mod, _ in api_routes() if mod not in AI_MODULES)
 
