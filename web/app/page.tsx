@@ -236,7 +236,8 @@ export default function Overview() {
     const year = Number((month || monthToday()).slice(0, 4));
     Promise.all([api.summary(month), api.transactions(month), api.categories(month), api.monthly(year), api.accounts()])
       .then(([summary, transactions, categories, monthly, accounts]) => {
-        if (!cancelled) setData({ summary, transactions, categories, monthly, accounts });
+        // Archived accounts keep their history on the Accounts page but are not tracked here.
+        if (!cancelled) setData({ summary, transactions, categories, monthly, accounts: accounts.filter(a => !a.archived) });
       })
       .catch(e => { if (!cancelled) { setData(null); setError(e.message); } })
       .finally(() => { if (!cancelled) setLoading(false); });

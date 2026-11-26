@@ -15,6 +15,8 @@ class Account(Base):
     currency: Mapped[str] = mapped_column(String(3), nullable=False, default="USD")
     opening_balance: Mapped[Decimal] = mapped_column(Numeric(18, 2), nullable=False, default=Decimal("0.00"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+    # Set by backend/account_lifecycle.py (column added in migration 20261023_0019).
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     __table_args__ = (
         UniqueConstraint("id", "user_id", name="uq_accounts_id_user_id"),
         CheckConstraint("account_type IN ('checking', 'savings', 'cash')", name="accounts_type_check"),

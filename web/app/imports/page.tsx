@@ -5,7 +5,7 @@ import { GSuiteToolHeader, suitePageClassName } from "@/components/g-suite-tool-
 import { ArrowRight, CheckCircle2, CircleHelp, FileUp, Upload, X } from "lucide-react";
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, type ImportPreview } from "@/lib/api";
+import { api, request, type ImportPreview } from "@/lib/api";
 import { usd } from "@/lib/format";
 import type { Account } from "@/lib/types";
 import { ErrorBanner, Loading, Panel } from "@/components/ui";
@@ -33,8 +33,13 @@ export default function StatementImportPage() {
 
   useEffect(() => {
     let live = true;
-    api.accounts().then((result) => {
+    // Archived accounts are read-only, so they are not offered as import targets.
+    Promise.all([
+      api.accounts(),
+      request<{ archived_ids: number[] }>("/api/account-lifecycle/archived").catch(() => ({ archived_ids: [] as number[] })),
+    ]).then(([all, state]) => {
       if (!live) return;
+      const result = all.filter(a => !state.archived_ids.includes(a.id));
       setAccounts(result);
       if (result.length === 1) setAccountId(String(result[0].id));
     }).catch((e: Error) => { if (live) setError(e.message); })

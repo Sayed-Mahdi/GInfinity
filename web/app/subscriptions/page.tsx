@@ -55,6 +55,8 @@ function testCandidates(transactions:BankTransaction[]):Row[] {
     if(intervals.every(x=>x>=6&&x<=9))freq="weekly";
     else if(intervals.every(x=>x>=26&&x<=35))freq="monthly";
     else if(intervals.every(x=>x>=80&&x<=100))freq="quarterly";
+    // Same 350–380 day window as backend/subscription_engine.py.
+    else if(intervals.every(x=>x>=350&&x<=380))freq="yearly";
     if(!freq)continue;
     result.push({key:`bank-${key}`,name,amount:avg,month:monthly(avg,freq),frequency:freq,due:null,status:"Suggested · Sandbox",source:"bank_test",sampleCount:arr.length});
   }

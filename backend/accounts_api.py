@@ -20,9 +20,22 @@ def owned_account(db: Session, account_id: int, user_id: int) -> Account | None:
     return db.scalar(select(Account).where(Account.id == account_id, Account.user_id == user_id))
 
 
+ARCHIVED_DETAIL = "This account is archived. Restore it from Archived accounts before recording new activity."
+
+
+def ensure_not_archived(account: Account) -> None:
+    """Archived accounts keep their history but accept no new or changed ledger activity."""
+    if account.archived_at is not None:
+        raise HTTPException(status_code=409, detail=ARCHIVED_DETAIL)
+
+
 def validate_account(db: Session, account_id: int | None, user_id: int) -> None:
-    if account_id is not None and owned_account(db, account_id, user_id) is None:
+    if account_id is None:
+        return
+    account = owned_account(db, account_id, user_id)
+    if account is None:
         raise HTTPException(status_code=422, detail="Selected account does not exist")
+    ensure_not_archived(account)
 
 
 class AccountCreate(BaseModel):
@@ -38,6 +51,7 @@ class AccountResponse(AccountCreate):
     balance: str
     created_at: datetime
     has_activity: bool
+    archived: bool = False
 
 
 def money(value) -> Decimal:
@@ -83,7 +97,8 @@ def account_payload(db: Session, account: Account):
     return dict(id=account.id, name=account.name, account_type=account.account_type,
                 currency=account.currency, opening_balance=account.opening_balance,
                 created_at=account.created_at, balance=f"{calculate_balance(db, account):.2f}",
-                has_activity=account_has_activity(db, account))
+                has_activity=account_has_activity(db, account),
+                archived=account.archived_at is not None)
 
 
 @router.post("/api/accounts", response_model=AccountResponse, status_code=201)
@@ -203,6 +218,8 @@ def create_transfer(data: TransferCreate, db: DB, user: CurrentUser):
     destination = owned_account(db, data.destination_account_id, user.id)
     if source is None or destination is None:
         raise HTTPException(status_code=422, detail="One or both accounts do not exist")
+    ensure_not_archived(source)
+    ensure_not_archived(destination)
     if source.currency != destination.currency:
         raise HTTPException(status_code=422, detail="Cross-currency transfers are not supported")
     transfer = AccountTransfer(**data.model_dump(), user_id=user.id)
