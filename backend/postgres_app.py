@@ -8,6 +8,8 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
+from backend.request_guards import RequestGuardMiddleware
+from backend.settings import api_docs_enabled, check_production_ready
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
@@ -37,7 +39,11 @@ from backend.control_center_api import router as control_center_router
 from backend.control_ops_api import router as control_ops_router
 from backend.control_request_metrics import observe_request
 
-app = FastAPI(title="GInfinity Financial API", version="0.10.0")
+check_production_ready()  # GINFINITY_ENV=production refuses to start with unsafe settings (SEC-06)
+_docs = api_docs_enabled()  # SEC-05: no public API docs in production
+app = FastAPI(title="GInfinity Financial API", version="0.10.0",
+              docs_url="/docs" if _docs else None, redoc_url="/redoc" if _docs else None,
+              openapi_url="/openapi.json" if _docs else None)
 
 
 @app.middleware("http")
@@ -71,6 +77,8 @@ app.include_router(plaid_router)
 app.include_router(control_center_router)
 app.include_router(control_ops_router)
 app.middleware("http")(observe_request)
+# Outermost: per-IP rate limit and request-size cap before anything else runs (SEC-01, SEC-03).
+app.add_middleware(RequestGuardMiddleware)
 
 
 class TransactionCreate(BaseModel):
@@ -207,4 +215,4 @@ def monthly_analytics(db: DB, user: CurrentUser, year: int = 2026):
 @app.get("/transactions-ui", include_in_schema=False)
 def old_html_dashboard_disabled():
     # Legacy standalone HTML never had an authentication flow. Do not serve it.
-    raise HTTPException(status_code=410, detail="Use GInfinity at http://127.0.0.1:3001")
+    raise HTTPException(status_code=410, detail="This legacy page has been retired. Use the GInfinity web app.")

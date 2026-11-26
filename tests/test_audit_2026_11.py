@@ -87,12 +87,39 @@ def test_writes_without_the_intent_header_are_refused(fixture_app):
 
 # ---------------------------------------------------------------- open findings (xfail strict)
 
-@pytest.mark.xfail(strict=True, reason='SEC-05: interactive API docs and schema are public')
-def test_api_docs_are_not_public():
-    from fastapi.testclient import TestClient
-    with TestClient(app) as client:
-        assert client.get('/docs').status_code == 404
-        assert client.get('/openapi.json').status_code == 404
+PRODUCTION_ENV = {
+    'GINFINITY_ENV': 'production', 'DATABASE_URL': 'postgresql://u:p@db.example.com:5432/ginfinity',
+    'CLERK_ALLOWED_ORIGINS': 'https://app.example.com', 'CLERK_SECRET_KEY': 'sk_live_example',
+    'CLERK_ISSUER': 'https://clerk.example.com',
+}
+
+
+def run_app_snippet(env_overrides, code):
+    """Import the app in a fresh interpreter, so settings read at startup see this environment."""
+    import os, subprocess, sys
+    from pathlib import Path
+    env = {k: v for k, v in os.environ.items() if not k.startswith(('CLERK_', 'GINFINITY_', 'DATABASE_URL', 'NEXT_PUBLIC_CLERK'))}
+    env.update(env_overrides)
+    root = Path(__file__).resolve().parents[1]
+    return subprocess.run([sys.executable, '-c', code], cwd=root, env=env, capture_output=True, text=True, timeout=120)
+
+
+def test_production_refuses_to_start_with_unsafe_settings():  # SEC-06
+    result = run_app_snippet({'GINFINITY_ENV': 'production', 'CLERK_ALLOWED_ORIGINS': 'http://localhost:3001'},
+                             'import backend.postgres_app')
+    assert result.returncode != 0
+    for problem in ('DATABASE_URL', 'not a public https origin', 'sk_live_'):
+        assert problem in result.stderr, result.stderr[-800:]
+
+
+def test_api_docs_are_not_public_in_production():  # SEC-05
+    code = ('from fastapi.testclient import TestClient\n'
+            'from backend.postgres_app import app\n'
+            'c = TestClient(app)\n'
+            'print(c.get("/docs").status_code, c.get("/openapi.json").status_code, c.get("/redoc").status_code)')
+    result = run_app_snippet(PRODUCTION_ENV, code)
+    assert result.returncode == 0, result.stderr[-800:]
+    assert result.stdout.split() == ['404', '404', '404']
 
 
 @pytest.mark.xfail(strict=True, reason='INT-03: editing a transaction leaves its linked receipt total stale, without warning')
