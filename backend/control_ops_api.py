@@ -485,7 +485,7 @@ def developer(user:CurrentUser,db:DB,response:Response,request:Request):
 def traffic(user: CurrentUser, db: DB, response: Response):
     require(db,user,'developer','admin')
     _nocache(response)
-    rows=db.execute(text('''SELECT date_trunc('hour',bucket) hour,
+    rows=db.execute(text('''SELECT date_trunc('hour',bucket) AS hour,
       SUM(requests)::bigint requests,
       SUM(requests) FILTER (WHERE status_class='5xx')::bigint server_errors,
       SUM(requests) FILTER (WHERE status_class='4xx')::bigint client_errors

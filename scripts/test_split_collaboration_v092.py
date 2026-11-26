@@ -70,12 +70,15 @@ def main():
         add=ExpenseCreate(title='Walmart',amount=Decimal('46.12'),spent_on=date(2026,10,20),paid_by_id=mids[0],method='equal',receipt_id=4)
         group=create_expense(gid,add,db,alice)
         exp=group['expenses'][0]
-        assert [x['amount'] for x in exp['shares']]==['15.38','15.37','15.37']
+        shares=[x['amount'] for x in exp['shares']]
+        # The leftover cent rotates by expense ID instead of always landing on the first member.
+        assert sorted(shares)==['15.37','15.37','15.38'] and shares.index('15.38')==exp['id']%3, shares
         assert len(group['activity'])>=2
         updated=ExpenseEdit(title='Walmart groceries',amount=Decimal('46.12'),spent_on=date(2026,10,20),paid_by_id=mids[0],method='equal',receipt_id=4,revision=exp['revision'])
         group=update_expense(gid,exp['id'],updated,db,bob)
         after=group['expenses'][0]
         assert after['revision']==2 and after['edited_by']=='Bob',after
+        assert [x['amount'] for x in after['shares']]==shares, 'a title edit must not move a cent'
         assert any(ev['actor']=='Bob' and ev['action']=='expense_edited' and ev['before']['title']=='Walmart' and ev['after']['title']=='Walmart groceries' for ev in group['activity'])
         expects(409,lambda:update_expense(gid,exp['id'],updated,db,alice))
         expects(404,lambda:update_expense(gid,exp['id'],updated,db,charlie))

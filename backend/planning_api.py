@@ -52,6 +52,11 @@ def parse_month(value: str) -> tuple[date,date]:
     return first,end
 
 
+def category_key(category: str | None) -> str:
+    """Match key for budget categories: "Eating  Out " and "eating out" are the same category."""
+    return ' '.join((category or '').split()).casefold()
+
+
 def mine(db, cls, identifier: int, user_id: int, lock: bool = False):
     stmt = select(cls).where(cls.id == identifier, cls.user_id == user_id)
     if lock: stmt = stmt.with_for_update()
@@ -88,8 +93,12 @@ def budget_view(db, user_id: int, month: str):
         *filters
     ).group_by(Transaction.category)).all()
     by_key: dict[str, Decimal] = defaultdict(lambda: ZERO)
+    labels: dict[str, str] = {}
     for category, value in rows:
-        by_key[(category or '').strip().casefold()] += Decimal(value or 0)
+        # Same normalisation as Budget.category_key: collapse whitespace, ignore case.
+        key = category_key(category)
+        by_key[key] += Decimal(value or 0)
+        labels.setdefault(key, ' '.join((category or '').split()))
     allocated = ZERO; allocated_spent = ZERO; warnings = 0
     entries = []
     budget_keys=set()
@@ -108,7 +117,7 @@ def budget_view(db, user_id: int, month: str):
                 budgeted_spending=money(allocated_spent),remaining=money(allocated-allocated_spent),
                 total_expenses=money(sum(by_key.values(),ZERO)),
                 unbudgeted_spending=money(sum((value for key,value in by_key.items() if key not in budget_keys),ZERO)),
-                categories_used=[{'category':cat,'spent':money(val)} for cat,val in sorted(rows,key=lambda row:(row[0] or '').lower())],
+                categories_used=[{'category':labels[key],'spent':money(val)} for key,val in sorted(by_key.items())],
                 alerts=warnings,
                 note='Spending uses recorded expense transactions within the selected account scope. Transfers, splits and reimbursements without posted expenses are excluded.')
 
