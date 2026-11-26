@@ -69,6 +69,8 @@ export interface SplitActivity { id:number; actor:string; action:string; summary
   before?:Record<string,unknown>|null; after?:Record<string,unknown>|null; }
 export interface SplitGroup extends SplitGroupSummary {
   is_owner?:boolean; activity?:SplitActivity[];
+  unread_count?:number;
+  notifications?:{id:number;actor:string;action:string;summary:string;at:string}[];
   members:SplitMember[]; expenses:SplitExpense[]; settlements:SplitSettlement[];
   suggestions:SplitSuggestion[]; total_expenses:string;
 }
@@ -104,7 +106,7 @@ export async function request<T>(path: string, options?: RequestInit): Promise<T
       },
     });
   } catch {
-    throw new Error('Cannot connect to GInfinity. Check FastAPI on port 8002 and Next.js on port 3000.');
+    throw new Error('Cannot connect to GInfinity. Check FastAPI on port 8003 and Next.js on port 3001.');
   }
   if (!response.ok) {
     let reason = `Request failed (${response.status})`;
@@ -161,6 +163,8 @@ export async function fetchGroupSplitReceipt(groupId:number, expenseId:number):P
 export const api = {
   splitGroups: () => request<SplitGroupSummary[]>('/api/split/groups'),
   splitGroup: (id:number) => request<SplitGroup>(`/api/split/groups/${id}`),
+  renameSplitGroup: (id:number, name:string) => request<SplitGroup>(`/api/split/groups/${id}`, {method:'PATCH',body:JSON.stringify({name})}),
+  clearSplitNotifications: (id:number) => request<SplitGroup>(`/api/split/groups/${id}/notifications/clear`, {method:'POST'}),
   createSplitGroup: (body:{name:string; your_name:string; people:string[]}) => request<SplitGroup>('/api/split/groups', {method:'POST', body:JSON.stringify(body)}),
   addSplitMember: (id:number, name:string) => request<SplitGroup>(`/api/split/groups/${id}/members`, {method:'POST', body:JSON.stringify({name})}),
   addSplitExpense: (id:number, body:SplitExpenseInput) => request<SplitGroup>(`/api/split/groups/${id}/expenses`, {method:'POST', body:JSON.stringify(body)}),

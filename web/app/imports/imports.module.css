@@ -1,0 +1,96 @@
+/* v0.10.7 — Import Statements: compact entry, on-demand upload and guide. */
+.toolbar {
+  display:flex; align-items:center; justify-content:space-between; gap:18px;
+  min-height:76px; padding:8px 0 20px; border-bottom:1px solid var(--border-light);
+}
+.pageTitle {
+  margin:0; font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  font-size:clamp(25px,2.7vw,30px); font-weight:650; line-height:1.16;
+  letter-spacing:-.65px; color:var(--text);
+}
+.actions { display:flex; align-items:center; justify-content:flex-end; gap:16px; flex-wrap:wrap; }
+.actions > button {white-space:nowrap;}
+.guideLink {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:9px 2px;
+  background:transparent; border:0; color:var(--muted); font:inherit; font-size:13px;
+  font-weight:540; cursor:pointer;
+}
+.guideLink:hover,.guideLink:focus-visible {color:var(--text);}
+.emptyState {
+  width:100%; max-width:510px; min-height:380px; margin:22px auto 0; display:flex; flex-direction:column; justify-content:center; align-items:center;
+  text-align:center; gap:15px; padding:44px 30px;
+  border:1px solid var(--border); border-radius:17px;
+  background:linear-gradient(145deg,var(--surface),var(--surface-elevated));
+}
+.emptyIcon {
+  display:grid; place-items:center; width:52px; height:52px; border-radius:15px;
+  background:var(--surface-soft); color:var(--muted); margin-bottom:2px;
+}
+.emptyState h2 {font-size:19px;line-height:1.3;letter-spacing:-.35px;font-weight:650;color:var(--text);margin:0;}
+.emptyState p {color:var(--muted);font-size:13px;line-height:1.5;margin:0;max-width:440px;}
+.emptyAction {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:39px; padding:8px 14px; margin-top:5px;
+  color:var(--text); background:var(--surface-soft); border:1px solid var(--border);
+  border-radius:10px; font:inherit; font-weight:600; font-size:12px; cursor:pointer;
+}
+.emptyAction:hover,.emptyAction:focus-visible {background:var(--surface-hover);}
+.dialog {
+  position:fixed; inset:0; width:min(480px,calc(100vw - 32px)); max-width:none;
+  max-height:min(90dvh,790px); overflow-y:auto; margin:auto;
+  border:1px solid var(--border); border-radius:17px; padding:0;
+  background:var(--surface); color:var(--text); box-shadow:0 28px 85px rgba(0,0,0,.52);
+}
+.dialog::backdrop {background:rgba(0,0,0,.76); backdrop-filter:blur(4px);}
+.dialogContent {padding:24px;}
+.dialogHeader {display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:19px;}
+.dialogHeader h2 {font-family:Georgia,"Times New Roman",serif;font-size:clamp(23px,4vw,29px);font-weight:400;line-height:1.2;letter-spacing:-.65px;margin:0 0 7px;}
+.dialogHeader p {color:var(--muted);font-size:12px;line-height:1.5;margin:0;}
+.closeButton {display:inline-flex; align-items:center; justify-content:center;flex:0 0 37px;width:37px;height:37px;
+  background:var(--surface-elevated);color:var(--muted);border:1px solid var(--border);border-radius:10px;cursor:pointer;}
+.closeButton:hover,.closeButton:focus-visible {color:var(--text);background:var(--surface-hover);}
+.closeButton:disabled {opacity:.5;cursor:wait;}
+.uploadForm {gap:16px;}
+.uploadForm input[type="file"] {height:auto;min-height:46px; padding:10px 11px;}
+.uploadForm input[type="file"]::file-selector-button {
+  color:var(--text);background:var(--surface-soft);border:1px solid var(--border);
+  border-radius:7px;padding:6px 9px;margin-right:8px;cursor:pointer;
+}
+.helpText {color:var(--muted-subtle);font-size:11px;line-height:1.5;margin:0;}
+.dialogFooter {display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:9px;margin-top:6px;padding-top:17px;border-top:1px solid var(--border);}
+.formError {color:var(--negative);font-size:12px;line-height:1.5;margin:0;}
+.noAccounts {display:flex;flex-direction:column;align-items:flex-start;gap:14px;color:var(--muted);font-size:13px;}
+.noAccounts p {margin:0;}
+.guideSteps {display:flex;flex-direction:column;gap:14px;}
+.guideSteps > div {padding-bottom:13px;border-bottom:1px solid var(--border-light);}
+.guideSteps > div:last-child {border-bottom:none;}
+.guideSteps strong {color:var(--text);font-size:13px;font-weight:650;}
+.guideSteps p {color:var(--muted);font-size:12px;line-height:1.6;margin:5px 0 0;}
+.guideCaution {color:var(--muted);font-size:11px;line-height:1.6;margin:4px 0 16px;padding:11px 13px;border:1px solid var(--border);border-radius:10px;background:var(--surface-soft);}
+@media(max-width:680px){
+  .toolbar {align-items:flex-start;flex-direction:column;gap:14px;padding:0 0 16px;}
+  .actions {width:100%;justify-content:space-between;gap:12px;}
+  .actions > :global(.primary-button) {flex:1 1 auto;}
+  .emptyState {min-height:350px;margin-top:14px;padding:32px 20px;}
+  .dialogContent {padding:19px 16px;}
+  .dialogFooter button {flex:1 1 auto;}
+}
+
+/* v0.10.8: centered vertical statement invitation and vertical upload dialog. */
+.dialog:not(.guideDialog) .dialogContent { padding:28px 26px; }
+.dialog:not(.guideDialog) .dialogHeader h2 {
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  font-weight:670; font-size:23px; line-height:1.22; letter-spacing:-.5px;
+}
+.dialog:not(.guideDialog) .uploadForm { display:flex; flex-direction:column; gap:19px; }
+.dialog:not(.guideDialog) .uploadForm label {display:flex;flex-direction:column;gap:8px;}
+.dialog:not(.guideDialog) .uploadForm select,
+.dialog:not(.guideDialog) .uploadForm input[type="file"] {width:100%;}
+.dialog:not(.guideDialog) .uploadForm input[type="file"] {
+  min-height:78px;padding:23px 12px;border-style:dashed;display:block;
+}
+.dialog:not(.guideDialog) .dialogFooter {margin-top:8px;}
+@media(max-width:680px){
+  .dialog:not(.guideDialog) .dialogContent {padding:21px 17px;}
+  .dialog:not(.guideDialog) .uploadForm {gap:14px;}
+}

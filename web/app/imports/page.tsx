@@ -1,12 +1,15 @@
 "use client";
 
-import { ArrowRight, CheckCircle2, FileText, RefreshCw, ShieldCheck, UploadCloud } from "lucide-react";
+import { GSuiteToolHeader, suitePageClassName } from "@/components/g-suite-tool-header";
+
+import { ArrowRight, CheckCircle2, CircleHelp, FileUp, Upload, X } from "lucide-react";
 import Link from "next/link";
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, type ImportPreview } from "@/lib/api";
 import { usd } from "@/lib/format";
 import type { Account } from "@/lib/types";
-import { Empty, ErrorBanner, Loading, PageTitle, Panel } from "@/components/ui";
+import { ErrorBanner, Loading, Panel } from "@/components/ui";
+import styles from "./imports.module.css";
 
 type ImportRow = ImportPreview["rows"][number];
 const canImport = (row: ImportRow) => !row.error && !row.duplicate && !row.needs_review;
@@ -23,6 +26,10 @@ export default function StatementImportPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [formError, setFormError] = useState("");
+  const [fileVersion, setFileVersion] = useState(0);
+  const uploadDialog = useRef<HTMLDialogElement>(null);
+  const guideDialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     let live = true;
@@ -50,7 +57,7 @@ export default function StatementImportPage() {
 
   function formData() {
     const data = new FormData();
-    if (!file || !accountId) throw new Error("Select a CSV and an account first.");
+    if (!file || !accountId) throw new Error("Select a CSV or PDF statement and a bank account first.");
     data.append("file", file);
     data.append("account_id", accountId);
     data.append("sign", sign);
@@ -58,13 +65,16 @@ export default function StatementImportPage() {
   }
 
   async function handlePreview(event: FormEvent) {
-    event.preventDefault(); setBusy(true); setError(""); setSuccess(""); setPreview(null);
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true); setFormError(""); setError(""); setSuccess(""); setPreview(null);
     try {
       const result = await api.previewImport(formData());
       setPreview(result);
       setSelected(result.rows.filter(canImport).map(r => r.index));
       setCategories({});
-    } catch (e) { setError((e as Error).message); }
+      uploadDialog.current?.close();
+    } catch (e) { setFormError((e as Error).message); }
     finally { setBusy(false); }
   }
 
@@ -80,8 +90,21 @@ export default function StatementImportPage() {
       setSuccess(result.message);
       setPreview(null); setSelected([]); setCategories({});
       setFile(null);
+      setFileVersion(version => version + 1);
     } catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
+  }
+
+  function openUpload() {
+    setFormError("");
+    setError("");
+    if (!uploadDialog.current?.open) uploadDialog.current?.showModal();
+  }
+  function restartImport() {
+    clearPreview();
+    setFile(null);
+    setFileVersion(version => version + 1);
+    openUpload();
   }
 
   const eligible = preview?.rows.filter(canImport).map(r => r.index) || [];
@@ -89,53 +112,32 @@ export default function StatementImportPage() {
     setSelected(current => current.includes(index) ? current.filter(i => i !== index) : [...current, index]);
   }
 
-  return <div className="page-stack">
-    <PageTitle eyebrow="MONEY / IMPORT STATEMENT" title="Import your activity."
-      subtitle="Upload a USD CSV, review every transaction, then add the ones you approve." />
+  return <div className={`page-stack ${suitePageClassName}`}>
+    <GSuiteToolHeader title="Import Statements" description="Import transactions from a CSV or text-based PDF." actions={
+      <div className={styles.actions}>
+        <button type="button" className={styles.guideLink} onClick={() => guideDialog.current?.showModal()} aria-haspopup="dialog">
+          <CircleHelp size={17} aria-hidden="true"/> Import guide
+        </button>
+        <button type="button" className="primary-button" onClick={openUpload} aria-haspopup="dialog">
+          <Upload size={17} aria-hidden="true"/> Upload Statement
+        </button>
+      </div>
+    }/>
 
     {error && <ErrorBanner message={error}/>}
     {success && <div className="import-success" role="status"><CheckCircle2 size={18}/><span>{success}</span><Link href="/transactions">View transactions <ArrowRight size={15}/></Link></div>}
 
-    <div className="import-top-grid">
-      <Panel title="1. Select a statement" sub="The file is processed in memory; the raw CSV is not saved.">
-        {loadingAccounts ? <Loading label="Checking your accounts..."/> : accounts.length === 0 ?
-          <Empty text="Create an account first" sub="Your imported transactions need a destination account."/> :
-          <form className="field-stack" onSubmit={handlePreview}>
-            <label>Account
-              <select required value={accountId} onChange={e => { setAccountId(e.target.value); clearPreview(); }}>
-                <option value="">Choose an account</option>
-                {accounts.filter(a => a.currency === "USD").map(a =>
-                  <option key={a.id} value={a.id}>{a.name} · {a.account_type}</option>)}
-              </select>
-            </label>
-            <label>Transaction CSV
-              <input type="file" accept=".csv,text/csv" required onChange={e => { setFile(e.target.files?.[0] || null); clearPreview(); }}/>
-            </label>
-            <label>How does your bank show positive amounts?
-              <select value={sign} onChange={e => { setSign(e.target.value as typeof sign); clearPreview(); }}>
-                <option value="positive_income">Positive = money in, negative = money out</option>
-                <option value="positive_expense">Positive = money out, negative = money in</option>
-              </select>
-            </label>
-            <p className="quiet-note">Debit/Credit columns are recognized automatically. CSV only · USD · up to 2 MB or 1,000 rows. No bank password required.</p>
-            <button className="primary-button" type="submit" disabled={busy || !file || !accountId}>
-              <UploadCloud size={17}/> {busy ? "Analyzing statement..." : "Preview statement"}
-            </button>
-          </form>}
-        {!loadingAccounts && !accounts.length && <p className="import-link"><Link href="/accounts">Add your first account <ArrowRight size={15}/></Link></p>}
-      </Panel>
-      <Panel title="2. Review before saving" sub="Your financial records remain under your own login.">
-        <div className="import-steps">
-          <div><FileText size={21}/><span><strong>Import supported formats</strong><small>Date, Description, Amount — or separate Debit and Credit columns</small></span></div>
-          <div><ShieldCheck size={21}/><span><strong>Review unusual activity</strong><small>Likely transfers and credit-card payments are held for manual review.</small></span></div>
-          <div><RefreshCw size={21}/><span><strong>Avoid importing twice</strong><small>Previously imported matching rows are skipped for the same account.</small></span></div>
-        </div>
-        <p className="quiet-note">Bank account balances are not reconciled against statement balances. Duplicate detection uses transaction details and may flag two legitimate identical purchases; review the preview carefully.</p>
-      </Panel>
-    </div>
+    {!preview && <section className={styles.emptyState} aria-labelledby="import-prompt-title">
+      <div className={styles.emptyIcon}><FileUp size={26} aria-hidden="true"/></div>
+      <h2 id="import-prompt-title">Upload your bank statement</h2>
+      <p>Import from a CSV or text-based PDF. Always review transactions before saving.</p>
+      <button type="button" className={styles.emptyAction} onClick={openUpload}>
+        <Upload size={16} aria-hidden="true"/> Choose PDF or CSV
+      </button>
+    </section>}
 
-    {preview && <Panel title="3. Confirm transactions" sub="Review the rows, adjust categories, and choose exactly what to save. This does not alter your dashboard layout."
-      action={<button type="button" className="secondary-button" onClick={clearPreview}>Start over</button>}>
+    {preview && <Panel title="Review before importing" sub="Check each extracted date and amount, update categories if needed, and approve only the transactions you want to save."
+      action={<button type="button" className="secondary-button" onClick={restartImport}>Choose another file</button>}>
       <div className="import-stats">
         <div><span>Available</span><strong>{preview.eligible}</strong></div>
         <div><span>Already imported</span><strong>{preview.duplicates}</strong></div>
@@ -151,7 +153,7 @@ export default function StatementImportPage() {
       <div className="transaction-table-wrap">
         <table className="transaction-table import-table"><thead><tr><th><span className="sr-only">Include</span></th><th>Date</th><th>Description</th><th>Category</th><th>Type</th><th className="align-right">Amount</th><th>Status</th></tr></thead>
           <tbody>{preview.rows.map(row => <tr key={row.index}>
-            <td><input aria-label={`Import CSV row ${row.index + 1}`} type="checkbox" checked={selected.includes(row.index)} disabled={!canImport(row) || busy} onChange={() => toggle(row.index)}/></td>
+            <td><input aria-label={`Import statement row ${row.index + 1}`} type="checkbox" checked={selected.includes(row.index)} disabled={!canImport(row) || busy} onChange={() => toggle(row.index)}/></td>
             <td>{row.date || "—"}</td>
             <td className="import-description">{row.description || "Invalid row"}</td>
             <td>{canImport(row) ? <input aria-label={`Category for row ${row.index + 1}`} maxLength={100} value={categories[String(row.index)] ?? row.category}
@@ -169,5 +171,67 @@ export default function StatementImportPage() {
         </button>
       </div>
     </Panel>}
+
+    <dialog className={styles.dialog} ref={uploadDialog} aria-labelledby="upload-dialog-title" onCancel={event => { if (busy) event.preventDefault(); }}>
+      <div className={styles.dialogContent}>
+        <div className={styles.dialogHeader}>
+          <div>
+            <h2 id="upload-dialog-title">Upload your bank statement</h2>
+            <p>Choose a PDF or CSV statement to preview. Nothing is imported automatically.</p>
+          </div>
+          <button type="button" className={styles.closeButton} onClick={() => uploadDialog.current?.close()} disabled={busy} aria-label="Close upload"><X size={19}/></button>
+        </div>
+        {loadingAccounts ? <Loading label="Checking your accounts..."/> : accounts.length === 0 ?
+          <div className={styles.noAccounts}>
+            <p>Create an account before importing transactions.</p>
+            <Link href="/accounts" className="secondary-button" onClick={() => uploadDialog.current?.close()}>Go to Accounts <ArrowRight size={15}/></Link>
+          </div> :
+          <form className={`field-stack ${styles.uploadForm}`} onSubmit={handlePreview}>
+            {formError && <p className={styles.formError} role="alert">{formError}</p>}
+            <label>Bank account
+              <select required value={accountId} onChange={e => { setAccountId(e.target.value); clearPreview(); }}>
+                <option value="">Choose an account</option>
+                {accounts.filter(a => a.currency === "USD").map(a =>
+                  <option key={a.id} value={a.id}>{a.name} · {a.account_type}</option>)}
+              </select>
+            </label>
+            <label>Bank statement (CSV or PDF)
+              <input key={fileVersion} type="file" accept=".csv,.pdf,text/csv,application/pdf" required onChange={e => { setFile(e.target.files?.[0] || null); clearPreview(); }} />
+            </label>
+            <label>How does your bank show positive amounts?
+              <select value={sign} onChange={e => { setSign(e.target.value as typeof sign); clearPreview(); }}>
+                <option value="positive_income">Positive = money in, negative = money out</option>
+                <option value="positive_expense">Positive = money out, negative = money in</option>
+              </select>
+            </label>
+            <p className={styles.helpText}>CSV up to 2 MB · Text-based PDF up to 8 MB / 20 pages · USD · 1,000 rows max. Scanned PDFs are not supported yet.</p>
+            <div className={styles.dialogFooter}>
+              <button type="button" className="secondary-button" onClick={() => uploadDialog.current?.close()} disabled={busy}>Cancel</button>
+              <button type="submit" className="primary-button" disabled={busy || !file || !accountId}>
+                <Upload size={16}/>{busy ? "Previewing..." : "Preview statement"}
+              </button>
+            </div>
+          </form>}
+      </div>
+    </dialog>
+
+    <dialog className={`${styles.dialog} ${styles.guideDialog}`} ref={guideDialog} aria-labelledby="import-guide-title">
+      <div className={styles.dialogContent}>
+        <div className={styles.dialogHeader}>
+          <div><h2 id="import-guide-title">Import guide</h2><p>Important information before uploading.</p></div>
+          <button type="button" className={styles.closeButton} onClick={() => guideDialog.current?.close()} aria-label="Close import guide"><X size={19}/></button>
+        </div>
+        <div className={styles.guideSteps}>
+          <div><strong>1. Select the correct account</strong><p>Imported transactions will be assigned to the account you choose.</p></div>
+          <div><strong>2. Upload a CSV or readable PDF</strong><p>CSV: Date, Description, Amount (or Debit/Credit). PDF: a selectable-text transaction table with clearly labeled columns. Scanned or password-protected PDFs are not supported. CSV max 2 MB; PDF max 8 MB / 20 pages; up to 1,000 rows.</p></div>
+          <div><strong>3. Check amount direction</strong><p>Choose whether positive amounts mean money in or money out. Debit/Credit columns are recognized automatically.</p></div>
+          <div><strong>4. Review before saving</strong><p>Possible transfers, credit-card payments, invalid rows and suspected duplicates need careful review. Only selected eligible rows are saved.</p></div>
+        </div>
+        <p className={styles.guideCaution}>The uploaded statement is processed in memory rather than saved as a file. Importing does not reconcile account balances against your bank statement. Two legitimate identical purchases may be flagged as duplicates.</p>
+        <div className={styles.dialogFooter}>
+          <button type="button" className="secondary-button" onClick={() => guideDialog.current?.close()}>Close</button>
+        </div>
+      </div>
+    </dialog>
   </div>;
 }

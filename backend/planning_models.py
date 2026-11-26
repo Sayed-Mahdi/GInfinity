@@ -1,7 +1,7 @@
 """Personal planning tools. Explicitly separate from bank accounts and posted transactions."""
 from datetime import date, datetime, timezone
 from decimal import Decimal
-from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, Integer, Numeric, String, UniqueConstraint
+from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, Integer, JSON, Numeric, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from backend.models import Base
 
@@ -21,6 +21,20 @@ class Budget(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=now)
     __table_args__ = (UniqueConstraint('user_id','month','category_key',name='uq_planning_budget_category_month'),
                       CheckConstraint('limit_amount > 0',name='ck_planning_budget_positive'))
+
+
+class BudgetPreference(Base):
+    """Per-user optional budget scope; default (no row) maintains legacy all-spending behavior."""
+    __tablename__ = 'planning_budget_preferences'
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    selection_mode: Mapped[str] = mapped_column(String(12), nullable=False, default='all')
+    selected_account_ids: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    include_unassigned: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    warning_threshold: Mapped[int] = mapped_column(Integer, nullable=False, default=80)
+    __table_args__ = (
+        CheckConstraint("selection_mode IN ('all','selected')", name='ck_planning_pref_mode'),
+        CheckConstraint('warning_threshold IN (70,80,90)', name='ck_planning_pref_warning'),
+    )
 
 
 class SavingsGoal(Base):

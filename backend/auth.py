@@ -75,7 +75,7 @@ def verify_clerk_token(token: str) -> dict:
 
     allowed = {
         origin.strip().rstrip('/') for origin in
-        os.environ.get('CLERK_ALLOWED_ORIGINS', 'http://127.0.0.1:3000,http://localhost:3000').split(',')
+        os.environ.get('CLERK_ALLOWED_ORIGINS', 'http://127.0.0.1:3001,http://localhost:3001').split(',')
         if origin.strip()
     }
     if claims.get('azp') not in allowed:
@@ -129,6 +129,8 @@ def get_current_user(request: Request, db: DB) -> User:
     clerk_id = claims['sub']
     user = db.scalar(select(User).where(User.clerk_user_id == clerk_id, User.is_legacy.is_(False)))
     if user:
+        from backend.control_ops_security import enforce_user_active
+        enforce_user_active(db, user)
         return user
 
     email, display_name = fetch_clerk_profile(clerk_id)
@@ -149,6 +151,8 @@ def get_current_user(request: Request, db: DB) -> User:
         if user is None:
             raise HTTPException(409, 'Clerk identity or email already linked to another workspace')
     db.refresh(user)
+    from backend.control_ops_security import enforce_user_active
+    enforce_user_active(db, user)
     return user
 
 CurrentUser = Annotated[User, Depends(get_current_user)]

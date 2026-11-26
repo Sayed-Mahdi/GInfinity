@@ -1,0 +1,174 @@
+
+/*
+ GINFINITY TRANSACTION LAYOUT FIX V1
+ Applies to every appearance.
+ No visual theme or functionality changes.
+*/
+
+/* Keep horizontal movement inside the table container */
+:root .transaction-table-wrap {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: visible;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Stable table column widths */
+:root .transaction-table {
+  width: 100%;
+  min-width: 1120px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+:root .transaction-table th,
+:root .transaction-table td {
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+
+/* Date */
+:root .transaction-table th:nth-child(1),
+:root .transaction-table td:nth-child(1) {
+  width: 116px;
+  min-width: 116px;
+  white-space: nowrap;
+}
+
+/* Activity */
+:root .transaction-table th:nth-child(2),
+:root .transaction-table td:nth-child(2) {
+  width: 300px;
+  min-width: 300px;
+}
+
+/* Account / source */
+:root .transaction-table th:nth-child(3),
+:root .transaction-table td:nth-child(3) {
+  width: 290px;
+}
+
+/* Type */
+:root .transaction-table th:nth-child(4),
+:root .transaction-table td:nth-child(4) {
+  width: 120px;
+}
+
+/* Amount */
+:root .transaction-table th:nth-child(5),
+:root .transaction-table td:nth-child(5) {
+  width: 130px;
+  white-space: nowrap;
+}
+
+/* Manage actions */
+:root .transaction-table th:nth-child(6),
+:root .transaction-table td:nth-child(6) {
+  width: 130px;
+}
+
+/* Fix activity icon and text separation */
+:root .transaction-table .financial-transaction-cell {
+  display: flex !important;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 16px !important;
+  width: 100%;
+  min-width: 0 !important;
+  max-width: 100%;
+}
+
+/* Reserve exact space for the icon */
+:root .transaction-table
+.financial-transaction-cell > :first-child {
+  flex: 0 0 44px !important;
+  width: 44px !important;
+  min-width: 44px !important;
+  max-width: 44px !important;
+  height: 44px;
+  box-sizing: border-box;
+  margin: 0 !important;
+}
+
+/* Keep merchant names outside the icon */
+:root .transaction-table
+.financial-transaction-cell > :last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
+
+:root .transaction-table
+.financial-transaction-cell strong {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Keep description beneath the merchant name */
+:root .transaction-table
+.financial-transaction-cell small {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Keep Date and Activity visible while scrolling */
+:root .transaction-table th:nth-child(1),
+:root .transaction-table td:nth-child(1) {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  z-index: 2;
+}
+
+:root .transaction-table th:nth-child(2),
+:root .transaction-table td:nth-child(2) {
+  position: sticky;
+  left: 116px;
+  background: var(--surface);
+  z-index: 2;
+  box-shadow: 1px 0 var(--border);
+}
+
+:root .transaction-table th:nth-child(1),
+:root .transaction-table th:nth-child(2) {
+  z-index: 3;
+}
+
+/* Consistent hover appearance */
+:root .transaction-table tr:hover td:nth-child(1),
+:root .transaction-table tr:hover td:nth-child(2) {
+  background: var(--surface-soft);
+}
+
+/* Prevent filters from stretching the whole page */
+:root .table-tools {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+/* On narrow phones, avoid covering the entire table */
+@media (max-width: 720px) {
+  :root .transaction-table th:nth-child(2),
+  :root .transaction-table td:nth-child(2) {
+    position: static;
+    box-shadow: none;
+  }
+
+  :root .transaction-table th:nth-child(1),
+  :root .transaction-table td:nth-child(1) {
+    width: 100px;
+    min-width: 100px;
+  }
+}

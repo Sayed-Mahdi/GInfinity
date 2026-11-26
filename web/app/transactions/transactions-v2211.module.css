@@ -1,0 +1,211 @@
+/* V2.21: uniform, compact activity history; CSS scoped to Transactions page. */
+.compactPage {display:flex;flex-direction:column;gap:12px!important;min-width:0;width:100%;max-width:100%;color:var(--text);overflow-x:clip}
+.toolbar {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:8px 0 18px;border-bottom:1px solid var(--border-light)}
+.titleBlock {display:flex;flex-direction:column;gap:3px;min-width:0}
+.pageTitle {margin:0;color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:clamp(25px,2.7vw,30px);font-weight:650;letter-spacing:-.65px;line-height:1.2}
+.titleBlock p {margin:0;color:var(--muted);font-size:11px;line-height:1.4}
+.actions {display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.actions button,.transferLink {min-height:36px;padding:8px 13px;font-size:11px;font-weight:650;border-radius:9px;white-space:nowrap}
+.transferLink {display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
+.actions :global(.period-control) {flex-wrap:nowrap}
+.historyPanel {background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:14px 16px 12px;min-width:0;width:100%;max-width:100%}
+.panelHead {display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:11px;border-bottom:1px solid var(--border-light)}
+.panelHead h2 {display:flex;align-items:baseline;gap:9px;font-size:14px;font-weight:650;margin:0 0 5px;letter-spacing:-.2px}
+.panelHead h2 span {font-size:11px;color:var(--muted);font-weight:500}
+.panelHead p {font-size:11px;line-height:1.45;color:var(--muted);margin:0}
+.filtersToolbar {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0 9px}
+.filterGroup {display:flex;align-items:center;gap:2px;padding:3px;background:var(--surface-elevated);border:1px solid var(--border);border-radius:9px;max-width:100%;overflow-x:auto}
+.filterGroup button {color:var(--muted);font-size:11px;font-weight:550;white-space:nowrap;padding:7px 9px;border-radius:6px;cursor:pointer;border:0;background:transparent}
+.filterGroup button:hover {color:var(--text)}
+.filterGroup .activeFilter {background:var(--surface-soft);color:var(--text)}
+.searchLine {display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:9px}
+.searchBox {display:flex;align-items:center;gap:8px;min-width:0;max-width:360px;width:100%;padding:0 12px;height:36px;border:1px solid var(--border);border-radius:9px;background:var(--surface-elevated);color:var(--muted)}
+.searchBox input {background:transparent;border:none;outline:none;min-width:0;flex:1;color:var(--text);font-size:12px}
+.searchBox input::placeholder {color:var(--muted-subtle)}
+.count {font-size:11px;white-space:nowrap;color:var(--muted)}
+.listWrap {display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto;overflow-y:auto;max-height:405px;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--muted-subtle) transparent;-webkit-overflow-scrolling:touch}
+.activityTable {width:100%;min-width:960px;table-layout:fixed;border-collapse:collapse;text-align:left}
+.activityTable th {font-size:10px;font-weight:600;color:var(--muted);padding:10px 9px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1}
+.activityTable td {padding:9px;border-bottom:1px solid var(--border-light);font-size:11px;color:var(--muted);vertical-align:middle}
+.activityTable tr:last-child td {border-bottom:0}
+.activityTable .date {font-variant-numeric:tabular-nums;white-space:nowrap}
+.activityIdentity {display:flex;align-items:center;gap:12px;min-width:0;width:100%;max-width:100%;overflow:hidden}
+.rowIcon {display:grid;place-items:center;flex:0 0 48px;width:48px;min-width:48px;max-width:48px;height:48px;min-height:48px;box-sizing:border-box;overflow:hidden;border:0;background:transparent;border-radius:12px;color:var(--muted)}
+.activityName {display:block;flex:1 1 auto;min-width:0;max-width:100%;overflow:hidden}
+.activityName strong,.activityName small {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.activityName strong {font-size:11px;font-weight:650;color:var(--text)}
+.activityName small {color:var(--muted-subtle);font-size:10px;margin-top:3px}
+.accountName {display:block;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--text)}
+.sourceLabel {display:flex;align-items:center;gap:5px;margin-top:4px;white-space:nowrap;font-size:10px;color:var(--muted)}
+.manualDot,.bankDot {width:6px;height:6px;border-radius:50%;display:inline-block;flex:none;background:#a8b1c0}
+.bankDot {background:#35cda1}
+.kindTag {display:inline-block;border:1px solid var(--border);border-radius:6px;padding:4px 7px;font-size:10px;font-weight:600;color:var(--muted);text-transform:capitalize}
+.income {color:var(--positive)}
+.expense {color:var(--text)}
+.transfer {color:var(--muted)}
+.alignRight {text-align:right!important}
+.amount {font-variant-numeric:tabular-nums;font-size:11px!important;font-weight:650!important;color:var(--text)!important;white-space:nowrap}
+.amount.incoming {color:var(--positive)!important}
+.rowActions {display:flex;align-items:center;justify-content:flex-end;gap:5px}
+.rowActions button {min-width:27px;width:27px;height:27px;padding:4px}
+.readOnly {font-size:10px;color:var(--muted-subtle);white-space:nowrap}
+.footerNote {display:flex;align-items:flex-start;gap:8px;border-top:1px solid var(--border-light);padding-top:10px;margin-top:9px;font-size:10px;line-height:1.55;color:var(--muted-subtle)}
+.footerNote svg {flex:none;margin-top:2px}
+.emptyState {padding:18px 0 24px;min-height:180px}
+.softWarning {border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:9px;margin:0;padding:10px 12px;font-size:11px}
+.softWarning button {margin-left:8px;text-decoration:underline;color:var(--text);border:0;background:transparent;cursor:pointer}
+/* Modal preserves the established GInfinity transaction entry layout. */
+.dialog {position:fixed;inset:0;width:min(560px,calc(100vw - 30px));max-width:none;max-height:min(90dvh,780px);overflow-y:auto;margin:auto;border:1px solid var(--border);border-radius:17px;padding:0;background:var(--surface);color:var(--text);box-shadow:0 28px 85px rgba(0,0,0,.5)}
+.dialog::backdrop {background:rgba(0,0,0,.75);backdrop-filter:blur(4px)}
+.dialogContent {padding:23px}
+.dialogHeader {display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:20px}
+.dialogHeader h2 {font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(24px,4vw,29px);letter-spacing:-.7px;line-height:1.2;margin:0 0 7px}
+.dialogHeader p {margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.closeButton {display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;border:1px solid var(--border);border-radius:10px;color:var(--muted);background:var(--surface-elevated);cursor:pointer}
+.closeButton:hover {background:var(--surface-hover);color:var(--text)}
+.closeButton:disabled {opacity:.5;cursor:wait}
+.modalForm {display:flex;flex-direction:column;gap:16px}
+.formGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.formGrid label {display:flex;flex-direction:column;min-width:0;gap:6px;font-size:12px;font-weight:550;color:var(--muted)}
+.formGrid input,.formGrid select {background:var(--surface-elevated);border:1px solid var(--border);border-radius:9px;color:var(--text);padding:11px 12px;height:43px;width:100%;min-width:0}
+.formGrid input::placeholder {color:var(--muted-subtle)}
+.fullWidth {grid-column:1/-1}
+.formError {margin:0;color:var(--negative);font-size:12px;line-height:1.6}
+.modalFooter {display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--border)}
+@media(max-width:1000px) {.toolbar {align-items:flex-start;flex-direction:column;gap:12px}.actions{width:100%;justify-content:flex-start}}
+@media(max-width:640px) {.historyPanel{padding:12px}.filtersToolbar {align-items:flex-start}.filterGroup{width:100%}.filterGroup button{flex:1}.actions :global(.period-control){flex-wrap:wrap}.dialogContent{padding:19px 16px}.formGrid{grid-template-columns:1fr}.modalFooter button{flex:1 1 auto}}
+
+/* V2.21.1: separate scoped styles preserve the current customized CSS. */
+
+
+/* GINFINITY TRANSACTIONS STABILITY V2
+   Scope: this CSS module only; works in all four appearances.
+   The old global transaction-layout-fix.css targets legacy class names and
+   does not match this page's hashed CSS-module classes. */
+
+/* Table column widths are real, stable slots instead of intrinsic content widths.
+   Long account descriptions cannot steal space from Date or Activity. */
+.activityTable th, .activityTable td {box-sizing:border-box;min-width:0}
+.activityTable th {white-space:nowrap}
+.activityTable th:nth-child(1), .activityTable td:nth-child(1) {width:118px}
+.activityTable th:nth-child(2), .activityTable td:nth-child(2) {width:282px}
+.activityTable th:nth-child(4), .activityTable td:nth-child(4) {width:100px}
+.activityTable th:nth-child(5), .activityTable td:nth-child(5) {width:120px}
+.activityTable th:nth-child(6), .activityTable td:nth-child(6) {width:100px}
+.activityTable td:nth-child(2) {overflow:hidden}
+.activityTable td:nth-child(3) {overflow:hidden}
+.activityTable td:nth-child(3) .accountName {max-width:100%}
+.activityTable .activityName strong,
+.activityTable .activityName small {max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+
+/* The previous 29px wrapper could not contain the 40–46px themed identity
+   or a brand logo. Reserve 48px, then center the art inside the wrapper. */
+.rowIcon :global(.financial-identity),
+.rowIcon :global(.financial-identity--minimal),
+.rowIcon :global(.financial-identity--illustrative),
+.rowIcon :global(.financial-identity--pictogram),
+.rowIcon :global(.dashboard-brand-icon) {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  max-width:46px;
+  max-height:46px;
+  box-sizing:border-box;
+  margin:0;
+}
+.rowIcon > svg {
+  width:42px;
+  height:42px;
+  padding:11px;
+  background:var(--surface-elevated);
+  border:1px solid var(--border);
+  border-radius:11px;
+}
+.activityName strong {line-height:1.35}
+.rowActions {white-space:nowrap}
+
+/* Filters, search and buttons may wrap, but must never widen the page. */
+.toolbar, .filtersToolbar, .searchLine, .actions {min-width:0;max-width:100%}
+.filterGroup {min-width:0}
+.searchLine > * {min-width:0}
+.footerNote span {min-width:0;overflow-wrap:break-word}
+
+/* On a phone, keep the complete page stationary by turning each transaction
+   into a compact, two-column card. There is no side-scrolling table, no sticky
+   overlay, and Edit/Delete remain the same real buttons. */
+@media (max-width:780px) {
+  .compactPage {width:100%;max-width:100%;overflow-x:clip}
+  .historyPanel {width:100%;max-width:100%;min-width:0;padding:12px}
+  .filtersToolbar {display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  .filterGroup {box-sizing:border-box;width:100%;max-width:100%;flex:0 1 auto;justify-content:flex-start}
+  .filterGroup button {flex:1 0 auto}
+  .searchBox {max-width:100%}
+  .count {flex-shrink:0}
+  .listWrap {
+    width:100%;max-width:100%;min-width:0;
+    overflow-x:clip;overflow-y:visible;max-height:none;
+    overscroll-behavior:contain;touch-action:pan-y;
+  }
+  .activityTable, .activityTable tbody {
+    display:block;width:100%;max-width:100%;min-width:0;
+    table-layout:auto;border-collapse:separate;
+  }
+  /* Visually hide headings but keep them present for assistive technology. */
+  .activityTable thead {
+    position:absolute;clip:rect(0,0,0,0);clip-path:inset(50%);
+    width:1px;height:1px;overflow:hidden;white-space:nowrap;
+  }
+  .activityTable tbody tr {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:7px 10px;
+    width:100%;max-width:100%;min-width:0;
+    box-sizing:border-box;
+    padding:12px;
+    margin:9px 0;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:var(--surface-elevated);
+  }
+  .activityTable tbody td {
+    display:block;box-sizing:border-box;
+    width:auto!important;min-width:0!important;max-width:100%;
+    position:static!important;left:auto!important;top:auto!important;
+    padding:0;border:0;background:transparent!important;
+    box-shadow:none!important;
+  }
+  .activityTable tbody td:nth-child(1) {grid-column:1;grid-row:1;align-self:center;white-space:nowrap}
+  .activityTable tbody td:nth-child(4) {grid-column:2;grid-row:1;justify-self:end;align-self:center}
+  .activityTable tbody td:nth-child(2) {
+    grid-column:1/-1;grid-row:2;width:100%;min-width:0;padding:3px 0 4px;
+  }
+  .activityTable tbody td:nth-child(3) {
+    grid-column:1/-1;grid-row:3;width:100%;min-width:0;
+  }
+  .activityTable tbody td:nth-child(5) {
+    grid-column:1;grid-row:4;align-self:center;
+    text-align:left!important;padding-top:5px;font-size:13px!important;
+  }
+  .activityTable tbody td:nth-child(6) {
+    grid-column:2;grid-row:4;align-self:center;justify-self:end;
+    text-align:right!important;padding-top:5px;
+  }
+  .activityIdentity {display:flex;gap:12px;min-width:0;max-width:100%;overflow:hidden}
+  .rowIcon {flex:0 0 48px;width:48px;min-width:48px;max-width:48px;height:48px}
+  .activityName {flex:1;min-width:0;max-width:100%;overflow:hidden}
+  .activityName strong {font-size:12px}
+  .activityName small {font-size:10px}
+  .accountName {max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .sourceLabel {max-width:100%;overflow:hidden}
+  .rowActions {gap:8px;justify-content:flex-end}
+  .rowActions button {width:34px;min-width:34px;height:34px;padding:6px}
+  .footerNote {max-width:100%;overflow-wrap:anywhere}
+}
+
+@media (max-width:380px) {
+  .historyPanel {padding:10px}
+  .activityTable tbody tr {padding:10px;gap:7px 8px}
+  .rowIcon {flex-basis:44px;width:44px;min-width:44px;max-width:44px;height:44px;min-height:44px}
+  .activityIdentity {gap:10px}
+}

@@ -1,13 +1,16 @@
 "use client";
 
 import {
-  ArrowDownLeft, ArrowLeftRight, ArrowRight, ArrowUpRight, CalendarDays,
+  ArrowDownLeft, ArrowLeftRight, ArrowRight, ArrowUpRight,
   ChartNoAxesCombined, ChevronRight, CircleDollarSign, Coins, Landmark,
-  Leaf, Sparkles, Target, TrendingDown, Wallet,
+  Sparkles, Target, TrendingDown, Wallet, ShoppingBag, Zap, CarFront,
+  HeartPulse, Utensils, Home, Repeat2, Banknote,
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
+import { recognizedMerchant } from "@/components/dashboard-brand-logo";
+import { AccountIdentityIcon, FinancialTransactionIcon, categoryIconFor } from "@/components/financial-identity";
 import { monthLabel, monthToday, shortDate, signedUsd, usd } from "@/lib/format";
 import type {
   Account, CategoriesResponse, FinancialSummary, MonthlyResponse, Transaction,
@@ -79,23 +82,150 @@ function SpendingTrend({ data, selectedMonth, range }: {
   </div>;
 }
 
-function InsightItem({ icon: Icon, title, detail }: { icon: typeof Sparkles; title: string; detail: string }) {
+function InsightItem({ icon: Icon, title, detail, chips = [], enhanced = false, merchantLogo = null }: {
+  icon: typeof Sparkles; title: string; detail: string;
+  chips?: { text: string; tone?: "blue" | "green" | "neutral" }[];
+  enhanced?: boolean;
+  merchantLogo?: { file: string; name: string } | null;
+}) {
+  const [merchantImageFailed, setMerchantImageFailed] = useState(false);
+  useEffect(() => setMerchantImageFailed(false), [merchantLogo?.file]);
   return <div className="overview-insight-item">
-    <span className="overview-insight-icon"><Icon size={18} strokeWidth={1.75}/></span>
-    <div><strong>{title}</strong><p>{detail}</p></div>
+    <span className={`overview-insight-icon ${enhanced ? "overview-insight-icon--minimal" : ""}`}>
+      {enhanced && merchantLogo && !merchantImageFailed
+        ? <img src={`/g-merchant-v2213/${merchantLogo.file}`} alt={`${merchantLogo.name} logo`}
+            width={28} height={28} loading="lazy" onError={() => setMerchantImageFailed(true)}
+            style={{ display: "block", width: 28, height: 28, objectFit: "contain" }}/>
+        : <Icon size={enhanced ? 19 : 18} strokeWidth={1.75} aria-hidden="true"/>}
+    </span>
+    <div className="insight-item-body"><strong>{title}</strong><p>{detail}</p>
+      {enhanced && chips.length > 0 && <div className="insight-chips">{chips.map((chip, i) =>
+        <span key={i} className={`insight-chip tone-${chip.tone || "neutral"}`}>{chip.text}</span>
+      )}</div>}
+    </div>
+    {enhanced && <ChevronRight className="insight-chevron" size={16}/>} 
   </div>;
 }
 
+/** Show a percentage only when there is a nonzero previous-month baseline.
+ * With a zero baseline, show the real dollar movement instead of an invented %.
+ */
+function MonthlyMovement({ current, previous, label, expenses = false }: {
+  current: number; previous: number | null; label: string; expenses?: boolean;
+}) {
+  if (previous === null) return <span className="midnight-trend-badge neutral"><small>No prior month in this view</small></span>;
+  const change = current - previous;
+  const favorable = expenses ? change < 0 : change > 0;
+  const kind = Math.abs(change) < 0.005 ? "neutral" : favorable ? "favorable" : "unfavorable";
+  const indicator = change > 0 ? "▲" : change < 0 ? "▼" : "•";
+  const movement = previous > 0
+    ? `${change > 0 ? "+" : ""}${(change / previous * 100).toFixed(1)}%`
+    : `${change > 0 ? "+" : change < 0 ? "−" : ""}${usd(Math.abs(change))}`;
+  return <span className={`midnight-trend-badge ${kind}`}>
+    <span>{indicator} {movement}</span><small>vs. {label}</small>
+  </span>;
+}
+
+function BalanceMovement({ accounts, balance }: { accounts: Account[]; balance: number }) {
+  const opening = accounts.reduce((total, account) => total + Number(account.opening_balance), 0);
+  const difference = balance - opening;
+  const kind = Math.abs(difference) < 0.005 ? "neutral" : difference > 0 ? "favorable" : "unfavorable";
+  const mark = difference > 0 ? "▲" : difference < 0 ? "▼" : "•";
+  const value = opening > 0
+    ? `${difference > 0 ? "+" : ""}${(difference / opening * 100).toFixed(1)}%`
+    : `${difference > 0 ? "+" : difference < 0 ? "−" : ""}${usd(Math.abs(difference))}`;
+  return <span className={`midnight-trend-badge ${kind}`}>
+    <span>{mark} {value}</span><small>since opening balance</small>
+  </span>;
+}
+
+// Shared local merchant artwork introduced in V2.21.3.
+// Match only known merchant names; a category like "Food" is never treated as a brand.
+const overviewMerchantMarks = [
+  { match: /^uber(?:\s|$)/i, name: "Uber", file: "uber.svg" },
+  { match: /^united(?: airlines)?(?:\s|$)/i, name: "United Airlines", file: "unitedairlines.svg" },
+  { match: /^starbucks(?:\s|$)/i, name: "Starbucks", file: "starbucks.svg" },
+  { match: /^mcdonald[’']?s(?:\s|$)/i, name: "McDonald's", file: "mcdonalds.svg" },
+  { match: /^apple(?:\s|$|\.com)/i, name: "Apple", file: "apple.svg" },
+] as const;
+
+function OverviewLocalMerchantLogo({ transaction, file, name }: {
+  transaction: Transaction; file: string; name: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [file]);
+  if (failed) {
+    return <FinancialTransactionIcon category={transaction.category}
+      description={transaction.description} kind={transaction.kind}/>;
+  }
+  return <span className={`transaction-icon ${transaction.kind}`}
+    style={{ borderRadius: 11, overflow: "hidden" }}
+    role="img" aria-label={`${name} logo`}>
+    <img src={`/g-merchant-v2213/${file}`} alt="" aria-hidden="true"
+      width={24} height={24} loading="lazy"
+      onError={() => setFailed(true)}
+      style={{ display: "block", width: 24, height: 24, objectFit: "contain" }}/>
+  </span>;
+}
+
+function TransactionIdentity({ transaction, enhanced }: { transaction: Transaction; enhanced: boolean }) {
+  if (!enhanced) return <span className={`transaction-icon ${transaction.kind}`}>
+    <CircleDollarSign size={17}/>
+  </span>;
+  const mark = overviewMerchantMarks.find(item =>
+    item.match.test((transaction.description || "").trim())
+  ) || overviewMerchantMarks.find(item => item.match.test(transaction.category.trim()));
+  return mark ? <OverviewLocalMerchantLogo transaction={transaction} file={mark.file} name={mark.name}/>
+    : <FinancialTransactionIcon category={transaction.category}
+        description={transaction.description} kind={transaction.kind}/>;
+}
+
+/** Option 1 — Subtle Curve (Clean). This is a decorative accent, not a data chart.
+ * The amounts and month-over-month badges elsewhere in the card are computed
+ * from actual recorded transactions; this ornament does not imply price or
+ * income fluctuations that were not observed.
+ */
+function SubtleMetricCurve({ kind }: { kind: "income" | "expense" }) {
+  return <svg
+    className={`midnight-mini-spark-v23 ${kind}`}
+    viewBox="0 0 128 44"
+    fill="none"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path
+      className="subtle-curve-line"
+      d="M 3 34 C 18 29 30 36 43 31 C 55 27 58 20 72 19 C 85 18 93 24 104 17 C 112 13 118 13 125 9"
+    />
+    <circle className="subtle-curve-end" cx="125" cy="9" r="2.7" />
+  </svg>;
+}
+
 export default function Overview() {
+  const enhanced = true;
   const [month, setMonth] = useState("");
   const [mounted, setMounted] = useState(false);
+  const [greeting, setGreeting] = useState("Welcome back.");
   const [data, setData] = useState<OverviewData | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [tick, setTick] = useState(0);
   const [range, setRange] = useState<ChartRange>("6M");
 
-  useEffect(() => { setMonth(monthToday()); setMounted(true); }, []);
+  // Browser-local, hydration-safe greeting; refresh it while the page remains open.
+  useEffect(() => {
+    const updateGreeting = () => {
+      const hour = new Date().getHours();
+      setGreeting(hour >= 5 && hour < 12 ? "Good morning."
+        : hour >= 12 && hour < 17 ? "Good afternoon."
+        : hour >= 17 && hour < 21 ? "Good evening." : "Good night.");
+    };
+    setMonth(monthToday());
+    setMounted(true);
+    updateGreeting();
+    const clock = window.setInterval(updateGreeting, 60_000);
+    return () => window.clearInterval(clock);
+  }, []);
   const refresh = useCallback(() => setTick(v => v + 1), []);
 
   useEffect(() => {
@@ -116,23 +246,61 @@ export default function Overview() {
   const trackedBalance = useMemo(() => data?.accounts.reduce((sum, a) => sum + Number(a.balance), 0) || 0, [data]);
   const topCategory = useMemo(() => [...(data?.categories.categories || [])].sort((a, b) => Number(b.total) - Number(a.total))[0], [data]);
   const periodLabel = monthLabel(month);
+  const currentMonthIndex = Math.max(0, Number((month || monthToday()).slice(5, 7)) - 1);
+  const lastMonth = currentMonthIndex > 0 ? data?.monthly.months[currentMonthIndex - 1] : undefined;
+  const currentExpenses = Number(data?.summary.total_expenses ?? 0);
+  const percentageShare = topCategory && currentExpenses > 0 ? Math.round(Number(topCategory.total) / currentExpenses * 100) : null;
+
+  const previousMonthLabel = currentMonthIndex > 0 ? `${MONTH_NAMES[currentMonthIndex - 1]} ${data?.monthly.year ?? ""}` : "";
 
   return <div className="page-stack silver-overview">
     <header className="silver-overview-heading">
       <div>
-        <h1>Good morning.</h1>
+        <h1>{greeting}</h1>
         <p>A clearer view today. A brighter tomorrow.</p>
       </div>
-      <div className="silver-period"><CalendarDays size={16}/><PeriodSelect month={month} onChange={setMonth}/></div>
+      <div className="silver-period"><PeriodSelect month={month} onChange={setMonth}/></div>
     </header>
 
     {error && <ErrorBanner message={error} onRetry={refresh}/>}
     {loading && !data ? <Loading/> : data && <>
       <section className="metric-grid silver-metrics" aria-label="Your financial overview">
-        <div className="metric-card silver-metric"><span className="metric-icon"><Wallet size={19}/></span><div><span className="metric-caption">Tracked balances</span><strong>{usd(trackedBalance)}</strong><p>Across {data.accounts.length} {data.accounts.length === 1 ? "account" : "accounts"}</p></div></div>
-        <div className="metric-card silver-metric"><span className="metric-icon"><ArrowDownLeft size={19}/></span><div><span className="metric-caption">Income</span><strong>{usd(data.summary.total_income)}</strong><p>{periodLabel}</p></div></div>
-        <div className="metric-card silver-metric"><span className="metric-icon"><ArrowUpRight size={19}/></span><div><span className="metric-caption">Expenses</span><strong>{usd(data.summary.total_expenses)}</strong><p>{periodLabel}</p></div></div>
-        <div className="metric-card silver-metric"><span className="metric-icon"><ArrowLeftRight size={19}/></span><div><span className="metric-caption">Net cash flow</span><strong className={Number(data.summary.net_cash_flow) < 0 ? "negative-text" : ""}>{usd(data.summary.net_cash_flow)}</strong><p>Income less expenses</p></div></div>
+        <div className="metric-card silver-metric">
+          <span className="metric-icon">{enhanced ? <Wallet size={20} strokeWidth={1.8}/> : <Wallet size={19}/>}</span>
+          <div className="midnight-metric-content">
+            <span className="metric-caption">Tracked balances</span>
+            <strong>{usd(trackedBalance)}</strong>
+            <p>Across {data.accounts.length} {data.accounts.length === 1 ? "account" : "accounts"}</p>
+            {enhanced && <BalanceMovement accounts={data.accounts} balance={trackedBalance}/>}
+          </div>
+        </div>
+        <div className="metric-card silver-metric">
+          <span className="metric-icon">{enhanced ? <ArrowDownLeft size={20} strokeWidth={1.8}/> : <ArrowDownLeft size={19}/>}</span>
+          <div className="midnight-metric-content">
+            <span className="metric-caption">Income</span>
+            <strong>{usd(data.summary.total_income)}</strong><p>{periodLabel}</p>
+            {enhanced && <MonthlyMovement current={Number(data.summary.total_income)} previous={lastMonth ? Number(lastMonth.income) : null} label={previousMonthLabel}/>}
+          </div>
+          {enhanced && <SubtleMetricCurve kind="income"/>}
+        </div>
+        <div className="metric-card silver-metric">
+          <span className="metric-icon">{enhanced ? <ArrowUpRight size={20} strokeWidth={1.8}/> : <ArrowUpRight size={19}/>}</span>
+          <div className="midnight-metric-content">
+            <span className="metric-caption">Expenses</span>
+            <strong>{usd(data.summary.total_expenses)}</strong><p>{periodLabel}</p>
+            {enhanced && <MonthlyMovement current={Number(data.summary.total_expenses)} previous={lastMonth ? Number(lastMonth.expenses) : null} label={previousMonthLabel} expenses/>}
+          </div>
+          {enhanced && <SubtleMetricCurve kind="expense"/>}
+        </div>
+        <div className="metric-card silver-metric">
+          <span className="metric-icon">{enhanced ? <ArrowLeftRight size={20} strokeWidth={1.8}/> : <ArrowLeftRight size={19}/>}</span>
+          <div className="midnight-metric-content">
+            <span className="metric-caption">Net cash flow</span>
+            <strong className={Number(data.summary.net_cash_flow) < 0 ? "negative-text" : ""}>{usd(data.summary.net_cash_flow)}</strong>
+            <p>Income less expenses</p>
+            {enhanced && <span className="midnight-cash-status">{Number(data.summary.net_cash_flow) === 0 ? "Balanced" : Number(data.summary.net_cash_flow) > 0 ? "Positive cash flow" : "Negative cash flow"}</span>}
+          </div>
+        </div>
       </section>
 
       <div className="silver-primary-grid">
@@ -141,13 +309,17 @@ export default function Overview() {
         </div>}>
           <SpendingTrend data={data.monthly} selectedMonth={month} range={range}/>
         </Panel>
-        <Panel title="Insights" sub="From your recorded activity" className="silver-insights-panel" action={<Sparkles size={18} className="silver-panel-icon"/>}>
-          {topCategory && <InsightItem icon={Coins} title={`${topCategory.category} is your top expense category`} detail={`${usd(topCategory.total)} spent in ${periodLabel.toLowerCase()}.`}/>}
+        <Panel title="Insights" sub="From your recorded activity" className="silver-insights-panel" action={enhanced ? <ChartNoAxesCombined size={18} className="silver-panel-icon"/> : <Sparkles size={18} className="silver-panel-icon"/>}>
+          {topCategory && <InsightItem enhanced={enhanced} icon={enhanced ? categoryIconFor(topCategory.category) : Coins}
+            merchantLogo={enhanced ? (overviewMerchantMarks.find(mark => mark.match.test(topCategory.category.trim())) || null) : null}
+            title={`${topCategory.category} is your top expense category`} detail={`${usd(topCategory.total)} spent in ${periodLabel.toLowerCase()}.`} chips={[{ text: topCategory.category, tone: "blue" }, { text: usd(topCategory.total) }, ...(percentageShare === null ? [] : [{ text: `${percentageShare}% of spending` }])]}/>}
           <InsightItem icon={Number(data.summary.net_cash_flow) < 0 ? TrendingDown : ChartNoAxesCombined}
             title={Number(data.summary.net_cash_flow) < 0 ? "Expenses exceed income" : "Income covers recorded expenses"}
-            detail={`Net cash flow for ${periodLabel.toLowerCase()}: ${usd(data.summary.net_cash_flow)}.`}/>
+            detail={`Net cash flow for ${periodLabel.toLowerCase()}: ${usd(data.summary.net_cash_flow)}.`}
+            enhanced={enhanced} chips={[{ text: Number(data.summary.net_cash_flow) === 0 ? "Balanced" : Number(data.summary.net_cash_flow) > 0 ? "Positive" : "Negative", tone: Number(data.summary.net_cash_flow) < 0 ? "neutral" : "green" }, { text: `${usd(data.summary.total_income)} income` }, { text: `${usd(data.summary.total_expenses)} expenses` }]}/>
           <InsightItem icon={Target} title={`${data.transactions.length} recent ${data.transactions.length === 1 ? "transaction" : "transactions"}`}
-            detail={data.transactions.length >= 100 ? "Showing the latest 100 matching records." : "Recorded for the selected financial period."}/>
+            detail={data.transactions.length >= 100 ? "Showing the latest 100 matching records." : "Recorded for the selected financial period."}
+            enhanced={enhanced} chips={[{ text: `${data.transactions.length} transactions`, tone: "blue" }, { text: periodLabel }]}/>
           <p className="insight-disclaimer">Calculated from saved records, not AI advice.</p>
         </Panel>
       </div>
@@ -156,22 +328,22 @@ export default function Overview() {
         <Panel title="Recent transactions" className="silver-transactions-panel" action={<Link href="/transactions" className="subtle-link">View all <ChevronRight size={16}/></Link>}>
           {data.transactions.length === 0 ? <Empty text="No transactions for this period" sub="Choose another month or record a transaction."/> :
             <div className="recent-list silver-recent-list">{data.transactions.slice(0, 5).map(tx => <div key={tx.id} className="recent-row">
-              <span className={`transaction-icon ${tx.kind}`}><CircleDollarSign size={17}/></span>
-              <div className="recent-desc"><strong>{tx.category}</strong><span>{shortDate(tx.transaction_date)} · {tx.account_id ? data.accounts.find(a => a.id === tx.account_id)?.name || "Account" : "Unassigned"}</span></div>
+              <TransactionIdentity transaction={tx} enhanced={enhanced}/>
+              <div className="recent-desc"><strong>{enhanced ? (recognizedMerchant(tx.description || "")?.label || tx.category) : tx.category}</strong><span>{shortDate(tx.transaction_date)} · {tx.account_id ? data.accounts.find(a => a.id === tx.account_id)?.name || "Account" : "Unassigned"}</span></div>
               <span className={`row-amount ${tx.kind}`}>{signedUsd(tx.amount, tx.kind === "income")}</span>
             </div>)}</div>}
         </Panel>
         <Panel title="Your accounts" sub="Tracked balances" className="silver-accounts-panel" action={<Link href="/accounts" className="subtle-link">View all <ChevronRight size={16}/></Link>}>
           {data.accounts.length === 0 ? <Empty text="No accounts yet" sub="Add checking, savings, or cash accounts."/> :
             <div className="account-mini-list silver-account-list">{data.accounts.slice(0, 4).map(account => <Link href="/accounts" className="account-mini" key={account.id}>
-              <span className="account-mini-icon"><Landmark size={18}/></span>
+              {enhanced ? <AccountIdentityIcon name={account.name} accountType={account.account_type}/> : <span className="account-mini-icon"><Landmark size={18}/></span>}
               <span className="account-mini-name"><strong>{account.name}</strong><span>{account.account_type}</span></span>
               <strong>{usd(account.balance)}</strong><ChevronRight size={15}/>
             </Link>)}</div>}
           <p className="account-note">Legacy transactions remain unassigned until linked to an account.</p>
         </Panel>
       </div>
-      <div className="silver-bottom-link"><Link href="/g-ai"><Sparkles size={16}/> Meet G · Your future AI financial assistant <ArrowRight size={16}/></Link><span>AI features are not connected yet</span></div>
+      <div className="silver-bottom-link"><Link href="/g-ai"><Sparkles size={16}/> Meet G · Your future AI financial assistant <ArrowRight size={16}/></Link><span>{enhanced ? "Personal finance intelligence" : "AI features are not connected yet"}</span></div>
     </>}
   </div>;
 }

@@ -1,11 +1,13 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ArrowUp, Check, Clipboard, Paperclip, Sparkles, Trash2, UserRound, Mic, Volume2, VolumeX } from "lucide-react";
+import { ArrowUpRight, ArrowUp, Check, Clipboard, Paperclip, Sparkles, Trash2, UserRound, AudioLines, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
-import { request, api, type SpendingInsights } from "@/lib/api";
-import GVoiceMode from "@/components/g-voice-mode";
+import { request } from "@/lib/api";
+import GVoiceMode from "@/components/g-voice-smart";
+import GVoiceDictation from "@/components/g-voice-dictation";
 import "./voice-mode.css";
+import "./dictation.css";
 
 type Turn = {
   role: "user" | "assistant";
@@ -51,38 +53,14 @@ export default function FinancialIntelligencePage() {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState<number | null>(null);
   const [voiceMode, setVoiceMode] = useState(false);
-  const [insights, setInsights] = useState<SpendingInsights | null>(null);
-  const [showInsights, setShowInsights] = useState(false);
+  const [dictationBusy, setDictationBusy] = useState(false);
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
-  const pressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    api.spendingInsights(currentMonth())
-      .then(value => { if (active) setInsights(value); })
-      .catch(() => { /* Chat remains fully usable without insight summaries. */ });
-    return () => { active = false; };
-  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [turns, thinking]);
-
-  useEffect(() => () => {
-    if (pressTimerRef.current) clearTimeout(pressTimerRef.current);
-  }, []);
-
-  function startVoiceHold() {
-    if (thinking || voiceMode) return;
-    pressTimerRef.current = setTimeout(() => { setVoiceMode(true); pressTimerRef.current = null; }, 350);
-  }
-
-  function cancelVoiceHold() {
-    if (pressTimerRef.current) clearTimeout(pressTimerRef.current);
-    pressTimerRef.current = null;
-  }
 
   function speak(text: string, index: number) {
     if (!("speechSynthesis" in window)) {
@@ -104,7 +82,7 @@ export default function FinancialIntelligencePage() {
 
   async function submit(message: string): Promise<string | null> {
     const question = message.trim();
-    if (!question || thinking) return null;
+    if (!question || thinking || dictationBusy) return null;
     const history = turns.slice(-6);
     setTurns(previous => [...previous, { role: "user" as const, content: question }]);
     setDraft("");
@@ -137,7 +115,7 @@ export default function FinancialIntelligencePage() {
   }
 
   function newChat() {
-    if (thinking) return;
+    if (thinking || dictationBusy) return;
     setTurns([]);
     setDraft("");
     setError("");
@@ -165,27 +143,12 @@ export default function FinancialIntelligencePage() {
             <span>Financial Intelligence</span>
           </div>
           {turns.length > 0 && (
-            <button type="button" onClick={newChat} disabled={thinking} className="gi-v074-newchat">
+            <button type="button" onClick={newChat} disabled={thinking || dictationBusy} className="gi-v074-newchat">
               <Trash2 size={15} aria-hidden="true" /> New chat
             </button>
           )}
         </header>
 
-        {insights && <div className="gi-v090-insights">
-          <button type="button" aria-expanded={showInsights}
-            onClick={() => setShowInsights(value => !value)}>
-            <span><Sparkles size={15} aria-hidden="true"/> Spending intelligence</span>
-            <span>${insights.expense_total} recorded this month {showInsights ? "−" : "+"}</span>
-          </button>
-          {showInsights && <div className="gi-v090-insights-content">
-            <p>Previous month: ${insights.previous_expense_total} recorded.
-              {insights.data_status !== "both_months" && " One or both months have incomplete or no recorded expenses."}</p>
-            {insights.top_category && <p>Top category: {insights.top_category.name} (${insights.top_category.amount}).</p>}
-            {insights.category_increases.length > 0 && insights.data_status === "both_months" &&
-              <p>Largest recorded category increase: {insights.category_increases[0].category} (+${insights.category_increases[0].increase}).</p>}
-            <p className="gi-v090-insights-foot">Based only on transactions in GInfinity, not receipt totals.</p>
-          </div>}
-        </div>}
         <div className="g-ai-thread" role="log" aria-live="polite" aria-label="Conversation">
           {turns.length === 0 && (
             <div className="g-ai-empty">
@@ -193,7 +156,7 @@ export default function FinancialIntelligencePage() {
               <h1>How can I help?</h1>
               <div className="g-ai-prompts">
                 {SUGGESTIONS.map(question => (
-                  <button type="button" key={question} onClick={() => void submit(question)} disabled={thinking}>
+                  <button type="button" key={question} onClick={() => void submit(question)} disabled={thinking || dictationBusy}>
                     <span>{question}</span><ArrowUpRight size={17} aria-hidden="true" />
                   </button>
                 ))}
@@ -253,14 +216,17 @@ export default function FinancialIntelligencePage() {
               onChange={event => setDraft(event.target.value)}
               onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void submit(draft); } }}
               placeholder="Ask G about your finances…" disabled={thinking}/>
-            <button type="button" className="gi-voice-mic"
-              disabled={thinking} onClick={() => { cancelVoiceHold(); setVoiceMode(true); }}
-              onPointerDown={startVoiceHold} onPointerUp={cancelVoiceHold}
-              onPointerCancel={cancelVoiceHold} onPointerLeave={cancelVoiceHold}
-              aria-label="Open continuous voice conversation" title="Talk to G (tap or hold)">
-              <Mic size={20}/>
+            <GVoiceDictation disabled={thinking || voiceMode} onActivityChange={setDictationBusy}
+              onTranscript={text => {
+                setDraft(previous => [previous.trimEnd(), text].filter(Boolean).join(" ").slice(0, 600));
+                inputRef.current?.focus();
+              }}/>
+            <button type="button" className="gi-voice-mic gi-voice-conversation-button"
+              disabled={thinking || dictationBusy} onClick={() => setVoiceMode(true)}
+              aria-label="Start voice conversation" title="Voice conversation with G">
+              <AudioLines size={20}/>
             </button>
-            <button type="submit" disabled={thinking || !draft.trim()} aria-label="Send message"><ArrowUp size={22}/></button>
+            <button type="submit" disabled={thinking || dictationBusy || !draft.trim()} aria-label="Send message"><ArrowUp size={22}/></button>
           </form>
         </div>
       </section>

@@ -1,7 +1,27 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { ClerkProvider } from '@clerk/nextjs';
 import { AppShell } from '@/components/app-shell';
+import { PhoneScaleLock } from '@/components/phone-scale-lock';
 import './globals.css';
+import './midnight-blue.css';
+import './carbon-cobalt.css';
+import './transaction-layout-fix.css';
+import './feature-chrome-v213.css';
+import './overview-compact-v214.css';
+import './finance-view-v227.css'; // GINFINITY_V227_DESKTOP_FIT
+import './finance-view-v228.css'; // GINFINITY_V228_EXACT_DESKTOP
+import './finance-view-v229.css'; // GINFINITY_V229_UNIFIED_PHONE_LAYOUT
+import './phone-layout-consistency-v2.css';
+import './phone-zoom-lock.css';
+import './phone-scale-lock.css';
+
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+};
 
 export const metadata: Metadata = {
   title: 'GInfinity — Your Financial Picture',
@@ -9,8 +29,8 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" suppressHydrationWarning>
-    <body><ClerkProvider
+  return <html lang="en" data-appearance="midnight-blue" suppressHydrationWarning>
+    <body><PhoneScaleLock /><ClerkProvider
       signInUrl="/login"
       signUpUrl="/signup"
       signInFallbackRedirectUrl="/"

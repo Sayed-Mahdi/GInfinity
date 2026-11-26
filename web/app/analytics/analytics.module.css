@@ -1,0 +1,97 @@
+/* GInfinity V2.11 Analytics. Icons intentionally match Overview's Lucide line style. */
+.analyticsPage {display:flex;flex-direction:column;gap:14px;width:100%;min-width:0;position:relative;--analytics-accent:#5797f5;--analytics-income:#518dec;--analytics-expense:#d16b8f;}
+.analyticsPage[data-width="contained"]{max-width:1360px;margin-inline:auto;}
+/* Same restrained heading height/typography as Import Statements and Split Bills. */
+.header{display:flex;gap:12px;align-items:center;justify-content:space-between;min-width:0;flex-wrap:wrap;min-height:76px;padding:8px 0 18px;border-bottom:1px solid var(--border-light, var(--border));}
+.headerText{min-width:200px;flex:1;}
+.headerText h1{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:clamp(25px,2.4vw,29px);font-weight:680;line-height:1.2;color:var(--text);letter-spacing:-.75px;margin:0;}
+.headerText p{margin:0;color:var(--muted);font-size:12px;}
+.headerActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.headerActions :global(.period-control){gap:6px;}
+.headerActions :global(.period-control input){height:37px;width:170px;border-radius:9px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:12px;}
+.customizeBtn,.yearSelect{display:flex;align-items:center;gap:7px;color:var(--text);border:1px solid var(--border);border-radius:9px;background:var(--surface);height:37px;padding:0 11px;font-size:12px;cursor:pointer;}
+.yearSelect select option{color:#172030;background:#f6f8fb;}
+.customizeBtn:hover,.choice:hover{border-color:var(--analytics-accent);}
+.customizePanel{position:absolute;right:0;top:76px;width:min(360px,calc(100vw - 45px));z-index:30;box-shadow:0 18px 55px rgba(0,0,0,.45);border:1px solid var(--border);border-radius:15px;padding:16px;background:var(--surface-elevated);}
+.customizeHeader{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:var(--text);font-size:13px;}
+.customizeHeader button{border:0;background:transparent;color:var(--analytics-accent);font-size:12px;cursor:pointer;}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;}
+.metric,.card{min-width:0;background:linear-gradient(145deg,var(--surface-elevated),var(--surface));border:1px solid var(--border);border-radius:15px;box-shadow:inset 0 1px rgba(180,200,240,.02);}
+.metric{padding:15px 18px;display:flex;align-items:center;gap:15px;min-height:106px;}
+.metricIcon{width:39px;height:39px;display:grid;place-items:center;flex:0 0 39px;border:1px solid var(--border);background:var(--surface-soft);color:var(--muted);border-radius:11px;}
+.metricMain{display:flex;flex-direction:column;min-width:0;gap:2px;}
+.metricMain>span{font-size:12px;color:var(--muted);}
+.metricMain strong{color:var(--text);font-size:clamp(21px,2.1vw,29px);letter-spacing:-.7px;line-height:1.3;white-space:nowrap;font-weight:650;font-variant-numeric:tabular-nums;}
+.metricMain small{color:var(--muted-subtle);font-size:11px;}
+.chartsRow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;}
+.card{padding:16px 18px;}
+.sectionHeader{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;}
+.sectionHeader h2{margin:0 0 3px;font-size:15px;line-height:1.3;font-weight:650;letter-spacing:-.15px;color:var(--text);font-family:inherit;}
+.sectionHeader p{color:var(--muted);margin:0;font-size:11px;}
+.yearSelect{height:32px;padding:0 9px;color:var(--muted);font-size:11px;flex-shrink:0;}
+.yearSelect select{background:transparent;color:var(--text);border:0;outline:none;font:inherit;}
+.chartBox{position:relative;min-width:0;}
+.legend{display:flex;align-items:center;justify-content:flex-end;gap:13px;font-size:11px;color:var(--muted);height:19px;}
+.legend span{display:flex;gap:6px;align-items:center;}
+.legend i{width:8px;height:8px;border-radius:3px;}
+.chartSvg{display:block;width:100%;height:auto;max-height:220px;overflow:visible;}
+.chartTooltip{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:var(--surface-hover);color:var(--text);border:1px solid var(--border);padding:7px 12px;border-radius:8px;display:flex;gap:10px;align-items:center;font-size:11px;pointer-events:none;box-shadow:0 8px 18px rgba(0,0,0,.13);white-space:nowrap;}
+.chartTooltip span{color:var(--muted);}
+.donutRow{display:flex;gap:16px;align-items:center;min-height:238px;min-width:0;}
+.donut{width:clamp(132px,14vw,210px);height:clamp(132px,14vw,210px);flex-shrink:0;display:grid;place-items:center;border-radius:50%;}
+.donutHole{width:65%;height:65%;background:var(--surface);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;text-align:center;padding:6px;}
+.donutHole strong{font-size:clamp(16px,1.5vw,23px);letter-spacing:-.5px;color:var(--text);font-weight:650;white-space:nowrap;}
+.donutHole span{font-size:10px;color:var(--muted);}
+/* Keep the donut visible and the page height stable as categories grow. */
+.categoryList{flex:1;min-width:0;min-height:0;max-height:222px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border) transparent;display:flex;flex-direction:column;gap:1px;padding-right:5px;}
+.categoryList:focus-visible{outline:2px solid var(--analytics-accent);outline-offset:2px;border-radius:6px;}
+.categoryRow{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:28px;border-bottom:1px solid var(--border-light);font-size:11px;}
+.categoryRow:last-child{border:0;}
+.categoryName,.categoryAmount{display:flex;align-items:center;gap:5px;min-width:0;}
+.categoryGlyph{display:grid;place-items:center;width:18px;height:20px;color:var(--muted);flex-shrink:0;}
+.categorySwatch{height:7px;width:7px;border-radius:50%;flex-shrink:0;}
+.categoryText{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--muted);}
+.categoryAmount{flex-shrink:0;gap:10px;font-variant-numeric:tabular-nums;}
+.categoryAmount b{color:var(--text);font-weight:600;}
+.categoryAmount span{color:var(--muted-subtle);width:28px;text-align:right;}
+.emptyChart{min-height:200px;display:grid;place-items:center;color:var(--muted);font-size:12px;}
+.breakdownCard .sectionHeader{margin-bottom:6px;}
+.tableHint{font-size:10px;color:var(--muted-subtle);align-self:center;}
+.breakdownScroll{max-height:174px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;}
+.breakdownTable{width:100%;border-collapse:collapse;color:var(--text);font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.breakdownTable th{text-align:right;color:var(--muted);font-weight:500;background:var(--surface);position:sticky;top:0;z-index:1;}
+.breakdownTable td,.breakdownTable th{padding:7px 10px;border-bottom:1px solid var(--border-light);}
+.breakdownTable th:first-child,.breakdownTable td:first-child{text-align:left;}
+.breakdownTable td{text-align:right;}
+.positive{color:var(--positive);}.negative{color:var(--negative);}
+.disclaimer{margin:0;color:var(--muted-subtle);font-size:10px;}
+.controlField{border:0;padding:0;margin:0 0 14px;min-width:0;}
+.controlField legend{font-size:12px;color:var(--muted);margin-bottom:7px;}
+.choiceRow{display:flex;gap:5px;flex-wrap:wrap;}
+.choice{padding:7px 10px;font-size:11px;color:var(--muted);background:var(--surface-soft);border:1px solid var(--border);border-radius:8px;cursor:pointer;}
+.choice[data-selected="true"]{color:var(--text);border-color:var(--accent);background:var(--surface-hover);}
+.swatches{display:flex;gap:10px;align-items:center;padding:4px;}
+.swatch{border:2px solid transparent;border-radius:50%;width:25px;height:25px;cursor:pointer;}
+.swatch[data-selected="true"]{outline:2px solid var(--text);outline-offset:2px;}
+.controlFootnote{color:var(--muted-subtle);font-size:11px;line-height:1.5;margin:5px 0 0;}
+.analyticsPage[data-density="comfortable"]{gap:18px;}.analyticsPage[data-density="comfortable"] .card{padding:22px;}.analyticsPage[data-density="comfortable"] .metric{padding:20px;min-height:126px;}.analyticsPage[data-density="comfortable"] .breakdownScroll{max-height:230px;}
+.analyticsPage[data-density="spacious"]{gap:23px;}.analyticsPage[data-density="spacious"] .card{padding:27px;}.analyticsPage[data-density="spacious"] .metric{padding:25px;min-height:146px;}.analyticsPage[data-density="spacious"] .breakdownScroll{max-height:300px;}
+@media(max-width:1350px){.chartsRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.donutRow{gap:12px}.donut{width:145px;height:145px}.categoryAmount{gap:5px}}
+@media(max-width:1100px){.chartsRow{grid-template-columns:1fr;}.donutRow{justify-content:flex-start}.donut{width:185px;height:185px;}.header{align-items:flex-start}.metrics{gap:9px}}
+@media(max-width:700px){.metrics{grid-template-columns:1fr}.metric{min-height:90px}.donutRow{flex-wrap:wrap}.donut{margin:0 auto}.categoryList{flex-basis:100%}.headerActions{width:100%}.chartTooltip{flex-wrap:wrap;white-space:normal}.card{padding:15px 12px}.tableHint{display:none}}
+/* Chosen accent is restrained: it never turns semantic category glyphs into neon artwork. */
+.analyticsPage .metric:first-child .metricIcon{color:var(--analytics-accent);border-color:color-mix(in srgb,var(--analytics-accent) 30%,var(--border));}
+.customizeBtn[aria-expanded="true"]{border-color:var(--analytics-accent);}
+
+/* On smaller screens the category legend remains a bounded, independently scrollable panel. */
+@media(max-width:700px){.categoryList{max-height:235px;}.header{align-items:center;}.headerText{min-width:0;}}
+
+/* GINFINITY_V227_DESKTOP_FIT_START */
+@media(max-width:760px) {
+  :global(.app-shell.gi-v227-desktop) .metrics {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+  :global(.app-shell.gi-v227-desktop) .metric {flex-direction:column;align-items:flex-start;gap:6px;min-height:115px;padding:10px 8px;}
+  :global(.app-shell.gi-v227-desktop) .metricIcon {width:26px;height:26px;flex-basis:26px;}
+  :global(.app-shell.gi-v227-desktop) .metricMain strong {font-size:clamp(15px,4.4vw,19px);white-space:normal;overflow-wrap:anywhere;}
+  :global(.app-shell.gi-v227-desktop) .card {padding:12px 9px;}
+}
+/* GINFINITY_V227_DESKTOP_FIT_END */

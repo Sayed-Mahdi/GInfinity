@@ -1,0 +1,199 @@
+/* GInfinity V2.29 — phone-width desktop COMPOSITION, not a scaled iframe.
+   Applies only to the authenticated Finance shell in user-selected Desktop mode.
+   Mobile and Fit remain unchanged. This file is imported after v227/v228 CSS. */
+@media (max-width: 760px) {
+  .app-shell.gi-v229-desktop {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  /* Sidebar is CLOSED by default. The top-left three-line button opens a drawer.
+     Unlike v227 Fit mode, there is no permanent 50px icon rail. */
+  .app-shell.gi-v229-desktop .sidebar,
+  .app-shell.gi-v229-desktop.is-collapsed .sidebar,
+  .app-shell.gi-v229-desktop .sidebar:not(.mobile-open) {
+    position: fixed !important;
+    top: 0 !important; bottom: 0 !important; left: 0 !important;
+    width: min(284px, 86vw) !important;
+    min-width: 0 !important;
+    flex: none !important;
+    flex-basis: auto !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    padding: 18px 12px 20px !important;
+    transform: translateX(-105%) !important;
+    transition: transform .22s ease !important;
+    box-shadow: none !important;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    z-index: 91 !important;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .app-shell.gi-v229-desktop .sidebar.mobile-open,
+  .app-shell.gi-v229-desktop.is-collapsed .sidebar.mobile-open {
+    transform: translateX(0) !important;
+    visibility: visible;
+    pointer-events: auto;
+    box-shadow: 16px 0 56px rgba(0, 0, 0, .48) !important;
+  }
+  .app-shell.gi-v229-desktop .sidebar .brand-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0 4px 16px !important;
+  }
+  .app-shell.gi-v229-desktop .sidebar .brand { display: flex !important; }
+  .app-shell.gi-v229-desktop .sidebar .brand-name,
+  .app-shell.gi-v229-desktop .sidebar .nav-user,
+  .app-shell.gi-v229-desktop .sidebar .sidebar-info,
+  .app-shell.gi-v229-desktop .sidebar .nav-link span {
+    display: block !important;
+  }
+  .app-shell.gi-v229-desktop .sidebar .brand-name {font-size: 20px;}
+  .app-shell.gi-v229-desktop .sidebar .nav-links {gap: 5px !important;}
+  .app-shell.gi-v229-desktop .sidebar .nav-link {
+    display: flex !important; width: auto !important;
+    height: auto !important; min-height: 42px !important;
+    align-items: center !important; justify-content: flex-start !important;
+    padding: 10px 12px !important; gap: 12px !important;
+  }
+  .app-shell.gi-v229-desktop .sidebar .nav-link svg {width: 19px;height: 19px;flex: 0 0 19px;}
+  .app-shell.gi-v229-desktop .sidebar .sidebar-head-toggle {display:none !important;}
+  .app-shell.gi-v229-desktop .sidebar .sidebar-close {
+    display: inline-flex !important;
+    min-width: 38px; min-height: 38px;
+  }
+  .app-shell.gi-v229-desktop .scrim {
+    display:block !important; position:fixed !important;
+    inset:0 !important; z-index:90 !important;
+    background:rgba(3,7,16,.7) !important;
+  }
+  .app-shell.gi-v229-desktop .content-shell,
+  .app-shell.gi-v229-desktop.is-collapsed .content-shell {
+    display:flex !important; flex-direction:column !important;
+    width:100% !important; max-width:100% !important;
+    min-width:0 !important; margin-left:0 !important;
+  }
+  .app-shell.gi-v229-desktop .main-content {
+    flex:1 !important;
+    width:100% !important;
+    max-width:100% !important; min-width:0 !important;
+    margin:0 auto !important;
+    padding:11px 9px 30px !important;
+  }
+  .app-shell.gi-v229-desktop .gi-feature-mobile-topbar,
+  .app-shell.gi-v229-desktop .gi-overview-topbar {
+    display:flex !important; align-items:center !important;
+    justify-content:space-between !important;
+    width:100% !important; min-width:0 !important;
+    height:50px !important; min-height:50px !important;
+    padding:0 8px !important; gap:4px !important;
+    position:relative;
+  }
+  .app-shell.gi-v229-desktop .mobile-menu {
+    display:inline-flex !important; flex:0 0 36px !important;
+    justify-content:center !important; align-items:center !important;
+    width:36px !important; min-width:36px !important;
+    height:36px !important; min-height:36px !important;
+    border-radius:10px !important;
+    cursor:pointer;
+  }
+  .app-shell.gi-v229-desktop .mobile-menu:focus-visible,
+  .app-shell.gi-v229-desktop .sidebar-close:focus-visible {
+    outline:2px solid var(--accent, #73a9ff);
+    outline-offset:2px;
+  }
+  .app-shell.gi-v229-desktop .gi-v227-switch {gap:0 !important; padding:2px !important;}
+  .app-shell.gi-v229-desktop .gi-v227-switch button {padding:5px 5px !important;min-height:31px !important;gap:3px !important;font-size:10px !important;}
+  .app-shell.gi-v229-desktop .gi-overview-topbar .top-actions {min-width:0;gap:3px !important;}
+  .app-shell.gi-v229-desktop .gi-overview-topbar .theme-toggle {width:31px !important;height:32px !important;min-width:31px !important;}
+  .app-shell.gi-v229-desktop .gi-overview-topbar .gi-profile-control .cl-avatarBox {width:28px;height:28px;}
+  .app-shell.gi-v229-desktop .app-footer {width:100%; padding:10px 9px 25px !important; font-size:9px;}
+
+  /* Unified Carbon responsive layout */
+  /* Other Finance pages reuse their actual React components and V2.27 page-specific
+     Fit overrides. Forms, modals and tables are not replaced or mocked. */
+  .app-shell.gi-v229-desktop .page-stack,
+  .app-shell.gi-v229-desktop .panel,
+  .app-shell.gi-v229-desktop .metric-grid,
+  .app-shell.gi-v229-desktop .account-card-grid,
+  .app-shell.gi-v229-desktop .panel-grid {min-width:0;max-width:100%;}
+  .app-shell.gi-v229-desktop .metric-grid,
+  .app-shell.gi-v229-desktop .metric-grid.metric-three {grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px;}
+  .app-shell.gi-v229-desktop .account-card-grid {grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px;}
+  .app-shell.gi-v229-desktop .panel-grid {grid-template-columns:minmax(0,1fr) !important;}
+  .app-shell.gi-v229-desktop .transaction-table-wrap,
+  .app-shell.gi-v229-desktop .table-wrap,
+  .app-shell.gi-v229-desktop .table-scroll {max-width:100%;overflow-x:auto;}
+  /* Keep text and controls usable; tables can scroll inside their panels. */
+  .app-shell.gi-v229-desktop .main-content input,
+  .app-shell.gi-v229-desktop .main-content textarea,
+  .app-shell.gi-v229-desktop .main-content select {max-width:100%;}
+  .app-shell.gi-v229-desktop .main-content button,
+  .app-shell.gi-v229-desktop .main-content a {touch-action:manipulation;}
+}
+  /* Unified Carbon responsive layout */
+@media (max-width:360px) {
+  .app-shell.gi-v229-desktop .gi-v227-switch button {
+    padding:4px 3px !important;
+    font-size:9px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell.gi-v229-desktop .sidebar {transition:none !important;}
+}
+
+/* GINFINITY_CARBON_LAYOUT_ALL_THEMES */
+@media (max-width:760px) {
+  :root[data-appearance="classic-silver"]
+  .app-shell.gi-v229-desktop .silver-overview-heading {
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:9px;
+  }
+
+  :root[data-appearance="classic-silver"]
+  .app-shell.gi-v229-desktop .silver-period {
+    width:100%;
+    flex-wrap:wrap;
+  }
+
+  :root[data-appearance="classic-silver"]
+  .app-shell.gi-v229-desktop .silver-metrics {
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:10px !important;
+  }
+
+  :root[data-appearance="classic-silver"]
+  .app-shell.gi-v229-desktop .silver-metric {
+    min-width:0 !important;
+    padding:14px 11px;
+    gap:11px;
+    overflow:hidden;
+  }
+
+  :root[data-appearance="classic-silver"]
+  .app-shell.gi-v229-desktop .silver-metric strong {
+    font-size:clamp(17px,4.3vw,25px);
+    white-space:nowrap;
+    overflow-wrap:normal;
+    word-break:normal;
+  }
+
+  :root[data-appearance="classic-silver"]
+  .app-shell.gi-v229-desktop .silver-primary-grid,
+  :root[data-appearance="classic-silver"]
+  .app-shell.gi-v229-desktop .silver-secondary-grid {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:12px !important;
+    min-width:0;
+  }
+}

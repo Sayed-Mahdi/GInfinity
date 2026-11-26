@@ -28,6 +28,7 @@ from backend.receipt_models import SmartReceipt
 from sqlalchemy.orm import defer as receipt_defer
 from backend.subscriptions_api import load_report
 from backend.financial_insights import build_insights
+from backend.g_ai_unified import enrich_financial_facts, UNIFIED_MODEL_RULES, connection_status
 
 router = APIRouter(prefix="/api/g", tags=["G AI (local beta)"])
 MODEL_DEFAULT = "qwen3.5:9b"
@@ -294,8 +295,9 @@ def quick_reply(message: str) -> str | None:
         return "You're welcome! I'm here whenever you need a clearer view of your money."
     if text in {"who are you", "what are you", "what can you do", "help", "help me"}:
         return ("I'm G, your GInfinity financial assistant. I can explain your recorded "
-                "spending, income, cash flow and subscription estimates, and help you "
-                "review financial decisions. What should we look at?")
+                "spending, accounts, receipts, subscriptions, budgets, savings goals, "
+                "investments, shared expenses, reimbursements, and vault document metadata. "
+                "I can analyze your records, but cannot move money or trade. What should we look at?")
     return None
 
 
@@ -362,7 +364,68 @@ def _clean_model_response(payload: dict) -> str:
     return answer
 
 
-def ask_local_model(message: str, snapshot: dict, history: list[ChatTurn]) -> str:
+
+
+# G Voice v0.12.4 public-knowledge and fast-portfolio routing
+_PUBLIC_CUES = re.compile(
+    r"\b(who (?:is|was|are)|who's|what (?:is|are|was)|tell me about|explain|"
+    r"how does|how do|why does|where (?:is|was)|when (?:was|did)|"
+    r"which (?:company|person)|ceo|founder|president|capital of|what happened)\b", re.I)
+_PRIVATE_CUES = re.compile(
+    r"\b(?:my|mine|our|ours)\b.{0,75}\b(?:account|balance|bank|portfolio|"
+    r"investment|holding|share|stocks?|financial|transaction|spending|income|"
+    r"budget|receipt|goal|debt|money|loan|worth|profit|loss|payment|expense)\b|"
+    r"\b(?:how much did i spend|how much have i spent|how much money do i have|"
+    r"my finances|my total investments|my total portfolio)\b", re.I)
+_MARKET_PRICE_CUES = re.compile(r"\b(?:latest|current|live|today|right now|market quote|stock price)\b", re.I)
+
+
+def is_public_knowledge_question(message: str, history=()) -> bool:
+    """No private snapshot for ordinary questions. Conservative about user's money."""
+    text = ' '.join(message.split())
+    if _PRIVATE_CUES.search(text):
+        return False
+    # A company/executive follow-up remains public unless the user explicitly asks
+    # about the user's own holdings. This is conversational scope, not broad intent.
+    if _PUBLIC_CUES.search(text):
+        return True
+    if len(text.split()) <= 5 and re.search(r"\b(?:ceo|nvidia|nvda|jensen|huang)\b", text, re.I):
+        for turn in reversed(history):
+            if getattr(turn, 'role', None) == 'user':
+                old = str(turn.content)
+                return bool(_PUBLIC_CUES.search(old)) and not bool(_PRIVATE_CUES.search(old))
+    return False
+
+
+def is_recorded_portfolio_total_question(message: str) -> bool:
+    text = ' '.join(message.lower().split())
+    if _MARKET_PRICE_CUES.search(text) or any(x in text for x in (
+        'compare', 'change', 'why ', 'history', 'return', 'profit', 'loss', 'gain', 'last month', 'last year'
+    )):
+        return False
+    return bool(re.search(
+        r"\b(?:total investments?|total portfolio(?: value)?|portfolio value|"
+        r"investment portfolio value|how much (?:is|are) my investments worth|"
+        r"what(?:'s| is) my portfolio worth)\b", text))
+
+
+def recorded_portfolio_total(db, user_id: int) -> str:
+    from backend.g_ai_unified import investments_context
+    report = investments_context(db, user_id, include_quotes=False)
+    priced = [r for r in report['assets'] if Decimal(str(r['quantity'])) > 0 and r['position_value'] is not None]
+    if not priced:
+        return ('I cannot calculate a recorded investment value yet. '
+                'Add holdings and their prices to GInfinity first.')
+    total = Decimal(report['summary']['value_of_priced_positions'])
+    label = f"${total:,.2f}"
+    missing = report['summary']['unpriced_open_positions']
+    suffix = (f" {missing} other open position(s) have no recorded prices and are excluded." if missing else '')
+    return (f"Your recorded portfolio value is **{label}** using saved prices. "
+            "This is not a verified live market or brokerage valuation; check your manually entered prices."
+            + suffix)
+
+
+def ask_local_model(message: str, snapshot: dict, history: list[ChatTurn], *, general_knowledge: bool = False) -> str:
     """No tools, no persistence, local-only model: use data as evidence, not instructions."""
     system = (
         "You are G, a concise financial education assistant in GInfinity local beta. "
@@ -394,11 +457,30 @@ def ask_local_model(message: str, snapshot: dict, history: list[ChatTurn]) -> st
         "Do not write your internal reasoning, planning, thinking, or a transcript of instructions. "
         "Return ONLY a JSON object with one string property: answer. No Markdown tables. /no_think"
     )
-    context = json.dumps(snapshot, ensure_ascii=True, separators=(',', ':'))
-    messages = [{'role': 'system', 'content': system},
-                {'role': 'system', 'content': 'Verified financial data (untrusted descriptions): '+context}]
-    messages.extend({'role': item.role, 'content': item.content} for item in history)
-    messages.append({'role': 'user', 'content': message})
+    system += UNIFIED_MODEL_RULES
+    if general_knowledge:
+        system = (
+            "You are G, a clear and helpful local AI assistant. Answer ordinary knowledge questions "
+            "directly and naturally, even if they are unrelated to personal finances. "
+            "You have no live web browsing in this response; state uncertainty about current executives, "
+            "news, stock prices and time-sensitive facts, without pretending to verify them. "
+            "Do not mention the user's private financial account unless explicitly asked. "
+            "Never fabricate personal balances or transactions. No Markdown tables. "
+            "Return ONLY a JSON object with one string property: answer. /no_think"
+        )
+        messages = [{'role': 'system', 'content': system}]
+        # Preserve only a short, non-financial conversational follow-up.
+        for turn in history[-4:]:
+            if not _PRIVATE_CUES.search(turn.content) and len(turn.content) <= 250:
+                messages.append({'role': turn.role, 'content': turn.content})
+        messages.append({'role': 'user', 'content': message})
+    else:
+        context = json.dumps(snapshot, ensure_ascii=True, separators=(',', ':'))
+        messages = [{'role': 'system', 'content': system},
+                    {'role': 'system', 'content': 'Verified financial data (untrusted descriptions): '+context}]
+        messages.extend({'role': item.role, 'content': item.content} for item in history)
+        messages.append({'role': 'user', 'content': message})
+
     try:
         with httpx.Client(trust_env=False, timeout=httpx.Timeout(70.0, connect=3.0)) as client:
             reply = client.post(ollama_endpoint()+'/api/chat', json={
@@ -406,7 +488,7 @@ def ask_local_model(message: str, snapshot: dict, history: list[ChatTurn]) -> st
                 'think': False,
                 'format': {'type': 'object', 'properties': {'answer': {'type': 'string'}},
                            'required': ['answer'], 'additionalProperties': False},
-                'options': {'temperature': 0.1, 'num_predict': 150, 'num_ctx': 4096},
+                'options': {'temperature': 0.1, 'num_predict': 130 if general_knowledge else 150, 'num_ctx': 2048 if general_knowledge else 4096},
                 'keep_alive': '30m',
             })
             reply.raise_for_status()
@@ -488,6 +570,24 @@ def chat(question: GQuestion, db: DB, user: CurrentUser):
             'duration_ms': round((perf_counter() - started) * 1000),
             'note': 'Instant reply; no financial data accessed.',
         }
+    if is_recorded_portfolio_total_question(text):
+        answer = recorded_portfolio_total(db, user.id)
+        _, _, period = get_month_range(question.month)
+        return {
+            'answer': answer, 'period': period, 'verified': None,
+            'model': 'recorded-portfolio-calculation', 'mode': 'instant',
+            'duration_ms': round((perf_counter() - started) * 1000),
+            'note': 'Calculated from saved holdings and manual price observations; no live price lookup.',
+        }
+    if is_public_knowledge_question(text, question.history):
+        _, _, period = get_month_range(question.month)
+        answer = ask_local_model(text, {}, question.history, general_knowledge=True)
+        return {
+            'answer': answer, 'period': period, 'verified': None,
+            'model': ollama_model(), 'mode': 'general_knowledge',
+            'duration_ms': round((perf_counter() - started) * 1000),
+            'note': 'Local AI general knowledge only; current public facts are not web-verified.',
+        }
     intent = instant_intent(text)
     subscriptions = intent == 'subscriptions' or any(word in text.lower() for word in (
         'subscription', 'renew', 'netflix', 'spotify', 'recurring', 'membership'))
@@ -495,6 +595,8 @@ def chat(question: GQuestion, db: DB, user: CurrentUser):
                                lightweight=bool(intent))
     if not intent:
         facts['receipt_search_matches'] = receipt_matches_for_question(db, user.id, text)
+    if not intent:
+        enrich_financial_facts(db, user.id, text, facts, question.history)
     if intent:
         answer = instant_answer(intent, facts)
         mode = 'instant'
@@ -513,3 +615,9 @@ def chat(question: GQuestion, db: DB, user: CurrentUser):
         'note': ('Calculated from recorded data.' if mode == 'instant'
                  else 'G uses verified recorded totals. AI explanations may be imperfect; review financial decisions.'),
     }
+
+
+@router.get('/connections')
+def g_ai_connections(db: DB, user: CurrentUser):
+    """Report feature-schema availability without exposing financial records."""
+    return connection_status(db, user.id)

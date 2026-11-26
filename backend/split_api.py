@@ -12,12 +12,12 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException, UploadFile, File, Form
 from fastapi.responses import Response
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import select, or_, exists
+from sqlalchemy import select, or_, exists, func
 from sqlalchemy.orm import defer
 
 from backend.auth import DB, CurrentUser
 from backend.receipt_models import SmartReceipt
-from backend.split_models import SplitActivity, SplitExpense, SplitGroup, SplitInvite, SplitMember, SplitSettlement, SplitShare
+from backend.split_models import SplitActivity, SplitExpense, SplitGroup, SplitInvite, SplitMember, SplitSettlement, SplitShare, SplitNotificationCursor
 
 router = APIRouter(prefix="/api/split", tags=["G Split"])
 CENT = Decimal("0.01")
@@ -76,6 +76,10 @@ class GroupCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     your_name: str = Field(default="You", min_length=1, max_length=80)
     people: list[str] = Field(default_factory=list, max_length=24)
+
+
+class GroupEdit(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
 
 
 class MemberCreate(BaseModel):
@@ -292,10 +296,20 @@ def view_group(db, group: SplitGroup, user_id: int) -> dict:
         by_expense[share.expense_id].append({"member_id": share.member_id, "amount": fmt(cents(share.amount))})
     activities = db.scalars(select(SplitActivity).where(SplitActivity.group_id == group.id)
                             .order_by(SplitActivity.id.desc()).limit(35)).all()
+    cursor = db.scalar(select(SplitNotificationCursor).where(
+        SplitNotificationCursor.group_id == group.id, SplitNotificationCursor.user_id == user_id))
+    watermark = cursor.cleared_through_activity_id if cursor else 0
+    unread_query = (SplitActivity.group_id == group.id, SplitActivity.id > watermark)
+    unread = db.scalars(select(SplitActivity).where(*unread_query).order_by(SplitActivity.id.desc()).limit(30)).all()
+    unread_count = db.scalar(select(func.count(SplitActivity.id)).where(*unread_query)) or 0
     edited_names = {m.user_id: m.name for m in members if m.user_id is not None}
     return {
         "id": group.id, "name": group.name, "created_at": group.created_at.isoformat(),
         "is_owner": group.user_id == user_id,
+        "unread_count": unread_count,
+        "notifications": [{"id": a.id, "actor": a.actor_name, "action": a.action,
+                            "summary": a.summary, "at": a.occurred_at.isoformat()}
+                           for a in unread],
         "activity": [{"id": a.id, "action": a.action, "actor": a.actor_name,
                       "summary": a.summary, "expense_id": a.expense_id,
                       "before": a.before, "after": a.after,
@@ -338,6 +352,40 @@ def create_group(data: GroupCreate, db: DB, user: CurrentUser):
     db.flush()
     for i, name in enumerate(names):
         db.add(SplitMember(group_id=group.id, name=name, is_self=(i == 0), user_id=(user.id if i == 0 else None)))
+    record_activity(db, group, user.id, "group_created", f"Created group {group.name}")
+    db.commit()
+    return view_group(db, group, user.id)
+
+
+@router.patch("/groups/{group_id}")
+def edit_group(group_id: int, data: GroupEdit, db: DB, user: CurrentUser):
+    group = owned_group(db, group_id, user.id, lock=True)
+    if group.user_id != user.id:
+        raise HTTPException(403, "Only the group creator can edit group details.")
+    name = data.name.strip()
+    if not name:
+        raise HTTPException(422, "Enter a group name.")
+    if name != group.name:
+        previous = group.name
+        group.name = name
+        record_activity(db, group, user.id, "group_renamed", f"Renamed group from {previous} to {name}",
+                        before={"name": previous}, after={"name": name})
+        db.commit()
+    return view_group(db, group, user.id)
+
+
+@router.post("/groups/{group_id}/notifications/clear")
+def clear_notifications(group_id: int, db: DB, user: CurrentUser):
+    group = owned_group(db, group_id, user.id, lock=True)
+    latest = db.scalar(select(func.max(SplitActivity.id)).where(SplitActivity.group_id == group.id)) or 0
+    cursor = db.scalar(select(SplitNotificationCursor).where(
+        SplitNotificationCursor.group_id == group.id, SplitNotificationCursor.user_id == user.id).with_for_update())
+    if cursor is None:
+        cursor = SplitNotificationCursor(group_id=group.id, user_id=user.id,
+                                         cleared_through_activity_id=latest)
+        db.add(cursor)
+    else:
+        cursor.cleared_through_activity_id = max(cursor.cleared_through_activity_id, latest)
     db.commit()
     return view_group(db, group, user.id)
 
@@ -359,6 +407,7 @@ def add_member(group_id: int, data: MemberCreate, db: DB, user: CurrentUser):
     if len(members) >= MAX_MEMBERS or any(m.name.casefold() == name.casefold() for m in members):
         raise HTTPException(422, "Member already exists or group is full (25 max).")
     db.add(SplitMember(group_id=group.id, name=name))
+    record_activity(db, group, user.id, "member_added", f"Added member {name}")
     db.commit()
     return view_group(db, group, user.id)
 
@@ -562,6 +611,8 @@ def delete_empty_group(group_id: int, db: DB, user: CurrentUser):
         raise HTTPException(403, "Only the group creator can remove the group.")
     if db.scalar(select(SplitExpense.id).where(SplitExpense.group_id == group.id).limit(1)) or db.scalar(select(SplitSettlement.id).where(SplitSettlement.group_id == group.id).limit(1)):
         raise HTTPException(409, "Remove expenses and settlements before deleting this group.")
+    if any(m.user_id is not None and m.user_id != user.id for m in members_for(db, group.id)):
+        raise HTTPException(409, "Disconnect linked members before deleting this empty group.")
     for member in members_for(db, group.id):
         db.delete(member)
     db.delete(group)
@@ -581,6 +632,7 @@ def create_invite(group_id: int, data: InviteCreate, db: DB, user: CurrentUser):
     expiry = datetime.now(timezone.utc) + timedelta(days=7)
     db.add(SplitInvite(group_id=group.id, target_member_id=member.id, token_hash=hashlib.sha256(code.encode()).hexdigest(),
                        created_by_user_id=user.id, expires_at=expiry))
+    record_activity(db, group, user.id, "invite_created", f"Created an invitation for {member.name}")
     db.commit()
     return {"code": code, "member_name": member.name, "expires_at": expiry.isoformat(),
             "message": "Single-use invite valid for seven days. Share the link privately."}
@@ -601,6 +653,15 @@ def join_invite(data: InviteJoin, db: DB, user: CurrentUser):
         raise HTTPException(409, "This member slot is no longer available.")
     if group.user_id == user.id or db.scalar(select(SplitMember.id).where(SplitMember.group_id == group.id, SplitMember.user_id == user.id)):
         raise HTTPException(409, "You're already part of this group.")
+    # A new member receives notifications from joining onward, not historical alerts.
+    latest = db.scalar(select(func.max(SplitActivity.id)).where(SplitActivity.group_id == group.id)) or 0
+    existing_cursor = db.scalar(select(SplitNotificationCursor).where(
+        SplitNotificationCursor.group_id == group.id, SplitNotificationCursor.user_id == user.id))
+    if existing_cursor is None:
+        db.add(SplitNotificationCursor(group_id=group.id, user_id=user.id,
+                                       cleared_through_activity_id=latest))
+    else:
+        existing_cursor.cleared_through_activity_id = max(existing_cursor.cleared_through_activity_id, latest)
     member.user_id = user.id
     invite.claimed_by_user_id = user.id
     invite.claimed_at = now

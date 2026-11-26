@@ -1,0 +1,57 @@
+/* GInfinity V2.28: OPTIONAL Exact desktop canvas; scoped to Finance only.
+   V2.27 Mobile and Desktop Fit modes remain intact. */
+.gi-v228-viewer {
+  min-height: 100dvh;
+  width: 100%;
+  background: var(--bg, #090e18);
+  color: var(--text, #f6f8fc);
+  overflow-x: hidden;
+}
+.gi-v228-controls {
+  position: sticky;
+  z-index: 120;
+  top: 0;
+  min-height: 49px;
+  padding: max(6px, env(safe-area-inset-top)) 8px 6px;
+  background: #0c1424;
+  border-bottom: 1px solid #283852;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+.gi-v228-view-tabs, .gi-v228-zoom {display: flex;align-items: center;gap:2px;min-width:0;}
+.gi-v228-controls button {
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  font:600 11px/1.2 system-ui,sans-serif;
+  min-height:34px;min-width:32px;padding:6px 7px;
+  color:#aabbd6;background:transparent;border:1px solid transparent;
+  border-radius:8px;cursor:pointer;
+}
+.gi-v228-controls button[aria-pressed="true"] {color:#f5f8ff;background:#243957;border-color:#5575ab;}
+.gi-v228-controls button:focus-visible {outline:2px solid #81aeff;outline-offset:1px;}
+.gi-v228-controls button:disabled {cursor:default;opacity:.4;}
+.gi-v228-zoom {border:1px solid #2d3c53;border-radius:10px;padding:1px;flex-shrink:0;}
+.gi-v228-zoom span {font:600 10px/1 system-ui,sans-serif;min-width:29px;text-align:center;color:#b8c8df;}
+.gi-v228-scroll {width:100%;overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;touch-action:pan-x pan-y;}
+.gi-v228-canvas {position:relative;display:block;flex-shrink:0;}
+.gi-v228-iframe {display:block;position:absolute;left:0;top:0;border:0;transform-origin:top left;background:#080d16;}
+.gi-v228-help,.gi-v228-frame-notice {font:12px/1.5 system-ui,sans-serif;color:#91a3c0;margin:12px 12px 24px;}
+.gi-v228-frame-notice {color:#f3c9a7;}
+/* Only add the third button to the existing V2.27 switch.
+   Preserve its Mobile / Desktop Fit styles and functionality. */
+@media(max-width:760px){
+  .app-shell .gi-v227-switch button {font-size:10px;padding:4px 6px;}
+}
+@media(max-width:375px){
+  .gi-v228-controls {gap:3px;padding-inline:4px;}
+  .gi-v228-controls button {gap:2px;padding-inline:4px;font-size:10px;}
+  .gi-v228-zoom span {min-width:25px;font-size:9px;}
+}
+
+@media(max-width:390px){
+  .app-shell .gi-v227-switch {gap:0;padding:2px;}
+  .app-shell .gi-v227-switch button {font-size:9px;min-height:30px;gap:2px;padding:4px 4px;}
+  .app-shell .gi-v227-switch button svg {width:12px;height:12px;}
+  .app-shell .gi-overview-topbar .top-actions {gap:3px;}
+}

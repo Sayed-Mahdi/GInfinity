@@ -1,4 +1,10 @@
-# GInfinity v0.10.4 — Accounts heading refinement
+cd ~/projects/ginfinity-v2
+source .venv/bin/activate
+
+python -m uvicorn backend.postgres_app:app \
+  --reload \
+  --host 127.0.0.1 \
+  --port 8003# GInfinity v0.10.4 — Accounts heading refinement
 
 Small **visual-only follow-up** to the v0.10.4 Accounts update. It makes the Accounts heading match the user-provided reference: **one bold sans-serif title inside the main page, aligned with Transfer and Add account buttons, with a thin divider below**. Removes the duplicate top-bar breadcrumb on `/accounts` only.
 

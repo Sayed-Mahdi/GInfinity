@@ -1,8 +1,10 @@
 "use client";
 
+import { GSuiteToolHeader, suitePageClassName } from "@/components/g-suite-tool-header";
+
 import Link from "next/link";
 import {
-  ArrowLeft, ArrowUpRight, Check, Download, FileImage, FileText, FolderOpen,
+  ArrowUpRight, Check, Download, FileImage, FileText, FolderOpen,
   Heart, LoaderCircle, Plus, Search, ShieldCheck, SlidersHorizontal, Star,
   Trash2, Upload, X,
 } from "lucide-react";
@@ -168,18 +170,13 @@ export default function ReceiptVaultPage() {
   const receiptCount = entries.filter(e=>e.kind==='receipt').length;
   const docCount = entries.filter(e=>e.kind==='document').length;
 
-  return <div className={styles.page}>
-    <div className={styles.header}>
-      <div>
-        <Link href="/g-suite" className={styles.back}><ArrowLeft size={14}/> G Suite</Link>
-        <h1>Receipt Vault<span>.</span></h1>
-        <p>Everything worth keeping, neatly in one place.</p>
-      </div>
+  return <div className={`${styles.page} ${suitePageClassName}`}>
+    <GSuiteToolHeader title="Receipt Vault" description="Keep receipts and documents organized in one place." actions={
       <div className={styles.headerActions}>
         <Link className={styles.secondary} href="/g-suite/receipts"><Plus size={15}/> Scan receipt</Link>
         <button className={styles.primary} type="button" onClick={()=>{setError('');setUploadOpen(true);}}><Upload size={15}/> Add document</button>
       </div>
-    </div>
+    }/>
 
     <div className={styles.metrics}>
       <div><FolderOpen size={17}/><strong>{entries.length}</strong><span>Matching files</span></div>

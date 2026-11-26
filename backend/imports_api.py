@@ -1,4 +1,4 @@
-"""Authenticated, preview-first USD CSV transaction importing (v0.5).
+"""Authenticated, preview-first USD CSV and text-PDF statement importing.
 
 No raw statement bytes are written to disk or retained in the database. The
 same file is uploaded again on confirmation and re-parsed on the server.
@@ -22,6 +22,7 @@ from backend.account_models import Account
 from backend.auth import DB, CurrentUser
 from backend.import_models import ImportReceipt
 from backend.models import Transaction
+from backend.import_pdf import MAX_PDF_BYTES, pdf_to_csv
 
 router = APIRouter(prefix='/api/imports', tags=['Bank Statement Import'])
 MAX_BYTES = 2 * 1024 * 1024
@@ -177,14 +178,31 @@ def parse_csv_bytes(content: bytes, sign: SIGN) -> list[dict]:
         raise HTTPException(422, 'Invalid CSV structure') from exc
 
 
-async def read_csv(file: UploadFile) -> bytes:
-    if not file.filename or not file.filename.lower().endswith('.csv'):
-        raise HTTPException(422, 'Choose a .csv bank statement')
-    content = await file.read(MAX_BYTES + 1)
+async def read_statement(file: UploadFile) -> tuple[bytes, bool]:
+    """Read raw bytes in-memory. Return original bytes and whether the source is PDF."""
+    name = (file.filename or "").lower()
+    is_pdf = name.endswith('.pdf')
+    if not (is_pdf or name.endswith('.csv')):
+        raise HTTPException(422, 'Choose a .csv or .pdf bank statement')
+    limit = MAX_PDF_BYTES if is_pdf else MAX_BYTES
+    content = await file.read(limit + 1)
     await file.close()
-    if len(content) > MAX_BYTES:
-        raise HTTPException(413, 'CSV must be 2 MB or smaller')
-    return content
+    if len(content) > limit:
+        raise HTTPException(413, f"{'PDF must be 8' if is_pdf else 'CSV must be 2'} MB or smaller")
+    if not content:
+        raise HTTPException(422, 'The bank statement is empty')
+    if is_pdf and not content.startswith(b'%PDF-'):
+        raise HTTPException(422, 'This is not a valid PDF')
+    if not is_pdf and content.startswith(b'%PDF-'):
+        raise HTTPException(422, 'File contents do not match the .csv extension')
+    return content, is_pdf
+
+
+def parse_statement_bytes(content: bytes, is_pdf: bool, sign: SIGN) -> list[dict]:
+    # Route PDF rows through the original strict CSV validation and fingerprint
+    # generation, preserving cross-format duplicate detection and safeguards.
+    parsed_content = pdf_to_csv(content) if is_pdf else content
+    return parse_csv_bytes(parsed_content, sign)
 
 
 def checked_account(db: Session, user_id: int, account_id: int) -> Account:
@@ -207,8 +225,8 @@ def already_imported(db: Session, user_id: int, account_id: int, rows: list[dict
 async def preview_import(db: DB, user: CurrentUser, file: UploadFile = File(...),
                          account_id: int = Form(...), sign: SIGN = Form('positive_income')):
     checked_account(db, user.id, account_id)
-    content = await read_csv(file)
-    rows = parse_csv_bytes(content, sign)
+    content, is_pdf = await read_statement(file)
+    rows = parse_statement_bytes(content, is_pdf, sign)
     old = already_imported(db, user.id, account_id, rows)
     for row in rows:
         row['duplicate'] = bool(row['fingerprint'] and row['fingerprint'] in old)
@@ -218,7 +236,7 @@ async def preview_import(db: DB, user: CurrentUser, file: UploadFile = File(...)
             'duplicates': sum(r['duplicate'] for r in rows),
             'review': sum(r['needs_review'] for r in rows),
             'invalid': sum(bool(r['error']) for r in rows),
-            'notice': 'USD only. Transfers and card payments require separate review; balances are not reconciled automatically.'}
+            'notice': 'USD only. PDF extraction is supported for readable tables; check every extracted amount and date. Transfers and card payments require separate review; balances are not reconciled automatically.' if is_pdf else 'USD only. Transfers and card payments require separate review; balances are not reconciled automatically.'}
 
 
 @router.post('/commit')
@@ -226,10 +244,10 @@ async def commit_import(db: DB, user: CurrentUser, file: UploadFile = File(...),
                         account_id: int = Form(...), sign: SIGN = Form('positive_income'),
                         sha256: str = Form(...), selected: str = Form(...), categories: str = Form('{}')):
     checked_account(db, user.id, account_id)
-    content = await read_csv(file)
+    content, is_pdf = await read_statement(file)
     if not re.fullmatch(r'[0-9a-f]{64}', sha256) or hashlib.sha256(content).hexdigest() != sha256:
-        raise HTTPException(409, 'The CSV has changed. Preview it again before importing.')
-    rows = parse_csv_bytes(content, sign)
+        raise HTTPException(409, 'The statement has changed. Preview it again before importing.')
+    rows = parse_statement_bytes(content, is_pdf, sign)
     try:
         selected_indices = json.loads(selected)
         changes = json.loads(categories)

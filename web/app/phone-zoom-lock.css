@@ -1,0 +1,9 @@
+
+/* GInfinity mobile interaction stability */
+@media (max-width: 760px) and (pointer: coarse) {
+  html,
+  body,
+  .app-shell {
+    touch-action: pan-x pan-y;
+  }
+}

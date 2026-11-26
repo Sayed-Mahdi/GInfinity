@@ -1,0 +1,130 @@
+/* GINFINITY MOBILE CONSISTENCY V2
+   Scope: authenticated FinanceAppShell, <=760px.
+   Keeps Fit / Mobile / Desktop modes, all appearance themes, and normal pinch zoom.
+   The old v1 CSS import is REPLACED by this stylesheet (its file remains untouched).
+   Wide tables/lists can scroll within their own containers.
+*/
+@media (max-width: 760px) {
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+  }
+
+  /* Prevent wide page content from enlarging the phone's viewport. */
+  .app-shell {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+  }
+  .app-shell .content-shell,
+  .app-shell.is-collapsed .content-shell,
+  .app-shell .main-content {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .app-shell .content-shell { flex-shrink: 1; }
+  .app-shell .main-content {
+    flex-shrink: 1;
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    overflow-x: clip;
+  }
+  .app-shell .main-content > * {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* Protect the two original Fit / Desktop navigation schemes and natural mobile mode. */
+  .app-shell .topbar,
+  .app-shell .top-left,
+  .app-shell .top-actions,
+  .app-shell .gi-v227-switch,
+  .app-shell .app-footer {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .app-shell .topbar { width: 100%; }
+  .app-shell .top-actions { display: flex; flex-wrap: nowrap; }
+  .app-shell .gi-v227-switch { flex: 0 0 auto; }
+
+  /* Make the actual content grids shrink, not the viewport. */
+  .app-shell .main-content :is(
+    .page-stack, .panel, .panel-grid, .metric-grid, .major-grid,
+    .lower-grid, .account-card-grid, .silver-overview,
+    .silver-metrics, .silver-primary-grid, .silver-secondary-grid,
+    .page-heading, .toolbar, .panel-header, .form-grid
+  ) {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* Next.js CSS modules use generated class names. These are the real
+     feature root/grid identifiers in the uploaded project; no JS changes. */
+  .app-shell .main-content :is(
+    [class*="_analyticsPage__"], [class*="_compactPage__"],
+    [class*="_portfolioWorkspace__"], [class*="_workspace__"],
+    [class*="_chartsRow__"], [class*="_columns__"],
+    [class*="_metrics__"], [class*="_cards__"],
+    [class*="_summary__"], [class*="_railHead__"],
+    [class*="_filters__"], [class*="_toolbar__"],
+    [class*="_headerActions__"], [class*="_topActions__"]
+  ) {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* Constrain module-owned charts, lists and tables INSIDE the page.
+     Transaction cards remain managed by their existing module stylesheet. */
+  .app-shell .main-content :is(
+    .transaction-table-wrap, .table-wrap, .table-scroll,
+    [class*="_listArea__"], [class*="_tableScroll__"],
+    [class*="_breakdownScroll__"], [class*="_holdingsScroll__"],
+    [class*="_historyScroll__"], [class*="_workspaceTabs__"],
+    [class*="_rail__"], [class*="_listWrap__"]
+  ) {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    overscroll-behavior-x: contain;
+  }
+  .app-shell .main-content :is(
+    .transaction-table-wrap, .table-wrap, .table-scroll,
+    [class*="_tableScroll__"], [class*="_breakdownScroll__"],
+    [class*="_workspaceTabs__"]
+  ) {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Flexible text, images and charts should not determine page width. */
+  .app-shell .main-content :is(img, video, canvas, svg) {
+    max-width: 100%;
+  }
+  .app-shell .main-content :is(
+    .panel-header, .page-heading, [class*="_header__"]
+  ) { min-width: 0; }
+
+  /* iOS Safari auto-zooms fields with text <16px. Respect user pinch zoom. */
+  .app-shell :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select),
+  .app-shell [contenteditable="true"] {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* Only for true mobile mode: make the general finance grids use available width.
+   Do not change intentionally denser Fit and Desktop mode compositions. */
+@media (max-width: 760px) {
+  .app-shell.gi-v227-mobile .main-content :is(.major-grid,.lower-grid,.panel-grid) {
+    grid-template-columns: minmax(0,1fr);
+  }
+}

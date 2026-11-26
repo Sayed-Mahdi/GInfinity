@@ -114,3 +114,13 @@ class SplitActivity(Base):
     before: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     after: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+
+class SplitNotificationCursor(Base):
+    """Per-account dismissal watermark; never deletes the shared audit trail."""
+    __tablename__ = "split_notification_cursors"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    group_id: Mapped[int] = mapped_column(ForeignKey("split_groups.id", ondelete="CASCADE"), index=True, nullable=False)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    cleared_through_activity_id: Mapped[int] = mapped_column(default=0, nullable=False)
+    __table_args__ = (UniqueConstraint("group_id", "user_id", name="uq_split_notification_cursor_account"),)

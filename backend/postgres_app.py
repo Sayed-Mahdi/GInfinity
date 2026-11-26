@@ -13,18 +13,29 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 
 from backend.auth import DB, CurrentUser, router as auth_router
+from backend.cancellation_partner_api import router as cancellation_partner_router
+from backend.plaid_api import router as plaid_router
 from backend.accounts_api import router as accounts_router, validate_account
+from backend.account_lifecycle import router as account_lifecycle_router
 from backend.imports_api import router as imports_router
+from backend.manual_subscriptions_api import router as manual_subscriptions_router
 from backend.subscriptions_api import router as subscriptions_router
 from backend.g_ai import router as g_router
 from backend.g_voice import router as voice_router
+from backend.g_realtime_voice import router as realtime_voice_router
 from backend.receipts_api import router as receipts_router
 from backend.split_api import router as split_router
+from backend.split_chat_api import router as split_chat_router
 from backend.vault_api import router as vault_router
 from backend.reimbursements_api import router as reimbursements_router
 from backend.planning_api import router as planning_router
+from backend.market_prices_api import router as market_prices_router
 from backend.models import Transaction
 from backend import account_models, user_models, import_models, subscription_models, receipt_models, split_models, vault_models, reimbursement_models, planning_models  # noqa: F401 - ORM metadata
+
+from backend.control_center_api import router as control_center_router
+from backend.control_ops_api import router as control_ops_router
+from backend.control_request_metrics import observe_request
 
 app = FastAPI(title="GInfinity Financial API", version="0.10.0")
 
@@ -40,16 +51,26 @@ async def require_write_intent(request: Request, call_next):
 
 
 app.include_router(auth_router)
+app.include_router(cancellation_partner_router)
 app.include_router(accounts_router)
+app.include_router(account_lifecycle_router)
 app.include_router(imports_router)
 app.include_router(subscriptions_router)
+app.include_router(manual_subscriptions_router)
 app.include_router(g_router)
 app.include_router(voice_router)
+app.include_router(realtime_voice_router)
 app.include_router(receipts_router)
 app.include_router(split_router)
+app.include_router(split_chat_router)
 app.include_router(vault_router)
 app.include_router(reimbursements_router)
 app.include_router(planning_router)
+app.include_router(market_prices_router)
+app.include_router(plaid_router)
+app.include_router(control_center_router)
+app.include_router(control_ops_router)
+app.middleware("http")(observe_request)
 
 
 class TransactionCreate(BaseModel):

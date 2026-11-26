@@ -1,0 +1,11 @@
+/* GInfinity phone scale control */
+@media (max-width: 900px) and (pointer: coarse) {
+  html,
+  body,
+  .app-shell,
+  .sidebar,
+  .content-shell,
+  .main-content {
+    touch-action: pan-x pan-y;
+  }
+}

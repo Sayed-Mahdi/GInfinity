@@ -29,3 +29,37 @@ __pycache__/
 .profile-menu-backups/
 .v05-backups/
 .v06-backups/
+
+# Secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# Dependencies and caches
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+.next/
+*.pyc
+*.tsbuildinfo
+
+# Backups and archives
+*backups/
+*.bak
+*.backup-*
+*.before-*
+*.zip
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Accidental terminal files
+/web/npm
+/web/tsc
+/web/ginfinity-web@0.3.0

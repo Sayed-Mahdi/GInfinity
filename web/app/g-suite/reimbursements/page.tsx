@@ -1,9 +1,11 @@
 "use client";
 
+import { GSuiteToolHeader, suitePageClassName } from "@/components/g-suite-tool-header";
+
 import Link from "next/link";
 import {useCallback, useEffect, useMemo, useState, type FormEvent} from "react";
 import {
-  ArrowLeft, ArrowUpRight, Check, CircleDollarSign, Clock3, FileText, HandCoins,
+  ArrowUpRight, Check, CircleDollarSign, Clock3, FileText, HandCoins,
   History, LoaderCircle, Paperclip, Pencil, Plus, Search, ShieldCheck, Trash2,
   Upload, Wallet, X,
 } from "lucide-react";
@@ -196,14 +198,10 @@ export default function ReimbursementsPage() {
   }
   useEffect(()=>()=>{if(preview)URL.revokeObjectURL(preview);},[preview]);
 
-  return <main className={styles.page}>
-    <header className={styles.header}>
-      <div><Link className={styles.back} href="/g-suite"><ArrowLeft size={14}/> G Suite</Link>
-        <h1>Reimbursements<span>.</span></h1>
-        <p>One place for claims, partial repayments, and money owed. Your ledger stays untouched.</p>
-      </div>
+  return <main className={`${styles.page} ${suitePageClassName}`}>
+    <GSuiteToolHeader title="Reimbursements" description="Track money owed and repayments without changing your ledger." actions={
       <button className={styles.primary} onClick={openCreate}><Plus size={15}/> New claim</button>
-    </header>
+    }/>
     <section className={styles.metrics} aria-label="Reimbursement summary">
       <div><HandCoins size={19}/><span>Owed to you</span><strong>{currency(data?.summary.owed_to_you??'0')}</strong></div>
       <div><Wallet size={19}/><span>You owe</span><strong>{currency(data?.summary.you_owe??'0')}</strong></div>

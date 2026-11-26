@@ -1,0 +1,65 @@
+/* GInfinity Goals v0.11.5 — independent styles; no changes to Planning, Budgets, or Investments */
+.page{color:var(--text);display:flex;flex-direction:column;gap:20px;min-width:0;width:100%;padding-bottom:18px}
+.header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.header h1{font-size:clamp(26px,2.6vw,34px);font-weight:750;line-height:1.12;letter-spacing:-.7px;margin:0}
+.separator{height:1px;background:var(--border);margin:0 0 1px}
+.primary,.secondary,.outline,.close,.textButton{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;cursor:pointer;font-family:inherit;font-weight:650;white-space:nowrap;transition:background .15s,border-color .15s;color:var(--text)}
+.primary{background:var(--accent);border:1px solid var(--accent);color:var(--accent-contrast);min-height:42px;padding:10px 16px;font-size:13px}
+.secondary{background:var(--surface-soft);border:1px solid var(--border);padding:9px 12px;font-size:12px;min-height:36px}
+.outline{background:transparent;border:1px solid var(--border);padding:9px 12px;font-size:12px;min-height:36px}
+.close{width:35px;height:35px;background:var(--surface-soft);border:1px solid var(--border);padding:7px}
+.textButton{background:transparent;border:0;padding:6px 3px;color:var(--muted);font-size:12px}
+.primary:hover,.secondary:hover,.outline:hover,.close:hover{filter:brightness(.94)}.textButton:hover{color:var(--text)}
+.primary:disabled,.secondary:disabled,.outline:disabled,.close:disabled{opacity:.55;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{border:1px solid var(--border);background:var(--surface);border-radius:14px;padding:17px 19px;min-width:0;display:flex;flex-direction:column;gap:8px;min-height:116px}
+.stat span{font-size:12px;color:var(--muted)}.stat strong{font-size:clamp(20px,2.1vw,27px);font-weight:730;line-height:1.15;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.stat small{font-size:11px;color:var(--muted)}
+.goalsSection{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sectionTitle,.activityTop{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.sectionTitle h2,.activityTop h2{font-size:17px;margin:0;font-weight:720}.sectionTitle span{font-size:12px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.goalCard{border:1px solid var(--border);background:var(--surface);border-radius:15px;min-width:0;overflow:hidden;display:flex;flex-direction:column}
+.selectedCard{outline:1px solid var(--accent);outline-offset:1px}
+.cardContent{padding:19px;text-align:left;border:0;background:transparent;color:var(--text);cursor:pointer;font-family:inherit;width:100%;min-width:0;display:flex;flex-direction:column;gap:15px;flex:1}
+.cardContent:hover{background:var(--surface-hover)}.cardContent:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.cardTop{display:flex;align-items:center;gap:12px;min-width:0}.goalIcon,.activityIcon{background:var(--surface-soft);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}.goalIcon{width:42px;height:42px}
+.cardName{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}.cardName strong{font-size:15px;line-height:1.25;overflow-wrap:anywhere}.cardName small{font-size:11px;color:var(--muted)}
+.percent{font-size:12px;font-weight:650;color:var(--muted);display:inline-flex;align-items:center;gap:3px;background:var(--surface-soft);border:1px solid var(--border);border-radius:99px;padding:5px 8px}.achieved{color:var(--positive)}
+.amountLine{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}.amountLine strong{font-size:22px;font-weight:750;font-variant-numeric:tabular-nums}.amountLine span{color:var(--muted);font-size:12px}
+.progress{height:8px;border-radius:20px;background:var(--surface-soft);overflow:hidden}.progress>span{display:block;height:100%;border-radius:20px;background:var(--accent);transition:width .2s ease}
+.cardFootnote{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px}.cardFootnote span:last-child{display:flex;align-items:center;gap:2px;white-space:nowrap}
+.suggestion{font-size:11px;color:var(--muted);display:flex;gap:7px;align-items:center;line-height:1.5}
+.cardActions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;border-top:1px solid var(--border);padding:12px 18px}
+.activityPanel{border:1px solid var(--border);background:var(--surface);border-radius:15px;min-width:0;padding:18px 20px}
+.activityTop{padding-bottom:13px;border-bottom:1px solid var(--border)}.activityTop p{font-size:11px;color:var(--muted);margin:4px 0 0}.activityTools{display:flex;gap:14px;align-items:center}
+.activityList{display:flex;flex-direction:column;max-height:365px;overflow-y:auto}.expandedActivity{max-height:500px}
+.activityRow{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--border);padding:14px 0}.activityRow:last-child{border-bottom:0}.activityIcon{width:36px;height:36px}.activityDescription{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}.activityDescription strong{font-size:12px;font-weight:650;overflow-wrap:anywhere}.activityDescription small{font-size:11px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}.activityRow>strong{font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}.positive{color:var(--positive)}.negative{color:var(--negative)}
+.activityEmpty,.empty{padding:28px 10px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}.empty{border:1px dashed var(--border);border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:8px}.empty strong{color:var(--text);font-size:15px}.empty p{margin:0 0 4px}
+.bottomRow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}.bottomRow p{display:flex;align-items:flex-start;gap:7px;margin:0;color:var(--muted);font-size:11px;line-height:1.5;max-width:690px}.bottomRow p svg{flex-shrink:0}
+.success,.error{border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5}.success{color:var(--positive)}.error{color:var(--negative)}
+.dialog{width:min(510px,calc(100vw - 30px));max-height:min(90vh,850px);overflow:auto;border:1px solid var(--border);border-radius:16px;background:var(--surface-elevated,var(--surface));color:var(--text);padding:21px;box-shadow:0 20px 65px rgba(0,0,0,.4)}
+.dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(3px)}
+.dialogHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.dialogHead h2{font-size:20px;font-weight:750;margin:0;letter-spacing:-.3px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.form label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:650;color:var(--muted);min-width:0}.form .full{grid-column:span 2}
+.form input,.form select,.form textarea{background:var(--surface);color:var(--text);border:1px solid var(--border);padding:11px 12px;font:inherit;font-size:13px;border-radius:9px;width:100%;min-height:42px;outline:none}.form textarea{resize:vertical}.form input:focus,.form select:focus,.form textarea:focus{border-color:var(--accent)}
+.formButtons{grid-column:span 2;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:9px;margin-top:4px}
+.dialogIntro{font-size:12px;color:var(--muted);line-height:1.6;grid-column:span 2}.dialogIntro strong{color:var(--text)}.dialogIntro span{display:block;margin-top:3px}
+.manage{display:flex;flex-direction:column;gap:10px}.manageAction{display:flex;gap:13px;align-items:center;padding:15px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--text);width:100%;cursor:pointer;text-align:left;font:inherit}.manageAction span{flex:1;display:flex;flex-direction:column;gap:4px}.manageAction strong{font-size:13px}.manageAction small{font-size:11px;color:var(--muted)}.manageAction:hover{background:var(--surface-hover)}.danger{color:var(--negative)}.danger strong{color:var(--negative)}
+.guide{font-size:13px;color:var(--muted);line-height:1.65}.guide strong{color:var(--text)}.guide p{margin:0 0 14px}.guide .primary{margin-top:5px}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:1fr}}
+@media(min-width:1400px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.page{gap:16px}.stats{gap:8px}.stat{padding:13px;min-height:101px}.stat strong{font-size:21px}.stat small{font-size:10px}.cardContent{padding:15px;gap:13px}.cardActions{padding:11px 15px}.activityPanel{padding:15px}.form{grid-template-columns:1fr}.form .full,.formButtons,.dialogIntro{grid-column:span 1}.dialog{padding:16px}.bottomRow{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.progress>span{transition:none}}
+
+/* GINFINITY_V227_DESKTOP_FIT_START */
+@media(max-width:760px) {
+  :global(.app-shell.gi-v227-desktop) .cards {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  :global(.app-shell.gi-v227-desktop) .cardContent {padding:10px 8px;gap:9px;}
+  :global(.app-shell.gi-v227-desktop) .cardTop {flex-wrap:wrap;gap:6px;}
+  :global(.app-shell.gi-v227-desktop) .goalIcon {width:30px;height:30px;}
+  :global(.app-shell.gi-v227-desktop) .cardName strong {font-size:12px;}
+  :global(.app-shell.gi-v227-desktop) .amountLine strong {font-size:clamp(14px,4vw,18px);}
+  :global(.app-shell.gi-v227-desktop) .cardActions {padding:8px;gap:5px;}
+  :global(.app-shell.gi-v227-desktop) .cardFootnote {flex-wrap:wrap;gap:4px;}
+}
+/* GINFINITY_V227_DESKTOP_FIT_END */

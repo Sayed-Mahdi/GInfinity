@@ -1,0 +1,52 @@
+/* GInfinity V2.9 — Shared, understated G Suite page-heading system. */
+.pageContainer.pageContainer {
+  width: 100%;
+  max-width: 1450px;
+  min-width: 0;
+  margin-left: auto;
+  margin-right: auto;
+  padding-top: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  min-height: 83px;
+  padding: 4px 0 19px;
+  margin: 0;
+  border-bottom: 1px solid var(--border-light, var(--border));
+  color: var(--text);
+}
+.identity { min-width: 0; flex: 1 1 auto; }
+.title {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  font-size: clamp(25px, 2.4vw, 29px);
+  font-weight: 680;
+  letter-spacing: -.75px;
+  line-height: 1.2;
+}
+.description {
+  color: var(--muted);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.55;
+  max-width: 730px;
+}
+.actions { display: flex; align-items: center; justify-content: flex-end; flex: 0 1 auto; min-width: 0; }
+@media (max-width: 840px) {
+  .header { align-items: flex-start; flex-direction: column; padding-bottom: 17px; min-height: 0; gap: 13px; }
+  .actions { width: 100%; justify-content: flex-start; }
+}
+@media (max-width: 500px) {
+  .title { font-size: 25px; }
+  .description { font-size: 12px; }
+  .actions { overflow-x: auto; max-width: 100%; padding-bottom: 2px; }
+}

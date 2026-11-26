@@ -848,3 +848,66 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
 .gi-v090-searchbar input{border:none;outline:none;min-width:0;flex:1;background:transparent;color:inherit;font:inherit;}
 .gi-v090-searchbar input::placeholder{opacity:.6;}
 .gi-v090-searchcount{font-size:12px;opacity:.7;margin-bottom:12px;}
+
+/* GInfinity 2.7: discreet header toggle instead of the bottom Collapse row.
+   The icon rail remains available across all desktop pages, including G AI. */
+.brand-row {gap:4px;padding-left:0;padding-right:0;}
+.brand-row .brand {min-width:0;}
+.sidebar-head-toggle {
+  display:inline-flex; flex:0 0 33px; width:33px; height:33px;
+  margin-left:auto; border:1px solid transparent; border-radius:9px;
+  background:transparent; color:var(--muted); transition:background .17s ease,color .17s ease,border-color .17s ease;
+}
+.sidebar-head-toggle:hover {
+  background:var(--surface-soft); border-color:var(--border-light); color:var(--text);
+}
+.app-shell.is-collapsed .brand {display:none;}
+.app-shell.is-collapsed .brand-row {justify-content:center;padding-left:0;padding-right:0;}
+.app-shell.is-collapsed .sidebar-head-toggle {margin-left:0;flex:0 0 38px;width:38px;height:38px;}
+.app-shell.is-collapsed .nav-user {display:none;}
+.app-shell.is-collapsed .nav-link svg {flex-shrink:0;}
+:root[data-appearance="midnight-blue"] .app-shell.is-collapsed .nav-link.active {
+  padding-left:8px;justify-content:center;
+}
+@media (min-width:761px) and (max-width:920px) {
+  .brand-row .brand-name {font-size:21px;}
+}
+@media (max-width:760px) {
+  .sidebar-head-toggle {display:none;}
+  .brand-row {padding-left:12px;padding-right:12px;}
+}
+
+
+/* GInfinity V2.8 — a single, consistent return link for all six G Suite tools. */
+.gi-suite-return {
+  display: flex;
+  align-items: center;
+  min-height: 25px;
+  margin: -5px 0 15px;
+}
+.gi-suite-return-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 5px 8px;
+  margin-left: -8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.3;
+  transition: color .16s ease, background .16s ease, border-color .16s ease;
+}
+.gi-suite-return-link svg { flex: 0 0 auto; }
+.gi-suite-return-link:hover {
+  color: var(--text);
+  background: var(--surface-soft);
+  border-color: var(--border-light);
+}
+.gi-suite-return-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 680px) {
+  .gi-suite-return { margin: -3px 0 12px; }
+  .gi-suite-return-link { padding: 7px 9px; font-size: 12px; }
+}

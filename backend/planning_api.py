@@ -12,11 +12,12 @@ import re
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import Integer, column, false, func, or_, select, table
 from sqlalchemy.exc import IntegrityError
 from backend.auth import DB, CurrentUser
 from backend.models import Transaction
-from backend.planning_models import Budget, SavingsGoal, GoalEntry, InvestmentAsset, InvestmentTrade
+from backend.planning_models import BudgetPreference, Budget, SavingsGoal, GoalEntry, InvestmentAsset, InvestmentTrade
+ACCOUNT_TABLE = table('accounts', column('id', Integer), column('user_id', Integer))
 
 router = APIRouter(prefix='/api/planning', tags=['Financial planning'])
 CENT = Decimal('0.01')
@@ -74,9 +75,17 @@ class BudgetEdit(BaseModel):
 def budget_view(db, user_id: int, month: str):
     start, end = parse_month(month)
     budgets = list(db.scalars(select(Budget).where(Budget.user_id==user_id,Budget.month==month).order_by(Budget.category)).all())
+    prefs = budget_settings_payload(db, user_id)
+    filters = [Transaction.user_id==user_id, Transaction.kind=='expense',
+               Transaction.transaction_date>=start,Transaction.transaction_date<end]
+    if prefs['selection_mode']=='selected':
+        selected = prefs['selected_account_ids']
+        account_filters = [Transaction.account_id.in_(selected)] if selected else []
+        if prefs['include_unassigned']:
+            account_filters.append(Transaction.account_id.is_(None))
+        filters.append(or_(*account_filters) if account_filters else false())
     rows = db.execute(select(Transaction.category,func.sum(Transaction.amount)).where(
-        Transaction.user_id==user_id,Transaction.kind=='expense',
-        Transaction.transaction_date>=start,Transaction.transaction_date<end
+        *filters
     ).group_by(Transaction.category)).all()
     by_key: dict[str, Decimal] = defaultdict(lambda: ZERO)
     for category, value in rows:
@@ -91,7 +100,7 @@ def budget_view(db, user_id: int, month: str):
         budget_keys.add(item.category_key)
         remaining = item.limit_amount-spent
         utilization = (spent/item.limit_amount*100).quantize(Decimal('0.1'),rounding=ROUND_HALF_UP)
-        status = 'over' if spent>item.limit_amount else 'warning' if spent>=item.limit_amount*Decimal('.8') else 'healthy'
+        status = 'over' if spent>item.limit_amount else 'warning' if spent>=item.limit_amount*Decimal(prefs['warning_threshold'])/100 else 'healthy'
         if status!='healthy': warnings+=1
         entries.append(dict(id=item.id,category=item.category,limit_amount=money(item.limit_amount),
                             spent=money(spent),remaining=money(remaining),utilization=precise(utilization),status=status))
@@ -101,7 +110,52 @@ def budget_view(db, user_id: int, month: str):
                 unbudgeted_spending=money(sum((value for key,value in by_key.items() if key not in budget_keys),ZERO)),
                 categories_used=[{'category':cat,'spent':money(val)} for cat,val in sorted(rows,key=lambda row:(row[0] or '').lower())],
                 alerts=warnings,
-                note='Spending is calculated only from posted expense transactions. Split and reimbursement records are excluded.')
+                note='Spending uses recorded expense transactions within the selected account scope. Transfers, splits and reimbursements without posted expenses are excluded.')
+
+class BudgetSettingsInput(BaseModel):
+    selection_mode: Literal['all', 'selected'] = 'all'
+    selected_account_ids: list[int] = Field(default_factory=list, max_length=250)
+    include_unassigned: bool = True
+    warning_threshold: Literal[70,80,90] = 80
+
+
+def budget_settings_payload(db, user_id: int):
+    pref = db.get(BudgetPreference, user_id)
+    if pref is None:
+        return {'selection_mode': 'all', 'selected_account_ids': [],
+                'include_unassigned': True, 'warning_threshold': 80}
+    ids = list(db.scalars(select(ACCOUNT_TABLE.c.id).where(ACCOUNT_TABLE.c.user_id==user_id)).all())
+    return {'selection_mode': pref.selection_mode,
+            'selected_account_ids': [i for i in pref.selected_account_ids if i in ids],
+            'include_unassigned': pref.include_unassigned,
+            'warning_threshold': pref.warning_threshold}
+
+
+@router.get('/budgets/settings')
+def get_budget_settings(db: DB, user: CurrentUser):
+    return budget_settings_payload(db, user.id)
+
+
+@router.put('/budgets/settings')
+def update_budget_settings(data: BudgetSettingsInput, db: DB, user: CurrentUser):
+    if len(data.selected_account_ids) != len(set(data.selected_account_ids)) or any(
+        not isinstance(i, int) or isinstance(i, bool) or i <= 0 for i in data.selected_account_ids
+    ):
+        raise HTTPException(422, 'Choose valid, distinct accounts.')
+    owned_ids = set(db.scalars(select(ACCOUNT_TABLE.c.id).where(ACCOUNT_TABLE.c.user_id == user.id)).all())
+    if any(i not in owned_ids for i in data.selected_account_ids):
+        raise HTTPException(422, 'One or more selected accounts do not belong to you.')
+    record = db.get(BudgetPreference, user.id)
+    if record is None:
+        record = BudgetPreference(user_id=user.id)
+        db.add(record)
+    record.selection_mode = data.selection_mode
+    record.selected_account_ids = sorted(data.selected_account_ids) if data.selection_mode == 'selected' else []
+    record.include_unassigned = data.include_unassigned if data.selection_mode == 'selected' else True
+    record.warning_threshold = data.warning_threshold
+    db.commit()
+    return budget_settings_payload(db, user.id)
+
 
 @router.get('/budgets')
 def list_budgets(db: DB, user: CurrentUser, month: str | None = None):

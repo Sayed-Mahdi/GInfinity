@@ -1,0 +1,290 @@
+/* GInfinity V2 — Carbon Signal / Cobalt Pop — consolidated palette
+ * Self-contained override layer loaded AFTER midnight-blue.css.
+ * Only styles appearance; no changes to layout, data, navigation or features.
+ * Every selector below is scoped to a new appearance, except its thumbnail art.
+ */
+
+/* Exact palette tokens; explicit modes beat the reused Midnight Blue tokens. */
+:root[data-appearance="carbon-signal"],
+:root[data-appearance="carbon-signal"][data-theme="dark"] {
+  color-scheme: dark;
+  --bg:#0B0D0C;--side:#131713;
+  --surface:#191C19;--surface-elevated:#191C19;--surface-soft:#242A24;
+  --surface-hover:#30382D;--border:#353C34;--border-light:#313A31;
+  --text:#F6F8F1;--muted:#ABB4A8;--muted-subtle:#899688;
+  --accent:#E3FF62;--accent-contrast:#17200A;
+  --positive:#79DCAE;--negative:#FF8998;--chart-income:#79DCAE;
+  --chart-expense:#FF8998;--grid:#333C34;
+  --donut-1:#E3FF62;--donut-2:#BEDD49;--donut-3:#8FA72F;
+  --donut-4:#6A802B;--donut-5:#46581D;--donut-6:#2D3B15;
+  --hero:#191C19;--hero-art:#E3FF62;--shadow:none;
+  --gi-selected-bg:#E3FF62;--gi-selected-text:#17200A;
+  --gi-input-bg:#202520;--gi-insight-bg:#202520;
+  --gi-chip-bg:#2A3028;--gi-chip-border:#394536;
+  --gi-chip-accent-bg:#354125;--gi-chip-accent-border:#596C2B;
+  --gi-icon-bg:#282D28;
+  --background:var(--bg);--foreground:var(--text);
+  --card-bg:var(--surface);--text-primary:var(--text);
+  --text-secondary:var(--muted);
+}
+:root[data-appearance="carbon-signal"][data-theme="light"] {
+  color-scheme: light;
+  --bg:#F1F2EA;--side:#E9ECE2;
+  --surface:#FFFFFF;--surface-elevated:#FFFFFF;--surface-soft:#E6EADD;
+  --surface-hover:#DCE3D2;--border:#CBD1C4;--border-light:#DCE2D7;
+  --text:#1B2119;--muted:#606A5D;--muted-subtle:#6C7868;
+  --accent:#5E7600;--accent-contrast:#FFFFFF;
+  --positive:#18764F;--negative:#BC344F;--chart-income:#18764F;
+  --chart-expense:#BC344F;--grid:#D7DDD0;
+  --donut-1:#617900;--donut-2:#819B22;--donut-3:#9EB653;
+  --donut-4:#B8C789;--donut-5:#D0DBB4;--donut-6:#E0E7CE;
+  --hero:#FFFFFF;--hero-art:#617900;--shadow:none;
+  --gi-selected-bg:#DDF66B;--gi-selected-text:#202A0C;
+  --gi-input-bg:#FFFFFF;--gi-insight-bg:#F4F7EE;
+  --gi-chip-bg:#E8ECDf;--gi-chip-border:#CCD5BF;
+  --gi-chip-accent-bg:#E5F3B5;--gi-chip-accent-border:#B5CD76;
+  --gi-icon-bg:#E6EADD;
+  --background:var(--bg);--foreground:var(--text);
+  --card-bg:var(--surface);--text-primary:var(--text);
+  --text-secondary:var(--muted);
+}
+:root[data-appearance="cobalt-pop"],
+:root[data-appearance="cobalt-pop"][data-theme="light"] {
+  color-scheme: light;
+  --bg:#F1F4FF;--side:#FFFFFF;
+  --surface:#FFFFFF;--surface-elevated:#FFFFFF;--surface-soft:#E9EFFF;
+  --surface-hover:#DFE8FF;--border:#D5DFF7;--border-light:#E3E9F8;
+  --text:#151B31;--muted:#626F8D;--muted-subtle:#75829D;
+  --accent:#2149F3;--accent-contrast:#FFFFFF;
+  --positive:#087B60;--negative:#C43E59;--chart-income:#2149F3;
+  --chart-expense:#DE6173;--grid:#DCE5F8;
+  --donut-1:#2149F3;--donut-2:#5376F5;--donut-3:#819AFF;
+  --donut-4:#AFC0FF;--donut-5:#D0D9FF;--donut-6:#E7ECFF;
+  --hero:#FFFFFF;--hero-art:#2149F3;--shadow:none;
+  --gi-selected-bg:#2149F3;--gi-selected-text:#FFFFFF;
+  --gi-input-bg:#FFFFFF;--gi-insight-bg:#F5F7FF;
+  --gi-chip-bg:#EAF0FF;--gi-chip-border:#D7E1FF;
+  --gi-chip-accent-bg:#DCE5FF;--gi-chip-accent-border:#B4C7FF;
+  --gi-icon-bg:#E9EFFF;
+  --background:var(--bg);--foreground:var(--text);
+  --card-bg:var(--surface);--text-primary:var(--text);
+  --text-secondary:var(--muted);
+}
+:root[data-appearance="cobalt-pop"][data-theme="dark"] {
+  color-scheme: dark;
+  --bg:#101934;--side:#121D3D;
+  --surface:#192548;--surface-elevated:#192548;--surface-soft:#25345E;
+  --surface-hover:#324675;--border:#364873;--border-light:#2F4068;
+  --text:#F3F6FF;--muted:#ACBDE2;--muted-subtle:#90A5D4;
+  --accent:#8BA9FF;--accent-contrast:#101934;
+  --positive:#7BDCB8;--negative:#FF8A9F;--chart-income:#8BA9FF;
+  --chart-expense:#FF8A9F;--grid:#35466D;
+  --donut-1:#8BA9FF;--donut-2:#6F8FEF;--donut-3:#5873C7;
+  --donut-4:#465C9D;--donut-5:#37497D;--donut-6:#29395F;
+  --hero:#192548;--hero-art:#8BA9FF;--shadow:none;
+  --gi-selected-bg:#345BD1;--gi-selected-text:#FFFFFF;
+  --gi-input-bg:#202D50;--gi-insight-bg:#202E53;
+  --gi-chip-bg:#273962;--gi-chip-border:#3B4E7C;
+  --gi-chip-accent-bg:#2F477F;--gi-chip-accent-border:#526FD0;
+  --gi-icon-bg:#283A65;
+  --background:var(--bg);--foreground:var(--text);
+  --card-bg:var(--surface);--text-primary:var(--text);
+  --text-secondary:var(--muted);
+}
+
+/* Common theme-wide surfaces and typography. Original component geometry stays intact. */
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) body,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .app-shell {
+  background:var(--bg)!important;color:var(--text);
+  background-image:none!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .content-shell,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .main-content {
+  background:var(--bg);background-image:none!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .content-shell::before {display:none!important;}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .sidebar {
+  background:var(--side)!important;background-image:none!important;
+  border-color:var(--border-light)!important;backdrop-filter:none!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .topbar {
+  background:var(--bg)!important;background-image:none!important;
+  border-color:var(--border-light)!important;backdrop-filter:none!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .panel,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .metric-card,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .account-card,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-primary-grid .panel,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-secondary-grid .panel,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-metric,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-metric:first-child,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .midnight-summary-banner {
+  background:var(--surface)!important;background-image:none!important;
+  color:var(--text);border-color:var(--border)!important;
+  box-shadow:none!important;backdrop-filter:none!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-metric:hover {
+  transform:none;border-color:var(--accent)!important;box-shadow:none!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-metric strong {
+  white-space:nowrap;word-break:normal;overflow-wrap:normal;
+  font-variant-numeric:tabular-nums;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-metric .metric-icon,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-metric:first-child .metric-icon,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .overview-insight-item .overview-insight-icon--minimal,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .financial-identity--minimal {
+  background:var(--gi-icon-bg)!important;background-image:none!important;
+  color:var(--accent)!important;border-color:var(--border)!important;
+  box-shadow:none!important;filter:none!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-panel-icon {
+  color:var(--accent)!important;filter:none!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .nav-link.active {
+  background:var(--gi-selected-bg)!important;background-image:none!important;
+  border-color:var(--gi-selected-bg)!important;color:var(--gi-selected-text)!important;
+  box-shadow:none!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .nav-link.active svg {
+  color:inherit!important;filter:none!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .nav-link:hover:not(.active) {
+  background:var(--surface-soft)!important;color:var(--text);
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .brand-symbol {
+  color:var(--accent)!important;text-shadow:none!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .theme-toggle,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .trend-range,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .period-control input,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .pill-button {
+  background:var(--surface)!important;border-color:var(--border)!important;
+  color:var(--text)!important;box-shadow:none!important;backdrop-filter:none!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .trend-range button[aria-pressed="true"] {
+  background:var(--surface-soft)!important;color:var(--accent)!important;
+  box-shadow:none!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .primary-button {
+  background:var(--accent)!important;background-image:none!important;
+  color:var(--accent-contrast)!important;box-shadow:none!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .app-shell input,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .app-shell textarea,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .app-shell select {
+  background-color:var(--gi-input-bg);color:var(--text);border-color:var(--border);
+}
+
+/* Financial insights: nested cards, icons and every badge, not only the outer panel. */
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-insights-panel .overview-insight-item {
+  background:var(--gi-insight-bg)!important;background-image:none!important;
+  border:1px solid var(--border)!important;color:var(--text)!important;
+  box-shadow:none!important;backdrop-filter:none!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-insights-panel .overview-insight-item strong {
+  color:var(--text);
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-insights-panel .overview-insight-item p {
+  color:var(--muted);
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-insights-panel .overview-insight-icon,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-insights-panel .overview-insight-icon--minimal {
+  background:var(--gi-icon-bg)!important;background-image:none!important;
+  color:var(--accent)!important;border-color:var(--border)!important;
+  box-shadow:none!important;filter:none!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-insights-panel .insight-chip {
+  background:var(--gi-chip-bg)!important;color:var(--muted)!important;
+  border-color:var(--gi-chip-border)!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-insights-panel .insight-chip.tone-blue {
+  background:var(--gi-chip-accent-bg)!important;color:var(--accent)!important;
+  border-color:var(--gi-chip-accent-border)!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-insights-panel .insight-chip.tone-green {
+  background:var(--surface-soft)!important;color:var(--positive)!important;
+  border-color:var(--border)!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-insights-panel .insight-chevron,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-insights-panel .insight-disclaimer {
+  color:var(--muted-subtle)!important;
+}
+
+/* Spending chart uses the selected theme's accent; positive/negative signals retain meaning. */
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .spending-line {
+  stroke:var(--accent)!important;filter:none!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .spending-dot {
+  stroke:var(--accent)!important;fill:var(--surface)!important;filter:none!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .spending-crosshair {
+  stroke:var(--accent)!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .spending-gridline {
+  stroke:var(--grid)!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .spending-axis {
+  fill:var(--muted-subtle)!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .spending-tooltip-box {
+  fill:var(--surface-soft)!important;stroke:var(--border)!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .spending-tooltip-text {
+  fill:var(--text)!important;
+}
+
+/* Account and transaction identities: keep real merchant art and semantic state colors. */
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-account-list .account-mini-icon,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-recent-list .transaction-icon,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .dashboard-brand-icon,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .financial-identity--minimal {
+  background:var(--gi-icon-bg)!important;background-image:none!important;
+  border-color:var(--border)!important;color:var(--accent)!important;
+  box-shadow:none!important;
+}
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-recent-list .recent-row:hover,
+:root:is([data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-account-list .account-mini:hover {
+  background:var(--surface-soft)!important;
+}
+
+/* Preview art is deterministic: thumbnails show the actual named theme
+   even if a different color mode is currently active. */
+.appearance-art.carbon-signal {
+  background:#0B0D0C!important;background-image:none!important;
+  color:#E3FF62!important;border-color:#353C34!important;
+}
+.appearance-art.carbon-signal .appearance-art-sidebar {
+  border-right-color:#353C34!important;
+}
+.appearance-art.carbon-signal .appearance-art-heading {
+  background:#E3FF62!important;opacity:.95;
+}
+.appearance-art.carbon-signal .appearance-art-metrics i {
+  background:#252B24!important;border-color:#6E8145!important;opacity:1;
+}
+.appearance-art.carbon-signal .appearance-art-panels>span {
+  background:#191C19!important;border-color:#526441!important;opacity:1;
+}
+.appearance-art.carbon-signal .appearance-art-graph b {
+  background:#E3FF62!important;
+}
+.appearance-art.cobalt-pop {
+  background:#F1F4FF!important;background-image:none!important;
+  color:#2149F3!important;border-color:#C5D5FF!important;
+}
+.appearance-art.cobalt-pop .appearance-art-sidebar {
+  border-right-color:#CBD7F7!important;
+}
+.appearance-art.cobalt-pop .appearance-art-heading {
+  background:#2149F3!important;opacity:1;
+}
+.appearance-art.cobalt-pop .appearance-art-metrics i {
+  background:#FFFFFF!important;border-color:#B7C9FF!important;opacity:1;
+}
+.appearance-art.cobalt-pop .appearance-art-panels>span {
+  background:#FFFFFF!important;border-color:#B7C9FF!important;opacity:1;
+}
+.appearance-art.cobalt-pop .appearance-art-graph b {
+  background:#2149F3!important;
+}

@@ -1,0 +1,63 @@
+/* GINFINITY MOBILE VIEWPORT STABILITY V1
+   Last-loaded, narrowly scoped responsive containment.
+   Preserves browser pinch-to-zoom and the Fit / Mobile / Desktop controls.
+   Does NOT touch theme colors, routes, transactions, or API logic.
+*/
+@media screen and (max-width: 760px) {
+  html:root, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  /* A child with an intrinsic width must never enlarge the entire phone page. */
+  body .app-shell {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+  }
+  body .app-shell .content-shell,
+  body .app-shell.is-collapsed .content-shell {
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  body .app-shell .main-content {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+  }
+  body .app-shell .main-content > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  body .app-shell .topbar {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  body .app-shell .topbar > *,
+  body .app-shell .top-actions,
+  body .app-shell .gi-v227-switch {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Keep responsive media contained without changing intrinsic aspect ratios. */
+  body .app-shell :is(img, video) { max-width: 100%; }
+
+  /* iOS Safari zooms the entire page on focus when form text is below 16px.
+     This prevents that automatic jump without disabling user pinch-to-zoom. */
+  body .app-shell input:not([type="checkbox"]):not([type="radio"]),
+  body .app-shell select,
+  body .app-shell textarea {
+    font-size: 16px;
+  }
+}

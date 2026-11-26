@@ -1,10 +1,12 @@
 "use client";
 
+import { GSuiteToolHeader, suitePageClassName } from "@/components/g-suite-tool-header";
+
 import Link from "next/link";
 import {
   ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, Check, CheckCircle2,
   ChevronRight, CircleDollarSign, CreditCard, FileText, LoaderCircle,
-  Plus, Receipt, ShieldCheck, Trash2, UsersRound, Wallet, X, Pencil, Link2, RefreshCw, History, Copy, Upload, Paperclip, Download,
+  Plus, Receipt, ShieldCheck, Trash2, UsersRound, Wallet, X, Pencil, Link2, RefreshCw, History, Copy, Upload, Paperclip, Download, UserPlus, Settings2, CheckCheck, MessageCircle, Send, Search,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
@@ -12,6 +14,7 @@ import {
   type SplitGroupSummary, type SplitMethod, type SplitSuggestion, type SplitExpense, type SplitActivity,
 } from "@/lib/api";
 import s from "./split.module.css";
+import {splitChatApi, type SplitChatMessage} from "@/lib/split-chat-api";
 
 function today() {
   const d = new Date();
@@ -58,6 +61,30 @@ export default function GSplitPage() {
   const [editingRevision, setEditingRevision] = useState(1);
   const [inviteCode, setInviteCode] = useState("");
   const [shareLink, setShareLink] = useState("");
+  const [showMembers, setShowMembers] = useState(false);
+  const [showEditGroup, setShowEditGroup] = useState(false);
+  const [editGroupName, setEditGroupName] = useState("");
+  // Collaboration workspace: fixed-height lists, selected member profile, private chat.
+  const [activeTab, setActiveTab] = useState<'expenses'|'members'|'settle'|'inbox'|'activity'>('expenses');
+  const [joinVisible,setJoinVisible] = useState(false);
+  const [homeVisible,setHomeVisible] = useState(true);
+  const [settleMemberId,setSettleMemberId] = useState<number|null>(null);
+  const [settleDirection,setSettleDirection] = useState<'pay'|'receive'>('receive');
+  const [settleAmount,setSettleAmount] = useState('');
+  const [shareWeights,setShareWeights] = useState(false);
+  const [weights,setWeights] = useState<Record<number,string>>({});
+  const [groupSearch, setGroupSearch] = useState('');
+  const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null);
+  const [chatMessages, setChatMessages] = useState<SplitChatMessage[]>([]);
+  const [chatUnread, setChatUnread] = useState(0);
+  const [chatDraft, setChatDraft] = useState('');
+  const [chatSending, setChatSending] = useState(false);
+  const [chatLoading, setChatLoading] = useState(false);
+  const [chatError, setChatError] = useState('');
+  const [chatHasOlder, setChatHasOlder] = useState(false);
+  const [chatOlderLoading, setChatOlderLoading] = useState(false);
+  const chatRequest = useRef(0);
+  const chatScroll = useRef<HTMLDivElement | null>(null);
   const rightPanel = useRef<HTMLDivElement | null>(null);
 
   const load = useCallback(async () => {
@@ -70,6 +97,7 @@ export default function GSplitPage() {
       const codeFromQuery = new URLSearchParams(window.location.search).get("invite") || "";
       if (codeFromQuery) setInviteCode(codeFromQuery);
       const idFromQuery = Number(new URLSearchParams(window.location.search).get("group"));
+      if (new URLSearchParams(window.location.search).get('group')) setHomeVisible(false);
       const requested = Number.isInteger(idFromQuery) && idFromQuery > 0 && all.some(g => g.id === idFromQuery) ? idFromQuery : (all[0]?.id ?? null);
       if (requested) {
         const loaded = await api.splitGroup(requested);
@@ -102,6 +130,76 @@ export default function GSplitPage() {
     }, 20000);
     return () => { active = false; window.clearInterval(refresh); };
   }, [group?.id, busy, showCreate, showExpense]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    // Invalidate any in-flight response from the previously selected group.
+    chatRequest.current += 1;
+    setActiveTab('expenses');
+    setChatMessages([]); setChatDraft(''); setChatError(''); setChatUnread(0);
+    setChatHasOlder(false); setSelectedMemberId(null);
+  }, [group?.id]);
+
+  useEffect(() => {
+    if (!group) return;
+    const id = group.id;
+    const requestId = ++chatRequest.current;
+    let alive = true;
+    async function refresh() {
+      if (document.visibilityState === 'hidden') return;
+      try {
+        if (activeTab === 'inbox') {
+          const page = await splitChatApi.list(id);
+          if (!alive || requestId !== chatRequest.current) return;
+          setChatMessages(old => old.length && page.messages.length ? [...old.filter(m=>m.id<page.messages[0].id),...page.messages] : page.messages); setChatHasOlder(old => old && page.messages.length>0 ? old : page.has_older); setChatError('');
+          const cleared = await splitChatApi.markRead(id);
+          if (alive && requestId === chatRequest.current) setChatUnread(cleared.unread_count);
+        } else {
+          const count = await splitChatApi.unread(id);
+          if (alive && requestId === chatRequest.current) setChatUnread(count.unread_count);
+        }
+      } catch (e) {
+        if (alive && requestId === chatRequest.current && activeTab === 'inbox') setChatError((e as Error).message);
+      }
+    }
+    setChatLoading(activeTab === 'inbox');
+    void refresh().finally(() => {if(alive && requestId===chatRequest.current)setChatLoading(false);});
+    const interval = window.setInterval(() => void refresh(), 15000);
+    return () => {alive = false; window.clearInterval(interval);};
+  }, [group?.id, activeTab]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (activeTab === 'inbox' && chatScroll.current && !chatOlderLoading) {
+      chatScroll.current.scrollTop = chatScroll.current.scrollHeight;
+    }
+  }, [chatMessages[chatMessages.length - 1]?.id, activeTab]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function sendChatMessage(e:FormEvent) {
+    e.preventDefault();
+    if (!group || chatSending || !chatDraft.trim()) return;
+    const id = group.id;
+    setChatSending(true);setChatError('');
+    try {
+      await splitChatApi.send(id,chatDraft.trim());
+      setChatDraft('');
+      const page = await splitChatApi.list(id);
+      if (id === selected) {
+        setChatMessages(page.messages);setChatHasOlder(page.has_older);
+        const cleared = await splitChatApi.markRead(id);
+        setChatUnread(cleared.unread_count);
+      }
+    } catch(err) {setChatError((err as Error).message);}
+    finally {setChatSending(false);}
+  }
+
+  async function loadOlderChat() {
+    if (!group || !chatMessages.length || chatOlderLoading) return;
+    const id=group.id;
+    setChatOlderLoading(true);setChatError('');
+    try {
+      const page=await splitChatApi.list(id,chatMessages[0].id);
+      if(id===selected){setChatMessages(old=>[...page.messages,...old.filter(x=>!page.messages.some(m=>m.id===x.id))]);setChatHasOlder(page.has_older);}
+    }catch(err){setChatError((err as Error).message);}finally{setChatOlderLoading(false);}
+  }
 
   const nameOf = (memberId:number) => group?.members.find(m => m.id === memberId)?.name ?? "Unknown member";
   const self = group?.members.find(m => m.is_self);
@@ -147,6 +245,7 @@ export default function GSplitPage() {
     : (group?.members.reduce((sum, m) => sum + Number(computedShares[m.id] || 0), 0) || 0);
 
   function selectMethod(method:SplitMethod) {
+    setShareWeights(false);
     setExpense(v => ({...v, method}));
     if (!group) return;
     if (method === "custom") {
@@ -163,8 +262,10 @@ export default function GSplitPage() {
   }
 
   async function changeGroup(id:number) {
-    if (busy || id === selected) return;
-    setBusy(true); setError(""); setSuccess(""); setShowExpense(false); setSelectedReceiptId(null);setEditingId(null);
+    if (busy) return;
+    if (id === selected && group) {setHomeVisible(false);return;}
+    setHomeVisible(false);setBusy(true); setError(""); setSuccess(""); setShowExpense(false); setSelectedReceiptId(null);setEditingId(null);
+    setShowMembers(false);setShowEditGroup(false);setShareLink("");setActiveTab("expenses");setSelectedMemberId(null);
     try { setGroup(await api.splitGroup(id)); setSelected(id); setExpense(emptyExpense()); setShares({}); }
     catch(e) { setError((e as Error).message); }
     finally { setBusy(false); }
@@ -177,7 +278,7 @@ export default function GSplitPage() {
       const members = people.split(/[,\n]/).map(n => n.trim()).filter(Boolean);
       const next = await api.createSplitGroup({name:groupName.trim(), your_name:yourName.trim(), people:members});
       setGroups(old => [{id:next.id,name:next.name,created_at:next.created_at},...old]);
-      setGroup(next);setSelected(next.id);setShowCreate(false);setGroupName("");setPeople("");setNewPerson("");
+      setHomeVisible(false);setGroup(next);setSelected(next.id);setShowCreate(false);setGroupName("");setPeople("");setNewPerson("");
       setExpense({...emptyExpense(),paid_by_id:next.members.find(m=>m.is_self)?.id||0});
       setSuccess("Group created. Add your first shared expense whenever you're ready.");
     } catch(err) { setError((err as Error).message); }
@@ -198,10 +299,20 @@ export default function GSplitPage() {
     e.preventDefault(); if (!group || busy) return;
     setBusy(true);setError("");setSuccess("");
     try {
+      const shareValues = shareWeights ? (()=>{
+        const raw=group.members.map(m=>Math.max(0,Number(weights[m.id]||0)));
+        const sum=raw.reduce((a,b)=>a+b,0);
+        if(sum<=0) throw new Error('Enter at least one share.');
+        const hundredths=raw.map(v=>Math.floor(v/sum*10000));
+        let remaining=10000-hundredths.reduce((a,b)=>a+b,0);
+        const priority=raw.map((v,i)=>({i,r:v/sum*10000-hundredths[i]})).sort((a,b)=>b.r-a.r);
+        for(let i=0;i<remaining;i++)hundredths[priority[i%priority.length].i]++;
+        return group.members.map((m,i)=>({member_id:m.id,value:(hundredths[i]/100).toFixed(2)}));
+      })() : undefined;
       const payload:SplitExpenseInput = {
         title:expense.title.trim(), amount:expense.amount, spent_on:expense.spent_on,
-        paid_by_id:expense.paid_by_id, method:expense.method, receipt_id:expense.receipt_id,
-        shares:expense.method === "equal" ? [] : group.members.map(m=>({member_id:m.id,value:shares[m.id] || "0"})),
+        paid_by_id:expense.paid_by_id, method:shareWeights ? "percentage" : expense.method, receipt_id:expense.receipt_id,
+        shares:shareValues ?? (expense.method === "equal" ? [] : group.members.map(m=>({member_id:m.id,value:shares[m.id] || "0"}))),
         remove_receipt:expense.remove_receipt,
       };
       let next:SplitGroup;
@@ -220,7 +331,7 @@ export default function GSplitPage() {
       }
       setGroup(next);setExpense({...emptyExpense(),paid_by_id:next.members.find(m=>m.is_self)?.id||0});
       uploadSequence.current++;setPreviewLoading(false);
-      setShares({});setShowExpense(false);setSelectedReceiptId(null);setEditingId(null);
+      setShares({});setShareWeights(false);setShowExpense(false);setSelectedReceiptId(null);setEditingId(null);
       setUploadFile(null);setReceiptMode('closed');setReceiptPreview('');setSaveToPersonalVault(false);
       setSuccess(editingId !== null ? "Expense updated. Everyone in this group can view the edit history." : "Expense split saved. Group balances are updated.");
     } catch(err) { setError((err as Error).message); }
@@ -230,17 +341,17 @@ export default function GSplitPage() {
 
   function startExpense() {
     uploadSequence.current++;
-    setEditingId(null); setSelectedReceiptId(null); setShares({});
+    setEditingId(null); setSelectedReceiptId(null); setShares({});setShareWeights(false);
     setReceiptMode('closed');setUploadFile(null);setReceiptPreview('');setSaveToPersonalVault(false);
     setExpense({...emptyExpense(), paid_by_id:group?.members.find(m=>m.is_self)?.id ?? 0});
-    setShowExpense(true); setShowCreate(false);
+    setShowExpense(true); setShowCreate(false); setActiveTab("expenses");
     rightPanel.current?.scrollTo({top:0,behavior:'smooth'});
   }
 
   function startEdit(item:SplitExpense) {
     if (!group) return;
     uploadSequence.current++;
-    setShowCreate(false);setShowExpense(true);setEditingId(item.id);
+    setShowCreate(false);setShowExpense(true);setEditingId(item.id);setShareWeights(false);
     setEditingRevision(item.revision || 1);setSelectedReceiptId(null);
     setReceiptMode('closed');setUploadFile(null);setReceiptPreview('');setSaveToPersonalVault(false);
     // The original percentages were not stored in v0.9.1. Exact saved amounts
@@ -288,7 +399,7 @@ export default function GSplitPage() {
     setBusy(true);setError('');setSuccess('');
     try {
       const joined = await api.joinSplitInvite(inviteCode);
-      setGroup(joined);setSelected(joined.id);setInviteCode('');setShowCreate(false);
+      setHomeVisible(false);setGroup(joined);setSelected(joined.id);setInviteCode('');setShowCreate(false);
       const all = await api.splitGroups();setGroups(all);
       window.history.replaceState({},'',`/g-suite/split?group=${joined.id}`);
       setSuccess(`You joined ${joined.name}. You can now view the shared group and edits.`);
@@ -324,6 +435,22 @@ export default function GSplitPage() {
     } catch(err) {setError((err as Error).message);} finally {setBusy(false);}
   }
 
+  async function recordManualSettlement(e:FormEvent) {
+    e.preventDefault();
+    if (!group || !self || !settleMemberId || busy) return;
+    const amount=Number(settleAmount);
+    if (!Number.isFinite(amount) || amount<=0 || !group.members.some(m=>m.id===settleMemberId)) {setError('Enter a valid member and positive payment amount.');return;}
+    const from_member_id=settleDirection==='pay'?self.id:settleMemberId;
+    const to_member_id=settleDirection==='pay'?settleMemberId:self.id;
+    if (!window.confirm(`Record ${money(amount)} as paid by ${nameOf(from_member_id)} to ${nameOf(to_member_id)}? Only record a real payment.`)) return;
+    setBusy(true);setError('');setSuccess('');
+    try {
+      setGroup(await api.settleSplitBalance(group.id,{from_member_id,to_member_id,amount:amount.toFixed(2),settled_on:today()}));
+      setSuccess(`Settlement recorded: ${nameOf(from_member_id)} paid ${nameOf(to_member_id)}.`);
+      setSettleAmount('');
+    }catch(err){setError((err as Error).message);}finally{setBusy(false)}
+  }
+
   async function removeExpense(expenseId:number) {
     if (!group || busy || !window.confirm("Remove this expense and recalculate the group balances?")) return;
     setBusy(true);setError("");setSuccess("");
@@ -338,6 +465,24 @@ export default function GSplitPage() {
     catch(err){setError((err as Error).message);}finally{setBusy(false);}
   }
 
+  async function updateGroupName(e:FormEvent) {
+    e.preventDefault(); if (!group || busy) return;
+    setBusy(true);setError("");setSuccess("");
+    try {
+      const next=await api.renameSplitGroup(group.id,editGroupName.trim());
+      setGroup(next);
+      setGroups(old=>old.map(row=>row.id===next.id?{...row,name:next.name}:row));
+      setShowEditGroup(false);setSuccess("Group updated. Connected members can see the change in Activity.");
+    } catch(err){setError((err as Error).message)}finally{setBusy(false)}
+  }
+
+  async function clearActivityNotifications() {
+    if (!group || busy) return;
+    setBusy(true);setError("");
+    try {setGroup(await api.clearSplitNotifications(group.id));setSuccess("Notifications cleared for you. Shared activity history was kept.");}
+    catch(err){setError((err as Error).message)}finally{setBusy(false)}
+  }
+
   async function deleteGroup() {
     if (!group || busy || !window.confirm(`Delete ${group.name}? Only empty groups can be deleted.`)) return;
     setBusy(true);setError("");setSuccess("");
@@ -347,6 +492,7 @@ export default function GSplitPage() {
       setGroups(remaining);
       if (remaining.length) {const next = await api.splitGroup(remaining[0].id);setGroup(next);setSelected(next.id);}
       else {setGroup(null);setSelected(null);setShowCreate(true);}
+      setShowEditGroup(false);setShowMembers(false);setShareLink("");
       setSuccess("Empty group deleted.");
     } catch(err) {setError((err as Error).message);}finally{setBusy(false);}
   }
@@ -406,62 +552,58 @@ export default function GSplitPage() {
     }catch(err){setError((err as Error).message)}
   }
 
-  return <div className={s.page}>
-    <Link href="/g-suite" className={s.back}><ArrowLeft size={15}/> Back to G Suite</Link>
-    <header className={s.compactHeader}>
-      <div className={s.compactIdentity}>
-        <span className={s.compactOverline}><UsersRound size={14}/> G SUITE / SHARED FINANCES</span>
-        <h1>Split Bills</h1>
-      </div>
+  return <div className={`${s.page} ${suitePageClassName}`}>
+    <GSuiteToolHeader title="Split Bills" description="Share expenses, track group balances, and settle up." actions={
       <div className={s.compactActions}>
-        <button className={s.compactPrimary} onClick={()=>{setShowCreate(true);setShowExpense(false);setEditingId(null);}}><Plus size={16}/> New group</button>
-        {group && <><button className={s.compactSecondary} onClick={()=>void refreshGroup()} disabled={busy} title="Refresh shared balances"><RefreshCw size={14}/> Refresh</button>
-        <button className={s.compactSecondary} onClick={startExpense}><Plus size={16}/> Add expense</button></>}
+        <button className={s.compactSecondary} onClick={()=>{setShowCreate(true);setShowExpense(false);setEditingId(null);}}><Plus size={15}/> Create group</button>
+        <button className={s.compactSecondary} onClick={()=>setJoinVisible(v=>!v)}><Link2 size={15}/> Join group</button>
+        {group && !homeVisible && <>
+          <button className={s.compactSecondary} onClick={()=>void refreshGroup()} disabled={busy} title="Refresh group data" aria-label="Refresh group"><RefreshCw size={15}/></button>
+          <button className={s.compactPrimary} onClick={startExpense}><Plus size={15}/> Add expense</button>
+        </>}
       </div>
-    </header>
+    }/>
 
+    {joinVisible && <form className={s.joinManual} onSubmit={e=>{e.preventDefault();void joinGroup();}}>
+      <label>Have an invite link or code?<input aria-label="Invitation link or code" placeholder="Paste the invite link or code" value={inviteCode} onChange={e=>{const raw=e.target.value.trim();try{const u=new URL(raw);setInviteCode(u.searchParams.get('invite')||raw);}catch{setInviteCode(raw);}}}/></label>
+      <button className={s.primary} disabled={!inviteCode.trim()||busy} type="submit"><UserPlus size={15}/> Join group</button>
+    </form>}
     {inviteCode && <div className={s.joinBanner}><div><strong>You've been invited to a G Split group</strong><span>Sign in with your own GInfinity account to claim your member slot. Invite links work once and expire after 7 days.</span></div><button className={s.primary} disabled={busy} onClick={()=>void joinGroup()}><UsersRound size={15}/> Join group</button><button className={s.iconButton} aria-label="Dismiss invitation" onClick={()=>{setInviteCode('');window.history.replaceState({},'', '/g-suite/split');}}><X size={15}/></button></div>}
     {error && <div className={s.error} role="alert"><X size={16}/><span>{error}</span><button type="button" onClick={()=>setError("")} aria-label="Dismiss error"><X size={15}/></button></div>}
-    {success && <div className={s.success} role="status"><CheckCircle2 size={17}/>{success}</div>}
+    {success && <div className={s.success} role="status"><CheckCircle2 size={17}/><span className={s.successMessage}>{success}</span><button type="button" className={s.successClose} aria-label="Dismiss notification" title="Dismiss notification" onClick={()=>setSuccess("")}><X size={15}/></button></div>}
     {shareLink && <div className={s.shareBanner}><Link2 size={16}/><input readOnly aria-label="Invite link" value={shareLink} onFocus={e=>e.target.select()}/><button type="button" className={s.secondary} onClick={()=>void navigator.clipboard?.writeText(shareLink)}><Copy size={14}/> Copy</button><button type="button" aria-label="Dismiss link" className={s.iconButton} onClick={()=>setShareLink('')}><X size={14}/></button></div>}
 
     {loading ? <div className={s.loading}><LoaderCircle size={21} className={s.spin}/> Loading your private split groups…</div> : <>
-      <div className={s.overview}>
+      {!homeVisible && <div className={s.overview}>
         <div className={s.metric}><div className={s.metricHeader}><Wallet size={16}/> Total group spending</div><strong>{money(group?.total_expenses || "0")}</strong><span>Recorded in this group, not posted to your ledger</span></div>
         <div className={s.metric}><div className={s.metricHeader}><ArrowDownLeft size={16}/> You&apos;re owed</div><strong>{money(Math.max(ownBalance,0))}</strong><span>{ownBalance > 0 ? "Others can repay you" : "Nothing owed to you right now"}</span></div>
         <div className={s.metric}><div className={s.metricHeader}><ArrowUpRight size={16}/> You owe</div><strong>{money(Math.max(-ownBalance,0))}</strong><span>{ownBalance < 0 ? "You can settle up" : "You're all caught up"}</span></div>
-        <div className={s.metric}><div className={s.metricHeader}><UsersRound size={16}/> Group balance</div><strong>{group?.members.length || 0} <small>{countWords(group?.members.length || 0)}</small></strong><span>{money(totalOwed)} owed · {money(totalDue)} due</span></div>
-      </div>
+      </div>}
 
-      <div className={s.columns}>
-        <aside className={s.left}>
+      <div className={homeVisible?s.homeColumns:s.groupColumns}>
+        {homeVisible && <aside className={s.left}>
           <section className={s.panel}>
             <div className={s.panelHeading}><div><span className={s.kicker}>YOUR CIRCLES</span><h2>Groups</h2></div><button className={s.iconButton} onClick={()=>{setShowCreate(true);setShowExpense(false);setEditingId(null);}} title="Create a group" aria-label="Create a group"><Plus size={18}/></button></div>
             {groups.length === 0 && <p className={s.emptySmall}>No groups yet. Create one for a dinner, trip, or shared apartment.</p>}
+            <label className={s.groupSearch}><Search size={14}/><input value={groupSearch} onChange={e=>setGroupSearch(e.target.value)} placeholder="Find a group" aria-label="Search groups" /></label>
             <div className={s.groupList}>
-              {groups.map(g=><button key={g.id} disabled={busy} onClick={()=>void changeGroup(g.id)} className={`${s.groupRow} ${selected === g.id ? s.groupSelected : ""}`} aria-pressed={selected===g.id}>
-                <span className={s.avatar}><UsersRound size={18}/></span><span className={s.groupText}><strong>{g.name}</strong><small>Shared finances</small></span><ChevronRight size={16}/>
+              {groups.filter(g=>g.name.toLowerCase().includes(groupSearch.toLowerCase())).map(g=><button key={g.id} disabled={busy} onClick={()=>void changeGroup(g.id)} className={`${s.groupRow} ${selected === g.id ? s.groupSelected : ""}`} aria-pressed={selected===g.id}>
+                <span className={s.avatar}><UsersRound size={18}/></span><span className={s.groupText}><strong>{g.name}</strong></span><ChevronRight size={16}/>
               </button>)}
             </div>
           </section>
-          {group && <section className={s.panel}>
-            <div className={s.panelHeading}><div><span className={s.kicker}>SHARED WITH</span><h2>People <span className={s.count}>{group.members.length}</span></h2></div></div>
-            <div className={s.people}>
-              {group.members.map((m,i)=><div key={m.id} className={s.person}>
-                <div className={s.personSymbol}>{m.name.trim().charAt(0).toUpperCase() || "?"}</div>
-                <div className={s.personName}><strong>{m.name}</strong><small>{m.is_self ? "You · signed in" : m.is_linked ? "Connected account" : `Not linked · Member ${i+1}`}</small></div>
-                <span className={`${s.memberAmount} ${Number(m.balance)>0?s.positive:Number(m.balance)<0?s.negative:""}`}>{Number(m.balance)===0?"Settled":money(m.balance)}</span>
-                {group.is_owner && m.is_linked && !m.is_self && <button className={s.inviteButton} type="button" disabled={busy} title={`Disconnect ${m.name}'s account`} onClick={()=>void disconnectMember(m.id,m.name)}><X size={13}/> Disconnect</button>}
-                {group.is_owner && !m.is_linked && <button className={s.inviteButton} disabled={busy} title={`Create an invite for ${m.name}`} type="button" onClick={()=>void inviteMember(m.id)}><Link2 size={13}/> Invite</button>}
-              </div>)}
+          {false && <section className={s.panel}>
+            <div className={s.panelHeading}><div><h2>People <span className={s.count}>{group?.members.length || 0}</span></h2></div><button className={s.iconButton} type="button" aria-label="Manage people" disabled={!group} onClick={()=>setShowMembers(true)}><UserPlus size={17}/></button></div>
+            <div className={s.peopleScroll}>
+              {group ? group.members.map(m=><button type="button" key={m.id} className={s.peopleRow} onClick={()=>setSelectedMemberId(m.id)}>
+                <span className={s.personSymbol}>{m.name.trim().slice(0,1).toUpperCase() || '?'}</span>
+                <span className={s.peopleRowInfo}><strong>{m.name}{m.is_self?' (you)':''}</strong><small>{m.is_linked?'Connected member':'Awaiting invitation'}</small></span>
+                <ChevronRight size={14}/>
+              </button>) : <p className={s.emptySmall}>Select a group to view its members.</p>}
             </div>
-            {group.is_owner && <form onSubmit={addPerson} className={s.addMember}>
-              <input value={newPerson} onChange={e=>setNewPerson(e.target.value)} placeholder="Add a person" aria-label="New member name" maxLength={80} required/>
-              <button disabled={busy || group.members.length>=25} aria-label="Add member" title="Add member"><Plus size={18}/></button>
-            </form>}
-            <p className={s.footnote}>Invite each unlinked person to connect their own GInfinity account. Shared data requires the same backend and database.</p>
+            {group?.is_owner && <button type="button" className={s.peopleManage} onClick={()=>setShowMembers(true)}><UserPlus size={14}/> Add or invite member</button>}
           </section>}
-        </aside>
+        </aside>}
 
         <div className={s.right} ref={rightPanel}>
           {showCreate && <section className={s.panel}>
@@ -477,9 +619,24 @@ export default function GSplitPage() {
             </form>
           </section>}
 
-          {group && <>
+          {homeVisible && !showCreate && <section className={s.panel}>
+            <div className={s.panelHeading}><div><span className={s.kicker}>ALL YOUR SHARED FINANCES</span><h2>Split Bills</h2><p>Choose a group on the left, create a new group, or join using an invitation.</p></div></div>
+            <p className={s.emptySmall}>All expenses, settlements, receipts, group conversations and activity stay inside their groups.</p>
+          </section>}
+          {!homeVisible && group && <>
             <section className={s.panel}>
-              <div className={s.panelHeading}><div><span className={s.kicker}>ACTIVE GROUP</span><h2>{group.name}</h2><p>Share expenses fairly, with every cent accounted for.</p></div><button className={s.secondary} onClick={startExpense}><Plus size={15}/> Add expense</button></div>
+              <div className={s.panelHeading}><div><button className={s.backToGroups} type="button" onClick={()=>{setHomeVisible(true);setShowExpense(false);setShowCreate(false);setActiveTab('expenses');}}><ArrowLeft size={14}/> All groups</button><h2>{group.name}</h2><p>{group.members.length} {countWords(group.members.length)} in this group</p></div></div>
+              <div className={s.groupTools}>
+                {group.is_owner && <button type="button" className={s.secondary} onClick={()=>{setEditGroupName(group.name);setShowEditGroup(true);}}><Pencil size={14}/> Edit group</button>}
+              </div>
+              <div className={s.workspaceTabs} role="tablist" aria-label="Group workspace">
+                <button type="button" role="tab" aria-selected={activeTab==='expenses'} className={activeTab==='expenses'?s.workspaceTabActive:s.workspaceTab} onClick={()=>setActiveTab('expenses')}><Receipt size={15}/> Expenses</button>
+                <button type="button" role="tab" aria-selected={activeTab==='members'} className={activeTab==='members'?s.workspaceTabActive:s.workspaceTab} onClick={()=>setActiveTab('members')}><UsersRound size={15}/> Members</button>
+                <button type="button" role="tab" aria-selected={activeTab==='settle'} className={activeTab==='settle'?s.workspaceTabActive:s.workspaceTab} onClick={()=>setActiveTab('settle')}><ArrowRight size={15}/> Settle</button>
+                <button type="button" role="tab" aria-selected={activeTab==='inbox'} className={activeTab==='inbox'?s.workspaceTabActive:s.workspaceTab} onClick={()=>setActiveTab('inbox')}><MessageCircle size={15}/> Inbox {chatUnread>0 && <span className={s.unreadPill}>{chatUnread>99?'99+':chatUnread}</span>}</button>
+                <button type="button" role="tab" aria-selected={activeTab==='activity'} className={activeTab==='activity'?s.workspaceTabActive:s.workspaceTab} onClick={()=>setActiveTab('activity')}><History size={15}/> Activity {Boolean(group.unread_count) && <span className={s.unreadPill}>{group.unread_count}</span>}</button>
+              </div>
+              {activeTab==='expenses' && <>
               {showExpense && <form onSubmit={addExpense} className={s.expenseForm}>
                 <div className={s.formTop}><div className={s.labelCaps}>{editingId ? `EDIT EXPENSE · REVISION ${editingRevision}` : 'NEW SHARED EXPENSE'}</div><button type="button" className={s.iconButton} onClick={stopEdit} aria-label="Close expense form"><X size={16}/></button></div>
                 <div className={s.receiptBlock}>
@@ -517,45 +674,137 @@ export default function GSplitPage() {
                 <div className={s.modeGroup} role="group" aria-label="Split method">
                   {(["equal","custom","percentage"] as SplitMethod[]).map(method=><button key={method} type="button" aria-pressed={expense.method===method} className={expense.method===method?s.modeActive:""} onClick={()=>selectMethod(method)}>{method==="equal"?"Equally":method==="custom"?"By amount":"By percentage"}</button>)}
                 </div>
+                <label className={s.sharesToggle}><input type="checkbox" checked={shareWeights} onChange={e=>{setShareWeights(e.target.checked);if(e.target.checked){setExpense(v=>({...v,method:'percentage'}));setWeights(Object.fromEntries(group.members.map(m=>[m.id,'1'])));}else{selectMethod('equal');}}}/> Split by shares (weights)</label>
+                {shareWeights && <p className={s.sumNotice}>Weighted shares are converted to percentages for your existing backend. Example: 2 shares versus 1 share means a 2:1 split.</p>}
                 <div className={s.shares}>
                   {group.members.map(m=><div key={m.id} className={s.shareRow}>
                     <span>{m.name}{m.is_self?" (you)":""}</span>
-                    {expense.method==="equal"?<strong>{money(computedShares[m.id]||0)}</strong>:<div className={s.shareInput}><span>{expense.method==="percentage"?"%":"$"}</span><input type="number" min="0" step="0.01" required value={shares[m.id]??""} onChange={e=>setShares(v=>({...v,[m.id]:e.target.value}))} aria-label={`${m.name} ${expense.method==='percentage'?'percentage':'amount'}`}/></div>}
+                    {shareWeights?<div className={s.shareInput}><span>shares</span><input type="number" min="0" step="1" value={weights[m.id]??'1'} onChange={e=>setWeights(v=>({...v,[m.id]:e.target.value}))} aria-label={`${m.name} shares`}/></div>:expense.method==="equal"?<strong>{money(computedShares[m.id]||0)}</strong>:<div className={s.shareInput}><span>{expense.method==="percentage"?"%":"$"}</span><input type="number" min="0" step="0.01" required value={shares[m.id]??""} onChange={e=>setShares(v=>({...v,[m.id]:e.target.value}))} aria-label={`${m.name} ${expense.method==='percentage'?'percentage':'amount'}`}/></div>}
                   </div>)}
                 </div>
-                {expense.method!=="equal" && <div className={s.sumNotice}>
+                {expense.method!=="equal" && !shareWeights && <div className={s.sumNotice}>
                   {expense.method==="percentage"?`Percentage total: ${enteredSum.toFixed(2)}% (must be 100%)`:`Allocated: ${money(enteredSum)} of ${money(expense.amount||0)}`}
                 </div>}
-                <div className={s.formFoot}><div><ShieldCheck size={15}/> Saved only to G Split — no new bank transaction.</div><button disabled={busy || previewLoading || !moneyOrBlank(expense.amount) || (expense.method === "percentage" && Math.abs(enteredSum-100) > .001) || (expense.method === "custom" && Math.abs(enteredSum-Number(expense.amount)) > .001)} className={s.primary}>{busy?<LoaderCircle size={17} className={s.spin}/>:<Check size={17}/>} {editingId ? "Save changes" : "Save expense"}</button></div>
+                <div className={s.formFoot}><div><ShieldCheck size={15}/> Saved only to G Split — no new bank transaction.</div><button disabled={busy || previewLoading || !moneyOrBlank(expense.amount) || (!shareWeights && expense.method === "percentage" && Math.abs(enteredSum-100) > .001) || (!shareWeights && expense.method === "custom" && Math.abs(enteredSum-Number(expense.amount)) > .001) || (shareWeights && group.members.reduce((total,m)=>total+Math.max(0,Number(weights[m.id]||0)),0) <= 0)} className={s.primary}>{busy?<LoaderCircle size={17} className={s.spin}/>:<Check size={17}/>} {editingId ? "Save changes" : "Save expense"}</button></div>
               </form>}
               <div className={s.activityHeader}><h3>Shared expenses <span className={s.count}>{group.expenses.length}</span></h3><span>Latest first</span></div>
-              {group.expenses.length===0?<div className={s.emptyActivity}><CircleDollarSign size={28}/><strong>No expenses yet</strong><p>Add the first bill and we&apos;ll calculate everyone&apos;s share.</p><button className={s.secondary} onClick={()=>setShowExpense(true)}><Plus size={15}/> Add first expense</button></div>:
+              {group.expenses.length===0?<div className={s.emptyActivity}><CircleDollarSign size={28}/><strong>No expenses yet</strong><p>Add the first bill and we&apos;ll calculate everyone&apos;s share.</p></div>:
                 <div className={s.expenseList}>{group.expenses.map(item=><div className={s.expenseRow} key={item.id}>
                   <div className={s.expenseIcon}>{item.receipt_id?<FileText size={18}/>:<CreditCard size={18}/>}</div>
                   <div className={s.expenseInfo}><strong>{item.title} {item.edited_at && <span className={s.editedBadge} title={`Edited ${new Date(item.edited_at).toLocaleString()}`}>Edited · {item.edited_by || 'A member'}</span>}</strong><span>{item.spent_on} · Paid by {nameOf(item.paid_by_id)} · {item.method=== "percentage"?"Percentage":item.method==="custom"?"Custom":"Equal"} split</span><div className={s.expenseShares}>{item.shares.map(sh=><small key={sh.member_id}>{nameOf(sh.member_id)}: {money(sh.amount)}</small>)}</div></div>
                   <div className={s.expenseValue}><strong>{money(item.amount)}</strong>{item.has_group_receipt && <button type="button" className={s.viewReceipt} title="Download shared receipt" aria-label={`View receipt for ${item.title}`} onClick={()=>void viewReceipt(item)}><Download size={13}/> Receipt</button>}<button className={s.editButton} disabled={busy} type="button" title="Edit this expense" aria-label={`Edit ${item.title}`} onClick={()=>startEdit(item)}><Pencil size={15}/></button><button disabled={busy} type="button" title="Delete this expense" aria-label={`Delete ${item.title}`} onClick={()=>void removeExpense(item.id)}><Trash2 size={15}/></button></div>
                 </div>)}</div>}
+              </>}
             </section>
-            <section className={s.panel}>
+            {activeTab==='members' && <section className={s.panel}>
+              <div className={s.panelHeading}><div><h2>Group members</h2><p>Invite links and member status</p></div>{group.is_owner&&<button type="button" className={s.secondary} onClick={()=>setShowMembers(true)}><UserPlus size={14}/> Add member</button>}</div>
+              <div className={s.people}>{group.members.map(m=><div key={m.id} className={s.person}>
+                <div className={s.personSymbol}>{m.name.charAt(0).toUpperCase()}</div>
+                <div className={s.personName}><strong>{m.name}</strong><small>{m.is_self?'You':m.is_linked?'Connected':'Invitation pending'}</small></div>
+                {group.is_owner&&!m.is_linked&&!m.is_self&&<button type="button" className={s.inviteButton} disabled={busy} onClick={()=>void inviteMember(m.id)}><Link2 size={14}/> Link</button>}
+              </div>)}</div>
+              {shareLink&&<div className={s.modalLink}><input readOnly value={shareLink} aria-label="Invitation link"/><button type="button" className={s.secondary} onClick={()=>void navigator.clipboard?.writeText(shareLink)}><Copy size={14}/> Copy</button></div>}
+              <p className={s.footnote}><ShieldCheck size={13}/> A new user opens the invite link or uses Join group on the Split Bills screen, then signs in to claim their spot.</p>
+            </section>}
+            {activeTab==='settle' && <section className={s.panel}>
               <div className={s.panelHeading}><div><span className={s.kicker}>CLOSE THE LOOP</span><h2>Settle up</h2><p>Suggested payments based on everyone&apos;s net share.</p></div><span className={s.count}>{group.suggestions.length} open</span></div>
-              {group.suggestions.length===0?<div className={s.settled}><CheckCircle2 size={25}/><strong>Everyone is settled.</strong><span>All balances in this group are currently even.</span></div>:<div className={s.settlementList}>{group.suggestions.map((item,i)=><div key={`${item.from_member_id}-${item.to_member_id}-${i}`} className={s.settleRow}>
+              <form className={s.manualSettlement} onSubmit={e=>void recordManualSettlement(e)}>
+                <label>Settle with
+                  <select value={settleMemberId ?? ''} onChange={e=>{const id=Number(e.target.value);setSettleMemberId(id||null);const suggested=group.suggestions.find(s=>(s.from_member_id===id&&s.to_member_id===self?.id)||(s.from_member_id===self?.id&&s.to_member_id===id));setSettleDirection(suggested?.from_member_id===id?'receive':'pay');setSettleAmount(suggested?String(suggested.amount):'');}} required>
+                    <option value="">Select a member</option>
+                    {group.members.filter(m=>!m.is_self).map(m=><option value={m.id} key={m.id}>{m.name}</option>)}
+                  </select>
+                </label>
+                {settleMemberId!==null&&<div className={s.paymentDirections}>
+                  <label><input type="radio" checked={settleDirection==='pay'} onChange={()=>setSettleDirection('pay')}/> I paid {nameOf(settleMemberId)}</label>
+                  <label><input type="radio" checked={settleDirection==='receive'} onChange={()=>setSettleDirection('receive')}/> {nameOf(settleMemberId)} paid me</label>
+                </div>}
+                <label>Amount ($)<input type="number" min="0.01" step="0.01" value={settleAmount} onChange={e=>setSettleAmount(e.target.value)} placeholder="0.00" required/></label>
+                <button type="submit" className={s.primary} disabled={busy||!settleMemberId||!(Number(settleAmount)>0)}>Record settlement</button>
+                <p className={s.footnote}>Partial payments are allowed. To correct a recorded settlement, undo it below and record the corrected amount; both actions stay in the activity history.</p>
+              </form>
+              {group.suggestions.length===0?<div className={s.settled}><CheckCircle2 size={17}/><strong>Everyone is settled.</strong></div>:<div className={s.settlementList}>{group.suggestions.map((item,i)=><div key={`${item.from_member_id}-${item.to_member_id}-${i}`} className={s.settleRow}>
                 <div className={s.settleFlow}><span className={s.personSymbol}>{nameOf(item.from_member_id).charAt(0).toUpperCase()}</span><div><strong>{nameOf(item.from_member_id)} <ArrowRight size={13}/> {nameOf(item.to_member_id)}</strong><small>Suggested repayment</small></div></div>
                 <strong>{money(item.amount)}</strong><button type="button" className={s.secondary} disabled={busy} onClick={()=>void settle(item)}><Check size={14}/> Mark paid</button>
               </div>)}</div>}
-              {group.settlements.length>0 && <div className={s.paidHistory}><h3>Payment history</h3>{group.settlements.map(payment=><div className={s.paymentRow} key={payment.id}><div><strong>{nameOf(payment.from_member_id)} paid {nameOf(payment.to_member_id)}</strong><span>{payment.settled_on} · {money(payment.amount)}</span></div><button title="Undo repayment" aria-label="Undo repayment" type="button" disabled={busy} onClick={()=>void undoSettlement(payment.id)}><X size={15}/></button></div>)}</div>}
-              {(group.activity?.length || 0)>0 && <details className={s.activityDetails}>
-                <summary><History size={14}/> Group activity <span className={s.count}>{group.activity?.length}</span></summary>
-                <div className={s.historyList}>{group.activity?.map(a=><div className={s.historyItem} key={a.id}>
-                  <strong>{a.summary}</strong><span>{a.actor} · {new Date(a.at).toLocaleString()}</span>
-                  {a.action==='expense_edited' && <small>{describeChanges(a)}</small>}
-                </div>)}</div>
-              </details>}
+              {group.settlements.length>0 && <div className={s.paidHistory}><h3>Payment history</h3>{group.settlements.map(payment=><div className={s.paymentRow} key={payment.id}><div><strong>{nameOf(payment.from_member_id)} paid {nameOf(payment.to_member_id)}</strong><span>{payment.settled_on} · {money(payment.amount)}</span></div><button title="Undo or correct repayment" aria-label="Undo or correct repayment" type="button" disabled={busy} onClick={()=>void undoSettlement(payment.id)}><X size={15}/></button></div>)}</div>}
               <p className={s.footnote}><ShieldCheck size={13}/> Mark paid only after money changes hands. GInfinity tracks repayments; it does not transfer money.</p>
-            </section>
-            <div className={s.bottomActions}><Link href="/g-suite/receipts"><Receipt size={15}/> Open Smart Receipts <ArrowRight size={14}/></Link><button disabled={busy || !group.is_owner} className={s.dangerLink} onClick={()=>void deleteGroup()}><Trash2 size={14}/> Delete empty group</button></div>
+            </section>}
+            {activeTab==='expenses' && <div className={s.bottomActions}><Link href="/g-suite/receipts"><Receipt size={15}/> Open Smart Receipts <ArrowRight size={14}/></Link></div>}
+            {activeTab==='inbox' && <section className={s.panel}>
+              <div className={s.chatTitle}><div><h3>Group Inbox</h3><p>Only linked members of {group.name} can read or send messages.</p></div><span className={s.count}>{group.members.filter(m=>m.is_linked).length} connected</span></div>
+              {chatError && <div role="alert" className={s.chatError}>{chatError}</div>}
+              <div className={s.chatScroll} ref={chatScroll} role="log" aria-label="Group conversation" aria-live="off">
+                {chatHasOlder && <button className={s.olderButton} type="button" onClick={()=>void loadOlderChat()} disabled={chatOlderLoading}>{chatOlderLoading?'Loading…':'Load older messages'}</button>}
+                {chatLoading && !chatMessages.length && <p className={s.chatBlank}>Loading group messages…</p>}
+                {!chatLoading && !chatMessages.length && <div className={s.chatBlank}><MessageCircle size={23}/><strong>No messages yet</strong><span>Start a private conversation with your group.</span></div>}
+                {chatMessages.map(m=><div key={m.id} className={`${s.chatLine} ${m.mine?s.chatMine:''}`}>
+                  <div className={s.chatBubble}><div className={s.chatMeta}><strong>{m.mine?'You':m.sender_name}</strong><time dateTime={m.created_at}>{new Date(m.created_at).toLocaleString()}</time></div><p>{m.body}</p></div>
+                </div>)}
+              </div>
+              <form onSubmit={e=>void sendChatMessage(e)} className={s.chatComposer}>
+                <input aria-label="Message your group" value={chatDraft} onChange={e=>setChatDraft(e.target.value)} maxLength={1500} placeholder="Message your group…" disabled={chatSending}/>
+                <button className={s.compactPrimary} type="submit" disabled={!chatDraft.trim() || chatSending} aria-label="Send message"><Send size={17}/></button>
+              </form>
+              <p className={s.chatHint}>Messages stay inside this group. Only linked GInfinity members can participate; the chat does not move money.</p>
+            </section>}
+            {activeTab==='activity' && <section className={s.panel}>
+              <div className={s.chatTitle}>
+                <div>
+                  <h3>Group Activity {Boolean(group.unread_count) && <span className={s.unreadPill}>{group.unread_count}</span>}</h3>
+                  <p>New notifications for you. The shared activity log stays intact.</p>
+                </div>
+                <button type="button" className={s.secondary} disabled={busy || !(group.unread_count ?? 0)} onClick={()=>void clearActivityNotifications()}><CheckCheck size={14}/> Clear notifications</button>
+              </div>
+              <div className={`${s.activityScroll} ${s.activityNotificationScroll}`} aria-live="polite">
+                {(group.notifications || []).length
+                  ? (group.notifications || []).map(n=><div key={n.id} className={s.notificationRow}><strong>{n.summary}</strong><span>{n.actor} · {new Date(n.at).toLocaleString()}</span></div>)
+                  : <div className={s.activityCaughtUp}><CheckCircle2 size={23}/><strong>You're all caught up</strong><span>New changes in this group will appear here.</span></div>}
+              </div>
+              <details className={s.activityAuditDetails}>
+                <summary><History size={15}/> View full history <span>{(group.activity || []).length} recorded changes</span></summary>
+                <div className={s.activityAuditScroll}>
+                  {(group.activity || []).length
+                    ? (group.activity || []).map(a=><div key={a.id} className={s.notificationRow}><strong>{a.summary}</strong><span>{a.actor} · {new Date(a.at).toLocaleString()}</span>{a.action==='expense_edited' && <small>{describeChanges(a)}</small>}</div>)
+                    : <p className={s.emptySmall}>No group changes recorded yet.</p>}
+                </div>
+                <p className={s.activityAuditHint}>Group expense, repayment and membership history cannot be cleared. Other members keep their own notification preferences.</p>
+              </details>
+            </section>}
           </>}
         </div>
       </div>
     </>}
+    {group && selectedMemberId!==null && (()=>{const member=group.members.find(m=>m.id===selectedMemberId);return member ? <div className={s.modalBackdrop} role="presentation"><div role="dialog" aria-modal="true" aria-labelledby="split-profile-title" className={s.compactModal}>
+      <div className={s.modalHeading}><h2 id="split-profile-title">Member details</h2><button type="button" className={s.iconButton} onClick={()=>setSelectedMemberId(null)} aria-label="Close member details"><X size={18}/></button></div>
+      <div className={s.profileHeading}><div className={s.personSymbol}>{member.name.slice(0,1).toUpperCase()}</div><div><strong>{member.name}</strong><p>{member.is_self?'You':member.is_linked?'Connected GInfinity member':'Not yet linked to a GInfinity account'}</p></div></div>
+      <div className={s.profileBalance}><span>Group balance</span><strong>{money(member.balance)}</strong></div>
+      <p className={s.modalHelp}>A positive balance means this member is owed money; a negative balance means they owe. Chat access requires a linked account.</p>
+      {group.is_owner && !member.is_linked && <button type="button" className={s.secondary} disabled={busy} onClick={()=>{setSelectedMemberId(null);void inviteMember(member.id);}}><Link2 size={15}/> Create invite link</button>}
+    </div></div> : null;})()}
+    {group && showMembers && <div className={s.modalBackdrop} role="presentation">
+      <div role="dialog" aria-modal="true" aria-labelledby="split-members-title" className={s.compactModal}>
+        <div className={s.modalHeading}><h2 id="split-members-title">Members & invitations</h2><button type="button" className={s.iconButton} aria-label="Close members" onClick={()=>setShowMembers(false)}><X size={18}/></button></div>
+        <div className={s.people}>
+          {group.members.map((m,i)=><div key={m.id} className={s.person}>
+            <div className={s.personSymbol}>{m.name.trim().charAt(0).toUpperCase()||"?"}</div>
+            <div className={s.personName}><strong>{m.name}</strong><small>{m.is_self?"You":m.is_linked?"Connected":`Not linked · Member ${i+1}`}</small></div>
+            {group.is_owner && !m.is_linked && <button type="button" className={s.inviteButton} disabled={busy} onClick={()=>void inviteMember(m.id)}><Link2 size={13}/> Invite link</button>}
+            {group.is_owner && m.is_linked && !m.is_self && <button type="button" className={s.inviteButton} disabled={busy} onClick={()=>void disconnectMember(m.id,m.name)}>Disconnect</button>}
+          </div>)}
+        </div>
+        {group.is_owner && <form onSubmit={addPerson} className={s.addMember}><input value={newPerson} onChange={e=>setNewPerson(e.target.value)} placeholder="Member name" maxLength={80} required aria-label="Member name"/><button type="submit" disabled={busy || group.members.length>=25} aria-label="Add member"><Plus size={18}/></button></form>}
+        <p className={s.modalHelp}>Choose Invite link beside an unlinked member to create a private, single-use seven-day invitation. Everyone must use this GInfinity server.</p>
+        {shareLink && <div className={s.modalLink}><input readOnly value={shareLink} aria-label="Shareable invitation"/><button type="button" className={s.secondary} onClick={()=>void navigator.clipboard?.writeText(shareLink)}><Copy size={14}/> Copy</button></div>}
+      </div>
+    </div>}
+    {group && showEditGroup && group.is_owner && <div className={s.modalBackdrop} role="presentation">
+      <div role="dialog" aria-modal="true" aria-labelledby="split-edit-title" className={s.compactModal}>
+        <div className={s.modalHeading}><h2 id="split-edit-title">Edit group</h2><button type="button" className={s.iconButton} aria-label="Close edit group" onClick={()=>setShowEditGroup(false)}><X size={18}/></button></div>
+        <form onSubmit={updateGroupName} className={s.form}><label>Group name<input maxLength={100} required value={editGroupName} onChange={e=>setEditGroupName(e.target.value)}/></label><button className={s.primary} disabled={busy||!editGroupName.trim()} type="submit"><Check size={15}/> Save group</button></form>
+        {error && <p className={s.modalError} role="alert">{error}</p>}
+        <div className={s.modalDanger}><button type="button" disabled={busy} className={s.dangerButton} onClick={()=>void deleteGroup()}><Trash2 size={15}/> Delete group</button><p>Only empty groups without recorded expenses, repayments or connected members can be deleted. Existing financial records cannot be silently erased.</p></div>
+      </div>
+    </div>}
   </div>;
 }

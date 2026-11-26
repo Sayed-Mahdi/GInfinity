@@ -1,8 +1,10 @@
 "use client";
 
+import { GSuiteToolHeader, suitePageClassName } from "@/components/g-suite-tool-header";
+
 import Link from "next/link";
 import {
-  ArrowLeft, ArrowRight, Check, CheckCircle2, FileImage, FileText, Link2,
+  ArrowRight, Check, CheckCircle2, FileImage, FileText, Link2,
   LoaderCircle, ScanLine, Search, ShieldCheck, Trash2, UploadCloud, X, UsersRound,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
@@ -286,16 +288,8 @@ export default function SmartReceiptsPage() {
     } catch (e) { setError((e as Error).message); }
   }
 
-  return <div className={styles.page}>
-    <Link className={styles.back} href="/g-suite"><ArrowLeft size={15}/> Back to G Suite</Link>
-    <header className={styles.hero}>
-      <div>
-        <div className={styles.eyebrow}><ScanLine size={16}/> G SUITE / SMART RECEIPTS</div>
-        <h1>Every receipt, <em>understood.</em></h1>
-        <p>Scan a receipt, verify its details, and connect it to a purchase you already made.</p>
-      </div>
-      <div className={styles.heroMark} aria-hidden="true">∞</div>
-    </header>
+  return <div className={`${styles.page} ${suitePageClassName}`}>
+    <GSuiteToolHeader title="Smart Receipts" description="Scan, verify, and organize your receipts in one place."/>
     {error && <div role="alert" className={styles.error}><X size={17}/>{error}</div>}
     {notice && <div role="status" className={styles.success}><CheckCircle2 size={18}/>{notice}</div>}
 

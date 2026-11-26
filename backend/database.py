@@ -13,7 +13,7 @@ DATABASE_URL = URL.create(
     password=os.environ["POSTGRES_PASSWORD"],
     host="127.0.0.1",
     port=5432,
-    database="ginfinity",
+    database="ginfinity_v2_dev",
 )
 
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)

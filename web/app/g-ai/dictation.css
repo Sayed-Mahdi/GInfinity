@@ -1,0 +1,35 @@
+/* GInfinity v0.11.9: scoped dictation additions; no global layout modifications. */
+.gi-v074-page .g-ai-compose .gi-dictation-controls {
+  position: relative; display: inline-flex; flex: 0 0 auto; align-items: center; gap: 5px;
+}
+.gi-v074-page .g-ai-compose .gi-voice-conversation-button { flex-shrink: 0; }
+.gi-v074-page .g-ai-compose .gi-dictation-cancel {
+  width: 32px; height: 42px; flex: 0 0 32px; border-color: transparent;
+}
+.gi-v074-page .gi-dictation-status {
+  position: absolute; right: -44px; bottom: calc(100% + 16px);
+  width: max-content; max-width: min(330px, 78vw); padding: 9px 12px;
+  border: 1px solid rgba(204,215,231,.28); border-radius: 12px;
+  background: #1a202a; color: #e8edf6; box-shadow: 0 10px 35px rgba(0,0,0,.38);
+  font-size: 12px; line-height: 1.4; pointer-events: none; z-index: 2;
+}
+.gi-v074-page .gi-dictation-error {
+  border-color: rgba(249,154,170,.42); color: #ffd0d8;
+}
+.gi-dictation-spinner { animation: gi-dictation-spin 1.1s linear infinite; }
+@keyframes gi-dictation-spin { to { transform: rotate(360deg); } }
+@media (max-width: 580px) {
+  .gi-v074-page .g-ai-compose { gap: 5px; }
+  .gi-v074-page .g-ai-compose .gi-dictation-controls { gap: 2px; }
+  .gi-v074-page .g-ai-compose .gi-dictation-controls .gi-voice-mic,
+  .gi-v074-page .g-ai-compose .gi-voice-conversation-button { width: 34px; height: 38px; flex: 0 0 34px; }
+  .gi-v074-page .g-ai-compose .gi-dictation-controls .gi-dictation-cancel { width: 26px; flex: 0 0 26px; }
+  .gi-v074-page .gi-dictation-status { right: -35px; }
+}
+@media (prefers-reduced-motion: reduce) { .gi-dictation-spinner { animation: none; } }
+:root[data-theme="light"] .gi-v074-page .gi-dictation-status {
+  background: #f9fbff; border-color: #cad4e2; color: #303b4b;
+}
+:root[data-theme="light"] .gi-v074-page .gi-dictation-error {
+  color: #a12136; border-color: #dca2ab;
+}

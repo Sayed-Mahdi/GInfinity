@@ -144,3 +144,110 @@
   .deleteButton { width: 100%; }
   .deleteConfirmActions button { flex: 1 1 auto; }
 }
+
+
+/* GInfinity V2.19 — same sizing and typographic rhythm as Budgets & other compact pages.
+   Frontend-only. Account data source and existing form rules are unchanged. */
+.compactPage {display:flex;flex-direction:column;gap:12px!important;min-width:0;width:100%;color:var(--text)}
+.compactPage .toolbar {min-height:76px;padding:8px 0 18px;gap:12px;align-items:center}
+.compactPage .pageTitle {font-size:clamp(25px,2.7vw,30px);font-weight:650;line-height:1.2;letter-spacing:-.65px}
+.titleBlock {display:flex;flex-direction:column;gap:3px;min-width:0}
+.titleBlock p {margin:0;color:var(--muted);font-size:11px;line-height:1.4}
+.compactPage .actions button {min-height:36px;padding:8px 13px;font-size:11px;font-weight:650;white-space:nowrap;border-radius:9px}
+.summary {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
+.balanceSummary {border:1px solid var(--border);background:linear-gradient(145deg,var(--surface),var(--surface-elevated));border-radius:12px;min-height:96px;padding:13px 16px;display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0}
+.summaryHeading {display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);line-height:1.3}
+.summaryHeading > span:first-child {height:7px;width:7px;border-radius:50%;flex:none}
+.balanceSummary strong {font-size:clamp(21px,2vw,26px);font-weight:650;letter-spacing:-.5px;line-height:1.17;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.balanceSummary small {color:var(--muted-subtle);font-size:10px;line-height:1.35;overflow-wrap:anywhere}
+.sandboxBadge {display:inline-flex;padding:2px 6px;border:1px solid var(--border);border-radius:5px;color:var(--muted);font-size:9px;letter-spacing:.05em}
+.manualDot {background:#a8b1c0;box-shadow:0 0 0 2px rgba(168,177,192,.1)}
+.linkedDot {background:#35cda1;box-shadow:0 0 0 2px rgba(53,205,161,.13)}
+.railSection,.activitySection {border:1px solid var(--border);background:var(--surface);border-radius:13px;min-width:0}
+.railSection {padding:14px 16px 13px;overflow:hidden}
+.railHead {display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0;padding-bottom:10px;border-bottom:1px solid var(--border-light)}
+.sectionName {min-width:0}
+.sectionName h2 {display:flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:650;line-height:1.3;color:var(--text)}
+.sectionName h2 span {font-size:11px;font-weight:500;color:var(--muted)}
+.sectionName p {font-size:10px;line-height:1.4;margin:4px 0 0;color:var(--muted)}
+.railTools {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;min-height:34px;margin:9px 0}
+.filters {display:flex;align-items:center;gap:2px;padding:2px;border-radius:8px;border:1px solid var(--border);background:var(--surface-elevated)}
+.filters button {border:0;background:transparent;color:var(--muted);padding:6px 10px;border-radius:6px;font-size:11px;line-height:1.2;cursor:pointer}
+.filters button:hover {color:var(--text)}
+.filters .selectedFilter {background:var(--surface-soft);color:var(--text)}
+.railNavigation {display:flex;align-items:center;gap:10px}
+.railNavigation>span,.accountCount {font-size:10px;color:var(--muted-subtle)}
+.arrows {display:flex;align-items:center;gap:5px}
+.arrow {display:grid;place-items:center;cursor:pointer;width:30px;height:30px;border:1px solid var(--border);border-radius:8px;background:var(--surface-elevated);color:var(--muted)}
+.arrow:hover {background:var(--surface-hover);color:var(--text)}
+.rail {display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 33px)/4);gap:11px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--muted-subtle) transparent;padding:0 0 7px;min-width:0}
+.accountTile {height:184px;display:grid;grid-template-rows:36px minmax(0,1fr) 38px;gap:5px;min-width:0;border:1px solid var(--border);border-radius:11px;background:var(--surface-elevated);padding:11px 12px;scroll-snap-align:start;overflow:hidden}
+.tileTop {display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.tileIdentity {display:flex;align-items:center;justify-content:flex-start;gap:8px;flex:1;min-width:0}
+.tileIdentity :global(.financial-identity-icon) {width:29px;height:29px;flex-shrink:0}
+.tileIdentity strong {font-size:12px;font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sourceTag {display:inline-flex;gap:5px;align-items:center;flex:none;font-size:10px;color:var(--muted);white-space:nowrap}
+.sourceTag i,.linkedFooterLabel i {height:7px;width:7px;border-radius:50%;display:inline-block;flex:none}
+.tileInformation {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;gap:4px;overflow:hidden}
+.tileAmount {font-size:clamp(18px,1.7vw,23px);font-weight:650;letter-spacing:-.45px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tileMeta,.tileSecondary {font-size:10px;line-height:1.3;color:var(--muted);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tileSecondary {color:var(--muted-subtle)}
+.tileFooter {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;border-top:1px solid var(--border-light);padding-top:8px;min-width:0}
+.recordLink {display:inline-flex;align-items:center;gap:3px;font-size:10px;color:var(--muted);text-decoration:none;white-space:nowrap;min-width:0}
+.recordLink:hover {color:var(--text);text-decoration:underline}
+.tileAction {display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;padding:5px 7px;min-height:27px;font-size:10px;line-height:1.2;border:1px solid var(--border);border-radius:7px;color:var(--muted);background:var(--surface);cursor:pointer;white-space:nowrap}
+.tileAction:hover {color:var(--text);background:var(--surface-hover)}
+.tileAction:disabled {opacity:.45;cursor:wait}
+.linkedActions {display:flex;align-items:center;gap:5px}
+.linkedFooterLabel {display:inline-flex;align-items:center;gap:5px;font-size:10px;white-space:nowrap;color:var(--muted)}
+.activitySection {padding:14px 16px 13px}
+.activityHeader {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:9px;border-bottom:1px solid var(--border-light)}
+.activityRows {max-height:170px;min-height:54px;overflow-y:auto;scrollbar-width:thin}
+.activityRow {display:flex;align-items:center;gap:10px;min-height:43px;padding:7px 1px;border-top:1px solid var(--border-light);min-width:0}
+.activityRow:first-child {border:0}
+.miniIcon {display:grid;place-items:center;background:var(--surface-elevated);border:1px solid var(--border-light);border-radius:8px;color:var(--muted);width:29px;height:29px;flex:none}
+.rowText {flex:1;min-width:0}
+.rowText strong,.rowText small {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowText strong {font-size:11px;font-weight:600}
+.rowText small {font-size:10px;color:var(--muted);margin-top:2px}
+.rowAmount {font-size:11px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.positive {color:var(--positive)}
+.viewAll {display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--muted);text-decoration:none}
+.viewAll:hover {color:var(--text)}
+.noItems {font-size:11px;color:var(--muted);margin:17px 0}
+.emptyState {min-height:140px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;padding:16px;text-align:center;color:var(--muted)}
+.emptyState strong {font-size:13px;color:var(--text)}
+.emptyState p {font-size:11px;margin:0;line-height:1.5;max-width:400px}
+.emptyState button {font-size:11px}
+.disclaimer {display:flex;align-items:flex-start;gap:7px;margin:0 1px 1px;font-size:10px;color:var(--muted);line-height:1.5}
+.disclaimer svg {flex:none;margin-top:1px}
+.inlineNotice {font-size:11px;color:var(--positive);border:1px solid var(--border);padding:8px 12px;border-radius:9px;background:var(--surface)}
+@media(max-width:1450px){.rail{grid-auto-columns:calc((100% - 22px)/3)}}
+@media(max-width:1060px){.rail{grid-auto-columns:calc((100% - 11px)/2)}}
+@media(max-width:710px){.compactPage .toolbar{align-items:flex-start;min-height:0}.railHead{align-items:flex-start;flex-wrap:wrap}.rail{grid-auto-columns:min(88%,320px)}.summary{grid-template-columns:1fr}.activityHeader{align-items:flex-start}.activityRows{max-height:194px}.tileAmount{font-size:22px}.compactPage .actions{justify-content:flex-start}}
+@media(max-width:450px){.rail{grid-auto-columns:95%}.railTools{align-items:flex-start}.railNavigation>span{display:none}.compactPage .actions button{padding:7px 10px}}
+/* V2.20 - account lifecycle management (matched to the same compact dark UI) */
+.railHeaderControls {display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-width:0}
+.archiveToggle,.archiveToggleActive {display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-elevated);color:var(--muted);font-size:11px;cursor:pointer}
+.archiveToggle:hover,.archiveToggleActive {color:var(--text);background:var(--surface-hover)}
+.lifecyclePanel {background:var(--surface-elevated);border:1px solid var(--border);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:9px}
+.lifecyclePanel>strong,.permanentConfirm>strong {font-size:13px;font-weight:650}
+.lifecyclePanel p {font-size:11px;line-height:1.5;color:var(--muted);margin:0}
+.lifecycleChoices,.permanentConfirm {display:flex;flex-direction:column;gap:10px}
+.lifecycleChoices>button {align-self:flex-start;font-size:11px;min-height:34px}
+.impactWarning {padding:9px 10px;border-left:2px solid var(--negative);background:var(--surface)}
+.confirmInput {font-size:11px;display:flex;flex-direction:column;gap:6px}
+.confirmInput input {min-height:38px;font-size:13px}
+.lifecycleActionRow {display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.manageButton {display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:9px;min-height:36px;padding:8px 11px;font-size:11px;cursor:pointer;margin-right:auto}
+.manageButton:hover {background:var(--surface-hover);color:var(--text)}
+@media(max-width:710px){.railHeaderControls{justify-content:flex-start}.lifecycleActionRow button{flex:1 1 auto}}
+
+/* GINFINITY_V227_DESKTOP_FIT_START */
+@media(max-width:760px) {
+  :global(.app-shell.gi-v227-desktop) .summary {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+  :global(.app-shell.gi-v227-desktop) .balanceSummary {min-width:0;padding:10px 8px;}
+  :global(.app-shell.gi-v227-desktop) .balanceSummary strong {font-size:clamp(15px,4.1vw,19px);overflow-wrap:anywhere;}
+  :global(.app-shell.gi-v227-desktop) .rail {grid-auto-columns:min(84%,270px);}
+}
+/* GINFINITY_V227_DESKTOP_FIT_END */
