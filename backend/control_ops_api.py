@@ -478,7 +478,41 @@ def developer(user:CurrentUser,db:DB,response:Response,request:Request):
                 integration('Plaid',['PLAID_CLIENT_ID','PLAID_SECRET'],records={'accounts':pa,'transactions':pt},description='Previously stored Sandbox records are not a live Plaid connectivity test'),
                 integration('OpenAI API',['OPENAI_API_KEY'],description='Not yet integrated into GInfinity'),
                 integration('Billing provider',['STRIPE_SECRET_KEY'],description='Billing management requires a connected payment provider')
-            ],'runtime_note':'Uptime is per process; no request telemetry or distributed tracing installed'}
+            ],'runtime_note':'Uptime is per process. Unhandled errors are grouped under Errors; no distributed tracing installed'}
+
+
+@router.get('/developer/errors')
+def error_groups(user: CurrentUser, db: DB, response: Response, include_resolved: bool = False):
+    """Grouped unhandled backend errors (ADM-03). Messages are scrubbed before storage."""
+    require(db, user, 'developer', 'admin')
+    _nocache(response)
+    if 'control_error_groups' not in set(inspect(db.get_bind()).get_table_names()):
+        return {'items': [], 'open': 0, 'note': 'Run database migrations to enable error tracking.'}
+    where = '' if include_resolved else 'WHERE resolved_at IS NULL'
+    rows = db.execute(text(f'''SELECT id, error_type, message, route_group, method, stack, occurrences,
+      first_seen, last_seen, resolved_at FROM control_error_groups {where} ORDER BY last_seen DESC LIMIT 100''')).mappings().all()
+    open_count = int(db.execute(text('SELECT COUNT(*) FROM control_error_groups WHERE resolved_at IS NULL')).scalar_one())
+    return {'items': [dict(r) for r in rows], 'open': open_count,
+            'alerts': bool(os.getenv('GINFINITY_ALERT_WEBHOOK_URL', '').startswith('https://')),
+            'note': 'Unhandled API errors grouped by type and code location. No request bodies or values are stored.'}
+
+
+class ErrorResolve(BaseModel):
+    note: str = Field(min_length=5, max_length=300)
+
+
+@router.post('/developer/errors/{error_id}/resolve')
+def resolve_error(error_id: int, data: ErrorResolve, user: CurrentUser, db: DB, response: Response):
+    require(db, user, 'developer', 'admin')
+    row = db.execute(text('SELECT error_type FROM control_error_groups WHERE id=:id FOR UPDATE'), {'id': error_id}).first()
+    if row is None:
+        raise HTTPException(404, 'Error group not found')
+    db.execute(text('UPDATE control_error_groups SET resolved_at=now(), resolved_by=:actor WHERE id=:id'),
+               {'id': error_id, 'actor': user.id})
+    audit(db, user, 'error.resolve', 'error', str(error_id), f'{row.error_type}: {data.note}')
+    db.commit()
+    _nocache(response)
+    return {'ok': True}
 
 
 @router.get('/developer/traffic')

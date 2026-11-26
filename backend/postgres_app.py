@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
+from backend.error_tracking import capture_errors
 from backend.request_guards import RequestGuardMiddleware
 from backend.settings import api_docs_enabled, check_production_ready
 from fastapi.responses import FileResponse, JSONResponse
@@ -77,6 +78,8 @@ app.include_router(plaid_router)
 app.include_router(control_center_router)
 app.include_router(control_ops_router)
 app.middleware("http")(observe_request)
+# Records unhandled errors (scrubbed) for the developer console and optional alerts (ADM-03).
+app.middleware("http")(capture_errors)
 # Outermost: per-IP rate limit and request-size cap before anything else runs (SEC-01, SEC-03).
 app.add_middleware(RequestGuardMiddleware)
 

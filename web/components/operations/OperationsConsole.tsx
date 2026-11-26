@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  Activity, AlertTriangle, BarChart3, CheckCircle2,
+  Activity, AlertTriangle, BarChart3, Bug, CheckCircle2,
   ClipboardList, Clock3, Code2, CreditCard, Database, FileUp, Fingerprint,
   GitBranch, HeartPulse, Landmark, LockKeyhole, Plus, RefreshCcw,
   Search, ShieldCheck, Users, Wrench, XCircle,
@@ -12,7 +12,9 @@ import { request } from "@/lib/api";
 import styles from "./OperationsConsole.module.css";
 
 type Mode = "admin" | "developer";
-type Screen = "overview" | "users" | "support" | "imports" | "incidents" | "audit" | "staff" | "billing" | "health" | "traffic";
+type Screen = "overview" | "users" | "support" | "imports" | "incidents" | "audit" | "staff" | "billing" | "health" | "traffic" | "errors";
+type ErrorGroup = {id:number;error_type:string;message:string;route_group:string;method:string;stack:string;occurrences:number;first_seen:string;last_seen:string;resolved_at:string|null};
+type ErrorData = {items:ErrorGroup[];open:number;alerts:boolean;note:string};
 type Paginated<T> = {items: T[]; total: number; limit: number; offset: number};
 type UserRow = {id:number;display_name:string;masked_email:string;linked:boolean;accounts:number;transactions:number;suspended:boolean};
 type UserDetail = {id:number;display_name:string;masked_email:string;linked:boolean;stats:Record<string,number|string|boolean|null>};
@@ -41,12 +43,13 @@ const adminNav:LinkItem[] = [
 const devNav:LinkItem[] = [
   {id:"health",name:"Infrastructure",icon:HeartPulse},
   {id:"traffic",name:"API request metrics",icon:Activity},
+  {id:"errors",name:"Errors",icon:Bug},
   {id:"imports",name:"Import diagnostics",icon:FileUp},
   {id:"incidents",name:"Incident response",icon:AlertTriangle},
   {id:"audit",name:"Audit trail",icon:Fingerprint},
   {id:"billing",name:"Integrations",icon:Wrench},
 ];
-const title:Record<Screen,string> = {overview:"Platform overview",users:"User operations",support:"Support workspace",imports:"Banking & imports",incidents:"Incident management",audit:"Security audit log",staff:"Team permissions",billing:"Integrations & billing",health:"Developer operations",traffic:"API traffic & errors"};
+const title:Record<Screen,string> = {overview:"Platform overview",users:"User operations",support:"Support workspace",imports:"Banking & imports",incidents:"Incident management",audit:"Security audit log",staff:"Team permissions",billing:"Integrations & billing",health:"Developer operations",traffic:"API traffic & errors",errors:"Backend errors"};
 const fmt = (n:number) => new Intl.NumberFormat("en-US").format(n || 0);
 const time = (v:string|null|undefined) => v ? new Date(v).toLocaleString() : "Not recorded";
 const err = (e:unknown) => e instanceof Error ? e.message : String(e);
@@ -62,6 +65,8 @@ export function OperationsConsole({mode}:{mode:Mode}) {
   const [overview,setOverview] = useState<Overview|null>(null);
   const [dev,setDev] = useState<DevStatus|null>(null);
   const [traffic,setTraffic] = useState<TrafficData|null>(null);
+  const [errors,setErrors] = useState<ErrorData|null>(null);
+  const [resolveNote,setResolveNote] = useState("");
   const [imports,setImports] = useState<ImportData|null>(null);
   const [users,setUsers] = useState<Paginated<UserRow>|null>(null);
   const [search,setSearch] = useState("");
@@ -109,6 +114,7 @@ export function OperationsConsole({mode}:{mode:Mode}) {
         : screen === "audit" ? await request<Paginated<Audit>>(`${endpoint}/audit?offset=${auditOffset}&limit=40`)
         : screen === "staff" ? await request<{items:Staff[]}>(`${endpoint}/staff`)
         : screen === "traffic" ? await request<TrafficData>(`${endpoint}/developer/traffic`)
+        : screen === "errors" ? await request<ErrorData>(`${endpoint}/developer/errors`)
         : screen === "health" || screen === "billing" ? await request<DevStatus>(`${endpoint}/developer/status`)
         : null;
       if(screen==="overview")setOverview(data as Overview);
@@ -120,6 +126,7 @@ export function OperationsConsole({mode}:{mode:Mode}) {
       if(screen==="staff")setStaff((data as {items:Staff[]}).items);
       if(screen==="health"||screen==="billing")setDev(data as DevStatus);
       if(screen==="traffic")setTraffic(data as TrafficData);
+      if(screen==="errors")setErrors(data as ErrorData);
     } catch(e) {setError(err(e));} finally {setLoading(false);}
   },[screen,refresh,query,userOffset,auditOffset]);
   useEffect(()=>{void load();},[load]);
@@ -253,6 +260,19 @@ export function OperationsConsole({mode}:{mode:Mode}) {
           <div className={styles.metricGrid}>{[["Requests (24h)",traffic.hours.reduce((a,b)=>a+Number(b.requests||0),0),Activity],["Server errors",traffic.hours.reduce((a,b)=>a+Number(b.server_errors||0),0),AlertTriangle],["Client errors",traffic.hours.reduce((a,b)=>a+Number(b.client_errors||0),0),XCircle],["Route groups",traffic.route_groups.length,Code2]].map(([label,value,Icon])=>{const I=Icon as typeof Activity;return <div className={styles.metric} key={label as string}><div><span>{label as string}</span><I size={18}/></div><strong>{fmt(value as number)}</strong></div>;})}</div>
           <section className={styles.panel}><h2>HTTP request activity, last 24 hours</h2><p className={styles.note}>{traffic.note} API metrics are recorded in 1-minute aggregate buckets. They are not full distributed traces or exception stack traces.</p><div className={styles.tableScroll}><table><thead><tr><th>Hour</th><th>Requests</th><th>4xx responses</th><th>5xx responses</th></tr></thead><tbody>{traffic.hours.map(h=><tr key={h.hour}><td>{time(h.hour)}</td><td>{fmt(h.requests)}</td><td>{fmt(h.client_errors)}</td><td>{fmt(h.server_errors)}</td></tr>)}</tbody></table></div>{traffic.hours.length===0&&<p className={styles.empty}>No recorded traffic yet. Generate a few authenticated API requests and refresh.</p>}</section>
           <section className={styles.panel}><h2>Route family performance</h2><div className={styles.tableScroll}><table><thead><tr><th>Route group</th><th>Requests</th><th>Avg latency (ms)</th><th>Max latency (ms)</th></tr></thead><tbody>{traffic.route_groups.map(x=><tr key={x.route_group}><td>{x.route_group}</td><td>{fmt(x.requests)}</td><td>{x.avg_duration_ms}</td><td>{x.max_duration_ms}</td></tr>)}</tbody></table></div></section>
+        </>}
+
+        {screen==="errors"&&errors&&<>
+          <div className={styles.metricGrid}>{[["Open error groups",errors.open,Bug],["Occurrences (open)",errors.items.reduce((a,b)=>a+Number(b.occurrences||0),0),AlertTriangle]].map(([label,value,Icon])=>{const I=Icon as typeof Activity;return <div className={styles.metric} key={label as string}><div><span>{label as string}</span><I size={18}/></div><strong>{fmt(value as number)}</strong></div>;})}</div>
+          <section className={styles.panel}><h2>Unhandled API errors</h2><p className={styles.note}>{errors.note} Alerts: {errors.alerts?"sent to the configured webhook for new or returning errors.":"off (set GINFINITY_ALERT_WEBHOOK_URL to enable)."}</p>
+            {errors.items.length===0?<p className={styles.empty}>No open errors.</p>:<>
+              <div className={styles.inputRow}><label>Resolution note (required to mark resolved)<textarea rows={2} value={resolveNote} onChange={e=>setResolveNote(e.target.value)} placeholder="What fixed it, or why it can be ignored"/></label></div>
+              <div className={styles.tableScroll}><table><thead><tr><th>Error</th><th>Where</th><th>Count</th><th>Last seen</th><th></th></tr></thead><tbody>{errors.items.map(g=><tr key={g.id}>
+                <td><strong>{g.error_type}</strong><br/><span className={styles.muted}>{g.message}</span><details><summary>Stack</summary><pre className={styles.muted}>{g.stack}</pre></details></td>
+                <td>{g.method} {g.route_group}</td><td>{fmt(g.occurrences)}</td><td>{time(g.last_seen)}<br/><span className={styles.muted}>First: {time(g.first_seen)}</span></td>
+                <td><button type="button" className={styles.primaryButton} disabled={loading||resolveNote.trim().length<5} onClick={()=>void action(async()=>{await post(`/developer/errors/${g.id}/resolve`,{note:resolveNote});setResolveNote("");},"Error marked resolved and audited.")}>Mark resolved</button></td>
+              </tr>)}</tbody></table></div></>}
+          </section>
         </>}
 
         {(screen==="health"||screen==="billing")&&dev&&<>
