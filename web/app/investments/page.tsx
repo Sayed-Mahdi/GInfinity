@@ -262,7 +262,7 @@ export default function InvestmentsPage() {
             <div><span>{selected.asset_type === "stock" || selected.asset_type === "etf" ? "Shares owned" : "Units owned"}</span><strong>{qtyText(selected.quantity)}</strong></div>
             <div><span>Average buy</span><strong>{selected.average_cost == null ? "—" : dollars(selected.average_cost)}</strong></div>
             <div><span>{selected.market_quote ? "Market price" : "Recorded price"}</span><strong>{selected.marked_price == null ? "—" : dollars(selected.marked_price)}</strong></div>
-            <div><span>Total return</span><strong className={selectedGain === null ? "" : selectedGain < 0 ? s.negative : selectedGain > 0 ? s.positive : ""}>{Number(selected.quantity) === 0 ? "No position" : selectedGain === null ? "Unpriced" : `${signedDollars(selectedGain)}${selectedPct !== null ? ` (${selectedPct >= 0 ? "+" : ""}${selectedPct.toFixed(2)}%)` : ""}`}</strong></div>
+            <div><span>Unrealized return</span><strong className={selectedGain === null ? "" : selectedGain < 0 ? s.negative : selectedGain > 0 ? s.positive : ""}>{Number(selected.quantity) === 0 ? "No position" : selectedGain === null ? "Unpriced" : `${signedDollars(selectedGain)}${selectedPct !== null ? ` (${selectedPct >= 0 ? "+" : ""}${selectedPct.toFixed(2)}%)` : ""}`}</strong></div>
           </div>
           <div className={s.detailActions}>
             <button type="button" className={s.primaryButton} onClick={() => openTrade(selected)}><Plus size={15}/> Record Trade</button>
