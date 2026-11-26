@@ -1,2 +1,8 @@
 -r requirements-v041.txt
 python-multipart>=0.0.20,<1
+# Postgres driver used by backend/database.py (postgresql+psycopg)
+psycopg[binary]>=3.2,<4
+# PDF statement import (backend/import_pdf.py imports fitz)
+pymupdf>=1.24
+# Clerk JWT verification and Plaid token encryption
+cryptography>=43

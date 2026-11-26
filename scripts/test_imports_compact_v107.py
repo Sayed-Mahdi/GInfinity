@@ -6,7 +6,7 @@ page = (ROOT / "web/app/imports/page.tsx").read_text()
 css = (ROOT / "web/app/imports/imports.module.css").read_text()
 shell = (ROOT / "web/components/app-shell.tsx").read_text()
 checks = {
-    "Single compact page heading": page.count("<h1 className={styles.pageTitle}>Import Statements</h1>") == 1,
+    "Single compact page heading": page.count('<GSuiteToolHeader title="Import Statements"') == 1 and "<h1" not in page,
     "Import guide inline link": 'className={styles.guideLink}' in page and 'CircleHelp size={17}' in page and '> Import guide' in page,
     "Upload statement action": "Upload Statement" in page and "onClick={openUpload}" in page,
     "Welcome prompt": "Upload your bank statement" in page and "Choose PDF or CSV" in page,
@@ -23,7 +23,7 @@ checks = {
     "Invalid row guard": "!row.error" in page,
     "Explicit approval": "selected.length === 0" in page and 'onClick={handleCommit}' in page,
     "Unchanged row editing": "categories[String(row.index)] ?? row.category" in page,
-    "No duplicate breadcrumb": 'pathname !== "/imports"' in shell,
+    "No duplicate breadcrumb": 'className="breadcrumb"' not in shell,
     "Dialog theme": 'background:var(--surface)' in css and 'color:var(--text)' in css,
     "Responsive breakpoints": "@media(max-width:680px)" in css,
     "No marketing hero": "Import your activity." not in page and 'MONEY / IMPORT STATEMENT' not in page,

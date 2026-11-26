@@ -9,18 +9,21 @@ import json
 root = Path(__file__).resolve().parents[1]
 source = (root / 'web/lib/subscription-brand-catalog.ts').read_text()
 component = (root / 'web/components/subscription-brand-logo.tsx').read_text()
+unified = (root / 'web/components/unified-brand-logo.tsx').read_text()
 page = (root / 'web/app/subscriptions/page.tsx').read_text()
 css = (root / 'web/app/subscriptions/subscriptions.module.css').read_text()
 
-assert 'referrerPolicy="no-referrer"' in component
-assert 'loading="lazy"' in component
-assert 'onError' in component and 'monogram' in component
-assert page.count('<SubscriptionBrandLogo name=') == 2
-assert 'SubscriptionBrandLogo name={m.name}' in page
-assert 'SubscriptionBrandLogo name={d.merchant}' in page
+# Rendering moved to the shared UnifiedBrandLogo component.
+assert 'UnifiedBrandLogo' in component
+assert 'referrerPolicy="no-referrer"' in unified
+assert 'loading="lazy"' in unified
+assert 'onError' in unified and 'monogram' in unified
+assert page.count('<SubscriptionBrandLogo name=') == 3
+assert 'SubscriptionBrandLogo name={item.name}' in page
+assert 'SubscriptionBrandLogo name={selected.name}' in page
 assert 'SubscriptionBrandLogo' in component
 assert '.logo img' in css
-assert 'Save' in page and 'Connect bank' in page and 'How it works' in page
+assert 'Save' in page and 'Add subscription' in page
 assert '/api/manual-subscriptions' in page and '/api/subscriptions' in page
 assert 'DOMAIN_IN_NAME' in source
 assert 'CHARGE_PREFIX' in source

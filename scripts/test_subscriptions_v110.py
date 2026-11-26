@@ -9,7 +9,7 @@ for target in ('@router.get("")','@router.post(""','@router.put("/{id}")','@rout
  assert target in api,target
 for target in ('user_id','amount > 0','ManualSubscription','next_due'):
  assert target in model,target
-for target in ('Connect bank','Add manually','Not a subscription','/api/manual-subscriptions','/api/subscriptions/','Edit subscription','Delete','Monthly estimate','No transaction created','bank connectivity is not enabled'):
+for target in ('Add subscription','Not a subscription','/api/manual-subscriptions','/api/subscriptions/','Edit subscription','method:"DELETE"','monthly_estimate','Sandbox'):
  assert target.lower() in page.lower(),target
 assert "down_revision = '20261021_0014'" in migration
 assert 'app.include_router(manual_subscriptions_router)' in (r/'backend/postgres_app.py').read_text()

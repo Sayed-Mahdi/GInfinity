@@ -19,7 +19,7 @@ checks = {
     'alert state': 'row.status === "over"' in page and 'row.status === "warning"' in page,
     'clamped progress': 'Math.min(100, Math.max(0, Number(row.utilization)))' in page,
     'unbudgeted spending separate': 'data?.unbudgeted_spending' in page,
-    'bank button does not pretend to connect': 'Bank linking isn\'t active yet' in page and '/imports' in page,
+    'bank button does not pretend to connect': 'Bank linking is not active yet' in page and '/imports' in page,
     'help guide': 'guideDialog.current?.showModal()' in page,
     'native popup overlay': '<dialog ref={budgetDialog}' in page and '.dialog::backdrop' in css,
     'no backend writes': 'fetch(' not in page and 'postgres_app' not in page,
