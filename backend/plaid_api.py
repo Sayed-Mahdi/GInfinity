@@ -333,7 +333,13 @@ def transactions(db: DB, user: CurrentUser, limit: int = 50):
 @router.delete("/connections/{connection_id}")
 def disconnect(connection_id: int, db: DB, user: CurrentUser):
     item = for_user(db, user.id, connection_id, lock=True)
-    plaid_request("/item/remove", {"access_token": access_token(item)})
+    try:
+        plaid_request("/item/remove", {"access_token": access_token(item)})
+    except HTTPException as exc:
+        # If Plaid no longer knows this connection (expired, already removed, or a
+        # sandbox reset), there is nothing left to revoke: remove the local copy anyway.
+        if not any(code in str(exc.detail) for code in ("ITEM_NOT_FOUND", "INVALID_ACCESS_TOKEN")):
+            raise
     db.delete(item)  # ondelete CASCADE removes cached Plaid accounts/transactions
     db.commit()
     return {"disconnected": True, "note": "Manual accounts and transactions were not changed."}

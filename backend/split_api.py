@@ -39,8 +39,9 @@ def allocations(amount: Decimal, method: str, members: list[int], inputs: list[t
     """Calculate shares exactly in cents; sum always matches bill amount.
 
     Leftover cents (and percentage ties) start at position ``rotate`` in the member
-    list. Callers pass the expense ID so the extra cent moves between members across
-    bills instead of always landing on the earliest-added member.
+    list. Callers pass ``earlier_expenses()`` so the extra cent moves between members
+    across bills instead of always landing on the earliest-added member. The web form
+    computes the same value from the group's expense list, so its preview matches.
     """
     total = cents(amount)
     if total <= 0:
@@ -128,6 +129,14 @@ class SettlementCreate(BaseModel):
     amount: Decimal = Field(gt=0, max_digits=18, decimal_places=2)
     settled_on: date
     note: str | None = Field(default=None, max_length=200)
+
+
+def earlier_expenses(db, group_id: int, expense_id: int | None) -> int:
+    """How many expenses in the group were created before this one (all of them for a new one)."""
+    query = select(func.count(SplitExpense.id)).where(SplitExpense.group_id == group_id)
+    if expense_id is not None:
+        query = query.where(SplitExpense.id < expense_id)
+    return int(db.scalar(query) or 0)
 
 
 def owned_group(db, group_id: int, user_id: int, lock: bool = False) -> SplitGroup:
@@ -428,7 +437,8 @@ def _create_expense(group_id: int, data: ExpenseCreate, db, user,
         raise HTTPException(422, "Payer must belong to this group.")
     if not data.title.strip():
         raise HTTPException(422, "Enter an expense description.")
-    share_values = allocations(data.amount, data.method, member_ids, [(s.member_id, s.value) for s in data.shares])
+    share_values = allocations(data.amount, data.method, member_ids, [(s.member_id, s.value) for s in data.shares],
+                               rotate=earlier_expenses(db, group.id, None))
     receipt = validate_receipt(db, data.receipt_id, data.amount, group.id, user.id)
     expense = SplitExpense(group_id=group.id, paid_by_id=data.paid_by_id, receipt_id=data.receipt_id,
                            title=data.title.strip(), amount=data.amount, spent_on=data.spent_on, split_method=data.method)
@@ -445,9 +455,6 @@ def _create_expense(group_id: int, data: ExpenseCreate, db, user,
     elif receipt:
         copy_personal_receipt(expense, receipt, user.id)
     db.flush()
-    # Recompute with the new expense ID so leftover cents rotate between members.
-    share_values = allocations(data.amount, data.method, member_ids, [(s.member_id, s.value) for s in data.shares],
-                               rotate=expense.id)
     for member_id, share in share_values.items():
         db.add(SplitShare(expense_id=expense.id, member_id=member_id, amount=Decimal(share) / 100))
     record_activity(db, group, user.id, "expense_created", f"Added {expense.title} ({fmt(cents(expense.amount))})",
@@ -486,7 +493,7 @@ def _update_expense(group_id: int, expense_id: int, data: ExpenseEdit, db, user,
     if data.paid_by_id not in members or not data.title.strip():
         raise HTTPException(422, "Enter a title and select a payer from this group.")
     amounts = allocations(data.amount, data.method, members, [(x.member_id, x.value) for x in data.shares],
-                          rotate=expense.id)
+                          rotate=earlier_expenses(db, group.id, expense.id))
     before = snapshot(db, expense)
     old_shares = {x["member_id"]: cents(Decimal(x["amount"])) for x in before["shares"]}
     if (data.method == "equal" and expense.split_method == "equal" and cents(data.amount) == cents(expense.amount)

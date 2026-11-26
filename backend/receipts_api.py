@@ -24,7 +24,7 @@ from backend.auth import CurrentUser, DB
 from backend.imports_api import detect_category
 from backend.models import Transaction
 from backend.receipt_models import SmartReceipt
-from backend.receipt_items import extract_items
+from backend.receipt_items import extract_items, receipt_matches
 from backend.receipt_vision import recognize_receipt
 from backend.receipt_quality import quality_warnings
 
@@ -437,9 +437,10 @@ def search_receipts(db: DB, user: CurrentUser, q: str):
                    SmartReceipt.category.ilike(pattern, escape='\\'),
                    SmartReceipt.note.ilike(pattern, escape='\\'),
                    cast(SmartReceipt.items, String).ilike(pattern, escape='\\')))
-        .order_by(SmartReceipt.purchase_date.desc(), SmartReceipt.id.desc()).limit(50)
+        .order_by(SmartReceipt.purchase_date.desc(), SmartReceipt.id.desc()).limit(1000)
     ).all()
-    return [serialize_receipt(r) for r in rows]
+    # The SQL text cast of items also matches JSON keys; keep only real matches.
+    return [serialize_receipt(r) for r in rows if receipt_matches(needle, r)][:50]
 
 
 @router.post('/{receipt_id}/rescan')

@@ -2,7 +2,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
@@ -14,6 +14,8 @@ from backend.auth import DB, CurrentUser
 from backend.models import Transaction
 
 router = APIRouter(tags=["Accounts and Transfers"])
+# Upper bound for one page of ledger rows (transactions or transfers); the default stays 100.
+MAX_LIST = 1000
 
 
 def owned_account(db: Session, account_id: int, user_id: int) -> Account | None:
@@ -230,6 +232,6 @@ def create_transfer(data: TransferCreate, db: DB, user: CurrentUser):
 
 
 @router.get("/api/transfers", response_model=list[TransferResponse])
-def list_transfers(db: DB, user: CurrentUser):
+def list_transfers(db: DB, user: CurrentUser, limit: int = Query(default=100, ge=1, le=MAX_LIST)):
     return db.scalars(select(AccountTransfer).where(AccountTransfer.user_id == user.id)
-                      .order_by(AccountTransfer.id.desc()).limit(100)).all()
+                      .order_by(AccountTransfer.transfer_date.desc(), AccountTransfer.id.desc()).limit(limit)).all()

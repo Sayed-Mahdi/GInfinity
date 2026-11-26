@@ -71,8 +71,8 @@ def main():
         group=create_expense(gid,add,db,alice)
         exp=group['expenses'][0]
         shares=[x['amount'] for x in exp['shares']]
-        # The leftover cent rotates by expense ID instead of always landing on the first member.
-        assert sorted(shares)==['15.37','15.37','15.38'] and shares.index('15.38')==exp['id']%3, shares
+        # Leftover cents start at position "earlier expenses in the group" (0 for the first bill).
+        assert sorted(shares)==['15.37','15.37','15.38'] and shares.index('15.38')==0, shares
         assert len(group['activity'])>=2
         updated=ExpenseEdit(title='Walmart groceries',amount=Decimal('46.12'),spent_on=date(2026,10,20),paid_by_id=mids[0],method='equal',receipt_id=4,revision=exp['revision'])
         group=update_expense(gid,exp['id'],updated,db,bob)

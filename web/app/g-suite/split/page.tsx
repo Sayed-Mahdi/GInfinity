@@ -224,22 +224,33 @@ export default function GSplitPage() {
     const amountCents = Math.round(Number(expense.amount || 0) * 100);
     if (!Number.isFinite(amountCents) || amountCents <= 0 || !members.length) return {} as Record<number,number>;
     const next:Record<number,number> = {};
-    if (expense.method === "equal") {
+    // Same rule as backend/split_api.py: leftover cents start at position "number of
+    // earlier expenses in this group", so the saved split matches this preview.
+    const expenses = group?.expenses || [];
+    const original = editingId !== null ? expenses.find(e => e.id === editingId) : undefined;
+    const start = (original ? expenses.filter(e => e.id < original.id).length : expenses.length) % members.length;
+    const pos = (i: number) => (i - start + members.length) % members.length;
+    if (expense.method === "equal" && original && original.method === "equal"
+        && Math.round(Number(original.amount) * 100) === amountCents
+        && original.shares.length === members.length && members.every(m => original.shares.some(x => x.member_id === m.id))) {
+      // Unchanged equal split while editing: the server keeps the stored shares.
+      original.shares.forEach(x => { next[x.member_id] = Number(x.amount); });
+    } else if (expense.method === "equal") {
       const base = Math.floor(amountCents / members.length);
       const rem = amountCents % members.length;
-      members.forEach((m, i) => { next[m.id] = (base + (i < rem ? 1 : 0))/100; });
+      members.forEach((m, i) => { next[m.id] = (base + (pos(i) < rem ? 1 : 0))/100; });
     } else if (expense.method === "custom") {
       members.forEach(m => { next[m.id] = Number(shares[m.id] || 0); });
     } else {
       const raw = members.map(m => amountCents * Number(shares[m.id] || 0) / 100);
       const whole = raw.map(n => Math.floor(n));
       const remainder = amountCents - whole.reduce((sum, n) => sum + n, 0);
-      const priority = members.map((m, i) => i).sort((a, b) => (raw[b]-whole[b])-(raw[a]-whole[a]) || a-b);
+      const priority = members.map((m, i) => i).sort((a, b) => (raw[b]-whole[b])-(raw[a]-whole[a]) || pos(a)-pos(b));
       if (remainder > 0 && remainder <= members.length) priority.slice(0, remainder).forEach(i => { whole[i] += 1; });
       members.forEach((m, i) => { next[m.id] = whole[i] / 100; });
     }
     return next;
-  }, [group, expense.amount, expense.method, shares]);
+  }, [group, expense.amount, expense.method, shares, editingId]);
   const enteredSum = expense.method === "percentage"
     ? (group?.members.reduce((sum, m) => sum + Number(shares[m.id] || 0), 0) || 0)
     : (group?.members.reduce((sum, m) => sum + Number(computedShares[m.id] || 0), 0) || 0);

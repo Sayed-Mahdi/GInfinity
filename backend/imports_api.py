@@ -87,6 +87,17 @@ def parse_money(raw: str) -> Decimal:
         raise ValueError('Invalid amount') from exc
 
 
+def blank_amount(raw: str) -> bool:
+    """True for an empty Debit/Credit cell. Many banks fill the unused column with 0.00 or '-'."""
+    value = str(raw or '').strip().replace('$', '').replace(',', '').replace(' ', '').strip('()')
+    if value in ('', '-', '--'):
+        return True
+    try:
+        return Decimal(value) == 0
+    except InvalidOperation:
+        return False
+
+
 def parse_date(value: str) -> date:
     raw = str(value or '').strip()
     for fmt in ('%Y-%m-%d', '%m/%d/%Y', '%m/%d/%y', '%m-%d-%Y', '%m-%d-%y', '%Y/%m/%d'):
@@ -150,6 +161,8 @@ def parse_csv_bytes(content: bytes, sign: SIGN) -> list[dict]:
                 else:
                     raw_debit = str(row.get(debit_key) or '').strip()
                     raw_credit = str(row.get(credit_key) or '').strip()
+                    raw_debit = '' if blank_amount(raw_debit) else raw_debit
+                    raw_credit = '' if blank_amount(raw_credit) else raw_credit
                     if bool(raw_debit) == bool(raw_credit):
                         raise ValueError('Exactly one Debit or Credit amount is required')
                     kind = 'expense' if raw_debit else 'income'
@@ -169,7 +182,10 @@ def parse_csv_bytes(content: bytes, sign: SIGN) -> list[dict]:
                 base.update(date=tx_date.isoformat(), description=desc, amount=f'{amount:.2f}',
                             kind=kind, category=category, fingerprint=digest, needs_review=review)
             except ValueError as exc:
+                # Show the raw text so the user can find the rejected line; error rows are never importable.
                 base['error'] = str(exc)
+                base['date'] = str(row.get(date_key) or '').strip()[:20]
+                base['description'] = ' '.join(str(row.get(desc_key) or '').split())[:500]
             parsed.append(base)
         if not parsed:
             raise HTTPException(422, 'CSV contains no transactions')
