@@ -1,13 +1,13 @@
 """Add local USD accounts, transaction assignment and transfers.
 
 Revision ID: 20261020_0001
-Revises:
+Revises: 20261019_0000
 """
 from alembic import op
 import sqlalchemy as sa
 
 revision = "20261020_0001"
-down_revision = None
+down_revision = "20261019_0000"
 branch_labels = None
 depends_on = None
 

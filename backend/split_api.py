@@ -34,8 +34,14 @@ def fmt(value: int) -> str:
     return f"{Decimal(value) / 100:.2f}"
 
 
-def allocations(amount: Decimal, method: str, members: list[int], inputs: list[tuple[int, Decimal]]) -> dict[int, int]:
-    """Calculate shares exactly in cents; sum always matches bill amount."""
+def allocations(amount: Decimal, method: str, members: list[int], inputs: list[tuple[int, Decimal]],
+                rotate: int = 0) -> dict[int, int]:
+    """Calculate shares exactly in cents; sum always matches bill amount.
+
+    Leftover cents (and percentage ties) start at position ``rotate`` in the member
+    list. Callers pass the expense ID so the extra cent moves between members across
+    bills instead of always landing on the earliest-added member.
+    """
     total = cents(amount)
     if total <= 0:
         raise HTTPException(422, "Amount must be positive.")
@@ -43,7 +49,8 @@ def allocations(amount: Decimal, method: str, members: list[int], inputs: list[t
         raise HTTPException(422, "Add at least one member.")
     if method == "equal":
         base, extra = divmod(total, len(members))
-        return {member: base + (i < extra) for i, member in enumerate(members)}
+        start = rotate % len(members)
+        return {member: base + ((i - start) % len(members) < extra) for i, member in enumerate(members)}
     if len(inputs) != len(members) or {member for member, _ in inputs} != set(members):
         raise HTTPException(422, "Provide exactly one share per group member.")
     if len(set(member for member, _ in inputs)) != len(inputs):
@@ -65,7 +72,8 @@ def allocations(amount: Decimal, method: str, members: list[int], inputs: list[t
         result = {member: int(raw[member].to_integral_value(rounding=ROUND_DOWN)) for member in members}
         remaining = total - sum(result.values())
         # Largest remainder distributes leftover cents without bias toward one person.
-        order = sorted(enumerate(members), key=lambda entry: (-(raw[entry[1]] - result[entry[1]]), entry[0]))
+        start = rotate % len(members)
+        order = sorted(enumerate(members), key=lambda entry: (-(raw[entry[1]] - result[entry[1]]), (entry[0] - start) % len(members)))
         for _, member in order[:remaining]:
             result[member] += 1
         return result
@@ -437,6 +445,9 @@ def _create_expense(group_id: int, data: ExpenseCreate, db, user,
     elif receipt:
         copy_personal_receipt(expense, receipt, user.id)
     db.flush()
+    # Recompute with the new expense ID so leftover cents rotate between members.
+    share_values = allocations(data.amount, data.method, member_ids, [(s.member_id, s.value) for s in data.shares],
+                               rotate=expense.id)
     for member_id, share in share_values.items():
         db.add(SplitShare(expense_id=expense.id, member_id=member_id, amount=Decimal(share) / 100))
     record_activity(db, group, user.id, "expense_created", f"Added {expense.title} ({fmt(cents(expense.amount))})",
@@ -474,9 +485,15 @@ def _update_expense(group_id: int, expense_id: int, data: ExpenseEdit, db, user,
     members = [m.id for m in members_for(db, group.id)]
     if data.paid_by_id not in members or not data.title.strip():
         raise HTTPException(422, "Enter a title and select a payer from this group.")
-    amounts = allocations(data.amount, data.method, members, [(x.member_id, x.value) for x in data.shares])
+    amounts = allocations(data.amount, data.method, members, [(x.member_id, x.value) for x in data.shares],
+                          rotate=expense.id)
     before = snapshot(db, expense)
     old_shares = {x["member_id"]: cents(Decimal(x["amount"])) for x in before["shares"]}
+    if (data.method == "equal" and expense.split_method == "equal" and cents(data.amount) == cents(expense.amount)
+            and set(old_shares) == set(members) and sum(old_shares.values()) == cents(data.amount)):
+        # Same equal split as before: keep the stored shares, so editing a title or date on an
+        # expense created before cent rotation never moves a cent or counts as a balance change.
+        amounts = old_shares
     balances_changed = (cents(data.amount) != cents(expense.amount) or data.paid_by_id != expense.paid_by_id
                         or amounts != old_shares)
     if balances_changed and db.scalar(select(SplitSettlement.id).where(SplitSettlement.group_id == group.id).limit(1)) is not None:

@@ -245,7 +245,7 @@ export default function BudgetsPage() {
         </>}
       </div>
       {scope.selection_mode==="selected" && <p className={styles.scopeNote}>Budget amounts reflect only selected accounts{includeUnassigned ? " and unassigned transactions" : ""}.</p>}
-      <p className={styles.scopeNote}>Bank linking is not active yet. Existing GInfinity accounts are manual ledgers.</p>
+      <p className={styles.scopeNote}>Real bank linking is not active yet. Budgets count your manual accounts and imported statements; Sandbox test banks on the Accounts page are a preview and are not counted.</p>
     </section>
 
     <section className={styles.metrics} aria-label="Monthly budget totals" aria-busy={loading}>
@@ -354,7 +354,7 @@ export default function BudgetsPage() {
         </div>
         {accountStep==="choose" ? <div className={styles.accountChoices}>
           <button type="button" className={styles.choice} onClick={()=>setAccountStep("existing")}><Wallet size={20}/><span><strong>Select Existing Account</strong><small>Use an account already added to GInfinity</small></span><ArrowRight size={16}/></button>
-          <button type="button" className={styles.choice} onClick={()=>setAccountStep("bank")}><Landmark size={20}/><span><strong>Connect a Bank</strong><small>Automatic transaction syncing · Not available yet</small></span><ArrowRight size={16}/></button>
+          <button type="button" className={styles.choice} onClick={()=>setAccountStep("bank")}><Landmark size={20}/><span><strong>Connect a Bank</strong><small>Real banks not available yet · Sandbox test banks are a preview on Accounts</small></span><ArrowRight size={16}/></button>
           <button type="button" className={styles.choice} onClick={()=>setAccountStep("manual")}><Plus size={20}/><span><strong>Add Manually</strong><small>Create checking, savings, or cash account</small></span><ArrowRight size={16}/></button>
         </div> : accountStep==="existing" ? <div className={styles.accountChoices}>
           {excludedAccounts.length===0 ? <p className={styles.dialogCopy}>Every existing account is already included. You can create a manual account instead.</p> : excludedAccounts.map(a=><button key={a.id} type="button" className={styles.choice} disabled={accountBusy} onClick={()=>void includeAccount(a.id)}><Wallet size={19}/><span><strong>{a.name}</strong><small>{a.account_type} · Existing GInfinity account</small></span><Plus size={16}/></button>)}
@@ -365,7 +365,7 @@ export default function BudgetsPage() {
           <p className={styles.formHint}><ShieldCheck size={14}/> Opening balances do not count as spending. Add transactions or import a statement to track expenses.</p>
           <button type="submit" className={styles.primaryButton} disabled={accountBusy||!manualName.trim()}>{accountBusy?"Creating…":"Create & include account"}</button>
         </form> : <div className={styles.guideContent}>
-          <div className={styles.infoBlock}><Landmark size={21}/><p><strong>Real bank linking is not available yet.</strong> GInfinity currently supports manual accounts, manual transactions, and statement imports. No bank will be linked from this dialog.</p></div>
+          <div className={styles.infoBlock}><Landmark size={21}/><p><strong>Real bank linking is not available yet.</strong> Budgets count manual transactions and statement imports. The Plaid Sandbox test banks on the Accounts page are a read-only preview, and their transactions are not included in budgets. No bank will be linked from this dialog.</p></div>
           <div className={styles.dialogActions}><Link className={styles.secondaryButton} href="/accounts" onClick={()=>accountDialog.current?.close()}>View Accounts <ArrowRight size={14}/></Link><Link className={styles.primaryButton} href="/imports" onClick={()=>accountDialog.current?.close()}>Import statement <ArrowRight size={14}/></Link></div>
         </div>}
         {accountError && <p className={styles.error} role="alert">{accountError}</p>}
@@ -388,7 +388,7 @@ export default function BudgetsPage() {
             <label className={styles.settingRow}><span><strong>Include unassigned transactions</strong><small>Expenses recorded without an account</small></span><input type="checkbox" checked={scopeDraft.include_unassigned} onChange={e=>setScopeDraft(v=>({...v,include_unassigned:e.target.checked}))}/></label>
           </>}
           <label className={styles.settingSelect}><span><strong>Warning level</strong><small>Highlight categories when spending reaches this percentage</small></span><select value={scopeDraft.warning_threshold} onChange={e=>setScopeDraft(v=>({...v,warning_threshold:Number(e.target.value) as 70|80|90}))}><option value={70}>70%</option><option value={80}>80%</option><option value={90}>90%</option></select></label>
-          <div className={styles.bankSetting}><Landmark size={17}/><span><strong>Bank connections</strong><small>Not active yet. For now, accounts are manual and statements can be imported.</small></span><Link href="/accounts" onClick={()=>manageDialog.current?.close()}>View Accounts <ArrowRight size={13}/></Link></div>
+          <div className={styles.bankSetting}><Landmark size={17}/><span><strong>Bank connections</strong><small>Real banks are not active yet. Sandbox test banks on Accounts are a preview and are not counted in budgets.</small></span><Link href="/accounts" onClick={()=>manageDialog.current?.close()}>View Accounts <ArrowRight size={13}/></Link></div>
           <p className={styles.formHint}><ShieldCheck size={14}/> Transfers remain excluded from spending. Changing preferences does not modify transactions, balances, or existing budget limits.</p>
           {accountError && <p className={styles.error} role="alert">{accountError}</p>}
           <div className={styles.formFooter}><button type="button" className={styles.secondaryButton} disabled={accountBusy} onClick={()=>manageDialog.current?.close()}>Cancel</button><button type="submit" className={styles.primaryButton} disabled={accountBusy}>{accountBusy?"Saving…":"Save preferences"}</button></div>
