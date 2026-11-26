@@ -592,17 +592,6 @@ export default function GSplitPage() {
               </button>)}
             </div>
           </section>
-          {false && <section className={s.panel}>
-            <div className={s.panelHeading}><div><h2>People <span className={s.count}>{group?.members.length || 0}</span></h2></div><button className={s.iconButton} type="button" aria-label="Manage people" disabled={!group} onClick={()=>setShowMembers(true)}><UserPlus size={17}/></button></div>
-            <div className={s.peopleScroll}>
-              {group ? group.members.map(m=><button type="button" key={m.id} className={s.peopleRow} onClick={()=>setSelectedMemberId(m.id)}>
-                <span className={s.personSymbol}>{m.name.trim().slice(0,1).toUpperCase() || '?'}</span>
-                <span className={s.peopleRowInfo}><strong>{m.name}{m.is_self?' (you)':''}</strong><small>{m.is_linked?'Connected member':'Awaiting invitation'}</small></span>
-                <ChevronRight size={14}/>
-              </button>) : <p className={s.emptySmall}>Select a group to view its members.</p>}
-            </div>
-            {group?.is_owner && <button type="button" className={s.peopleManage} onClick={()=>setShowMembers(true)}><UserPlus size={14}/> Add or invite member</button>}
-          </section>}
         </aside>}
 
         <div className={s.right} ref={rightPanel}>
@@ -700,7 +689,7 @@ export default function GSplitPage() {
               <div className={s.panelHeading}><div><h2>Group members</h2><p>Invite links and member status</p></div>{group.is_owner&&<button type="button" className={s.secondary} onClick={()=>setShowMembers(true)}><UserPlus size={14}/> Add member</button>}</div>
               <div className={s.people}>{group.members.map(m=><div key={m.id} className={s.person}>
                 <div className={s.personSymbol}>{m.name.charAt(0).toUpperCase()}</div>
-                <div className={s.personName}><strong>{m.name}</strong><small>{m.is_self?'You':m.is_linked?'Connected':'Invitation pending'}</small></div>
+                <button type="button" className={s.personName} onClick={()=>setSelectedMemberId(m.id)} aria-label={`View details for ${m.name}`}><strong>{m.name}</strong><small>{m.is_self?'You':m.is_linked?'Connected':'Invitation pending'}</small></button>
                 {group.is_owner&&!m.is_linked&&!m.is_self&&<button type="button" className={s.inviteButton} disabled={busy} onClick={()=>void inviteMember(m.id)}><Link2 size={14}/> Link</button>}
               </div>)}</div>
               {shareLink&&<div className={s.modalLink}><input readOnly value={shareLink} aria-label="Invitation link"/><button type="button" className={s.secondary} onClick={()=>void navigator.clipboard?.writeText(shareLink)}><Copy size={14}/> Copy</button></div>}

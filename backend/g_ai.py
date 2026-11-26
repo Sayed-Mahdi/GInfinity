@@ -374,7 +374,8 @@ _PUBLIC_CUES = re.compile(
 _PRIVATE_CUES = re.compile(
     r"\b(?:my|mine|our|ours)\b.{0,75}\b(?:account|balance|bank|portfolio|"
     r"investment|holding|share|stocks?|financial|transaction|spending|income|"
-    r"budget|receipt|goal|debt|money|loan|worth|profit|loss|payment|expense)\b|"
+    r"budget|receipt|goal|debt|money|loan|worth|profit|loss|payment|expense|"
+    r"cash ?flow|subscriptions?|savings|bills?|categor(?:y|ies)|purchases?|charges?|net)s?\b|"
     r"\b(?:how much did i spend|how much have i spent|how much money do i have|"
     r"my finances|my total investments|my total portfolio)\b", re.I)
 _MARKET_PRICE_CUES = re.compile(r"\b(?:latest|current|live|today|right now|market quote|stock price)\b", re.I)

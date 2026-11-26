@@ -209,6 +209,8 @@ def checked_account(db: Session, user_id: int, account_id: int) -> Account:
     account = db.scalar(select(Account).where(Account.user_id == user_id, Account.id == account_id))
     if account is None or account.currency != 'USD':
         raise HTTPException(422, 'Select one of your USD accounts')
+    if account.archived_at is not None:
+        raise HTTPException(409, 'This account is archived. Restore it from Archived accounts before importing statements.')
     return account
 
 

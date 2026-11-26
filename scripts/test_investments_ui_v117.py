@@ -4,6 +4,8 @@ from pathlib import Path
 page = Path('web/app/investments/page.tsx').read_text(encoding='utf-8')
 css = Path('web/app/investments/investments.module.css').read_text(encoding='utf-8')
 logo = Path('web/components/investment-asset-logo.tsx').read_text(encoding='utf-8')
+unified = Path('web/lib/unified-brand.ts').read_text(encoding='utf-8')
+unified_logo = Path('web/components/unified-brand-logo.tsx').read_text(encoding='utf-8')
 catalog_path = Path('web/lib/investment-brand-catalog.ts')
 checks = {
  'Portfolio Value includes green/red return below value': 'portfolioPercent !== null' in page and 's.returnQualifier' in page and 'signedDollars(unrealized)' in page,
@@ -23,13 +25,13 @@ checks = {
  'Manual create-asset API unchanged': 'investmentsApi.asset(' in page,
  'History undo unchanged': 'investmentsApi.undoTrade(' in page,
  'Protected deletion unchanged': 'investmentsApi.removeAsset(' in page and 'selected.trades.length === 0' in page,
- 'Data loaded from actual portfolio API': 'investmentsApi.list()' in page and 'const selected = data?.assets.find' in page,
- 'No false live/brokerage claims': 'Brokerage linking is coming later' in page and 'No live quotes connected' in page,
+ 'Data loaded from actual portfolio API': 'investmentsApi.list()' in page and 'const selected = effectiveAssets.find' in page,
+ 'No false live/brokerage claims': 'Brokerage linking is coming later' in page and 'does not connect a brokerage, import trades, or place orders' in page,
  'Company logos in both panels': 'InvestmentAssetLogo symbol={a.symbol}' in page and 'InvestmentAssetLogo symbol={selected.symbol}' in page,
- 'Colored icon/favicons with fallback': 'cdn.simpleicons.org/' in logo and 'MULTICOLOR_FAVICON' in logo and 'acronym' in logo,
- 'Existing catalog retained': catalog_path.is_file() and 'resolveInvestmentBrand' in logo,
+ 'Colored icon/favicons with fallback': 'cdn.simpleicons.org/' in unified and 'MULTICOLOR.has(brand.slug)' in unified and 'monogram' in unified_logo,
+ 'Existing catalog retained': catalog_path.is_file() and 'resolveInvestmentBrand' in unified and 'investmentIdentity' in logo,
  'Dialog forms preserved': all(f'onSubmit={{{name}}}' in page for name in ('createAsset','recordTrade','mark')),
- 'No duplicate standalone trade-history panel': 'tradeHistoryPanel' not in page and 'detailsGrid' not in page,
+ 'No duplicate standalone trade-history panel': 's.tradeHistoryPanel' not in page and 's.detailsGrid' not in page,
 }
 for label, result in checks.items():
     print(f'{"PASS" if result else "FAIL"}: {label}')

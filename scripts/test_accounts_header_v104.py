@@ -11,9 +11,9 @@ assert 'className={styles.srOnly}>Accounts</h1>' not in page, 'Old hidden headin
 assert 'justify-content: space-between;' in css, 'Toolbar title/actions layout is missing'
 assert 'border-bottom: 1px solid var(--border-light);' in css, 'Missing subtle divider'
 assert '.pageTitle {' in css and 'font-weight: 650;' in css, 'Missing screenshot-inspired bold sans-serif title'
-assert 'pathname !== "/accounts" && <span className="breadcrumb"' in shell, 'Duplicate Accounts topbar breadcrumb'
+assert 'className="breadcrumb"' not in shell, 'Duplicate Accounts topbar breadcrumb'
 assert 'pathname === "/accounts" ? { fontSize: "21px"' not in shell
-for token in ('openCreateAccount', 'openEditAccount', 'deleteAccount', 'createTransfer', 'confirmDelete', 'api.deleteAccount', 'api.updateAccount', 'api.createTransfer'):
+for token in ('openCreateAccount', 'openEditAccount', 'permanentlyDeleteAccount', 'archiveAccount', 'createTransfer', 'confirmDelete', 'api.updateAccount', 'api.createTransfer'):
     assert token in page, f'Missing existing Account feature: {token}'
 for token in ('.dialog {', '.deleteButton, .confirmDeleteButton', '@media (max-width: 680px)', 'flex-direction: column'):
     assert token in css, f'Missing dialog/delete/mobile styling: {token}'

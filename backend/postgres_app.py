@@ -142,6 +142,7 @@ def update_transaction(transaction_id: int, data: TransactionCreate, db: DB, use
     tx = db.scalar(select(Transaction).where(Transaction.id == transaction_id, Transaction.user_id == user.id))
     if tx is None:
         raise HTTPException(status_code=404, detail="Transaction not found")
+    validate_account(db, tx.account_id, user.id)
     validate_account(db, data.account_id, user.id)
     for key, value in data.model_dump().items():
         setattr(tx, key, value)
@@ -155,6 +156,7 @@ def delete_transaction(transaction_id: int, db: DB, user: CurrentUser):
     tx = db.scalar(select(Transaction).where(Transaction.id == transaction_id, Transaction.user_id == user.id))
     if tx is None:
         raise HTTPException(status_code=404, detail="Transaction not found")
+    validate_account(db, tx.account_id, user.id)
     db.delete(tx)
     db.commit()
     return {"message": "Transaction deleted successfully", "id": transaction_id}

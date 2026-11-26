@@ -32,6 +32,8 @@ export interface Account {
   currency: "USD";
   opening_balance: string;
   has_activity: boolean;
+  /** Archived accounts keep history but are read-only and excluded from tracked totals. */
+  archived?: boolean;
   balance: string;
   created_at: string;
 }

@@ -28,8 +28,7 @@ assert '<h1>G Suite</h1>' in PAGE
 assert 'aria-hidden="true">∞</span>' in PAGE
 for text in ['Your essential financial tools', '6 tools available', 'on the horizon', 'Made for your money.', 'EXPLORE THE SUITE', 'cardDescription', 'cardDetail', 'Available', 'Coming soon']:
     assert text not in PAGE, f"Old marketing/badge text still present: {text}"
-assert 'pathname !== "/g-suite" && <span className="breadcrumb">' in SHELL, "Top bar still duplicates G Suite heading"
-assert 'pathname !== "/accounts" && pathname !== "/transactions"' in SHELL, "Other compact headings regressed"
+assert 'className="breadcrumb"' not in SHELL, "Top bar still duplicates G Suite heading"
 for token in ['.suite', '.header', '.watermark', '.cards', '.card', '.iconWrap', '.cardTitle', '.cardFooter', 'var(--surface)', 'data-theme="light"', 'max-width: 1100px', 'max-width: 690px', 'prefers-reduced-motion']:
     assert token in CSS, f"Missing CSS element: {token}"
 

@@ -96,10 +96,11 @@ def main():
     assert '@router.delete("/api/accounts/{account_id}")' in backend
     assert 'with_for_update()' in backend
     assert 'deleteAccount:' in api and 'method: \'DELETE\'' in api
-    assert 'confirmDelete' in page and 'Keep account' in page and 'Yes, delete account' in page
-    assert 'editingAccount.has_activity' in page and 'setConfirmDelete(true)' in page
+    # v0.11+ replaced the two-button confirm with archive-first plus a typed DELETE confirmation.
+    assert 'permanentlyDeleteAccount' in page and 'deleteText !== "DELETE"' in page
+    assert 'editingAccount.has_activity' in page and 'archiveAccount' in page
     assert '.deleteButton' in css and '.deleteConfirm' in css
-    assert 'pathname === "/accounts" ? { fontSize: "21px", transform: "translateY(5px)" }' in shell
+    assert 'className="breadcrumb"' not in shell, 'Top bar must not repeat the page heading'
     print('PASS: v0.10.4 unused-account deletion, owner scope, transfer/transaction/import protection, confirmation UI, header adjustment')
 
 if __name__ == '__main__':
