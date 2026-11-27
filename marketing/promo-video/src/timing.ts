@@ -23,3 +23,14 @@ export const SCENES = {
 
 export const TOTAL_FRAMES =
   Object.values(SCENES).reduce((a, b) => a + b, 0) - TRANSITION * (Object.keys(SCENES).length - 1);
+
+/** Frame where each scene starts on the final timeline (scenes overlap by TRANSITION). */
+export const SCENE_START = (() => {
+  const starts = {} as Record<keyof typeof SCENES, number>;
+  let at = 0;
+  for (const [name, length] of Object.entries(SCENES) as [keyof typeof SCENES, number][]) {
+    starts[name] = at;
+    at += length - TRANSITION;
+  }
+  return starts;
+})();

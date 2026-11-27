@@ -79,15 +79,29 @@ python3 tools/whisperx_to_captions.py out/whisperx/voiceover.json public/caption
 Then set `captions: "captions.json"` in `src/config.ts`. Open the studio (`npm run studio`)
 and check them. Fix any misheard word directly in `public/captions.json`.
 
-## 3. Music
+## 3. Music and sound effects
+
+**Already included:** `public/audio/music.mp3` and `public/audio/sfx/*.mp3`. They're original,
+composed in code by `tools/make_sound.py` (no samples), so you own them and can use them anywhere.
+The music follows the scenes: a soft intro, the beat starts with the dashboard, it pulls back while
+G answers, then rises into a final hit on the call to action. It also dips automatically while the
+voice speaks.
+- **Volumes:** `musicVolume`, `duckTo`, `voiceVolume` and `sfxVolume` in `src/config.ts`.
+- **When each effect plays:** `src/sfx.ts`.
+- **Regenerate** after editing chords or tempo in `tools/make_sound.py` (needs numpy, soundfile and ffmpeg):
+
+```bash
+python tools/make_sound.py
+```
+
+**Prefer a real track?** Download one instead:
 
 Use music you're allowed to use in ads. Free options:
 - **YouTube Audio Library** (studio.youtube.com, Audio library): many tracks need no credit.
 - **Pixabay Music** (pixabay.com/music): free under the Pixabay content license.
 
-Pick something calm and modern, 100 to 120 BPM ("corporate", "tech", "lo-fi"). Save it as
-`public/audio/music.mp3` and set `music: "audio/music.mp3"` in `src/config.ts`. It fades in and
-out automatically, and drops lower while the voiceover speaks.
+Pick something calm and modern, 100 to 120 BPM ("corporate", "tech", "lo-fi"), and save it over
+`public/audio/music.mp3`. It fades in and out automatically and dips under the voice.
 
 ## 4. Fresh screenshots of your own app
 

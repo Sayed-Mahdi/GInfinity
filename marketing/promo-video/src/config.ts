@@ -9,12 +9,18 @@ export const config = {
   cta: "Join the free beta",
   ctaSub: "Free while in beta · No card needed",
 
-  /** Background music: put an MP3 in public/audio/ and write its file name here, e.g. "audio/music.mp3". */
-  music: null as string | null,
-  musicVolume: 0.55,               // lowered automatically while the voiceover speaks
+  /** Background music: original track made by tools/make_sound.py. Use your own MP3, or null for none. */
+  music: "audio/music.mp3" as string | null,
+  musicVolume: 0.55,               // between voice lines
+  duckTo: 0.3,                     // music level while the voice speaks (0.3 × musicVolume): voice ~11 dB clearer
+
+  /** Whooshes, pops, typing, riser, final hit (src/sfx.ts). */
+  soundEffects: true,
+  sfxVolume: 1.3,
 
   /** Voiceover: record voiceover/script.md (or use free TTS), save as public/audio/voiceover.mp3. */
   voiceover: "audio/voiceover.wav" as string | null, // AI voice made by tools/make_voiceover.py; null = no voice
+  voiceVolume: 1.35,
 
   /** Captions: made from the voiceover with WhisperX (see tools/README). e.g. "captions.json". */
   captions: "captions.json" as string | null,      // null = no captions

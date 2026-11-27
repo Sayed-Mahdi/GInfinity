@@ -7,7 +7,8 @@ the video is React code, so every animation is exact, repeatable and easy to cha
 - **12 scenes, exactly 60 seconds:** logo, the problem, Overview, bank sync, budgets and goals, subscriptions, G Suite, G AI, themes, phone, privacy, call to action.
 - **Real app screenshots** in `public/shots/`. Fonts are bundled, so renders look the same on every computer and work offline.
 - **Voiceover included:** a free AI voice (Kokoro, "af_heart") reads the script, timed to each scene, with word-by-word captions. You can switch it off, change the voice, or replace it with your own recording.
-- **Optional:** background music, and exact word timing with WhisperX (see `tools/README.md`).
+- **Original music and sound effects included:** the music is composed in code and timed to the scenes, and dips under the voice. Effects (whooshes, pops, typing, a riser and a final hit) land on exact frames.
+- **Optional:** exact word timing with WhisperX (see `tools/README.md`).
 
 ## 1. One-time setup (WSL / Ubuntu, in VS Code's terminal)
 
