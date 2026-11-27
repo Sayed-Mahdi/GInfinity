@@ -1,4 +1,5 @@
 "use client";
+import { merchantMark } from "@/lib/merchant-marks";
 
 import {
   ArrowDownLeft, ArrowLeftRight, ArrowRight, ArrowUpRight,
@@ -86,14 +87,14 @@ function InsightItem({ icon: Icon, title, detail, chips = [], enhanced = false, 
   icon: typeof Sparkles; title: string; detail: string;
   chips?: { text: string; tone?: "blue" | "green" | "neutral" }[];
   enhanced?: boolean;
-  merchantLogo?: { file: string; name: string } | null;
+  merchantLogo?: { file: string; label: string } | null;
 }) {
   const [merchantImageFailed, setMerchantImageFailed] = useState(false);
   useEffect(() => setMerchantImageFailed(false), [merchantLogo?.file]);
   return <div className="overview-insight-item">
     <span className={`overview-insight-icon ${enhanced ? "overview-insight-icon--minimal" : ""}`}>
       {enhanced && merchantLogo && !merchantImageFailed
-        ? <img src={`/g-merchant-v2213/${merchantLogo.file}`} alt={`${merchantLogo.name} logo`}
+        ? <img src={`/g-merchant-v2213/${merchantLogo.file}`} alt={`${merchantLogo.label} logo`}
             width={28} height={28} loading="lazy" onError={() => setMerchantImageFailed(true)}
             style={{ display: "block", width: 28, height: 28, objectFit: "contain" }}/>
         : <Icon size={enhanced ? 19 : 18} strokeWidth={1.75} aria-hidden="true"/>}
@@ -139,16 +140,6 @@ function BalanceMovement({ accounts, balance }: { accounts: Account[]; balance: 
   </span>;
 }
 
-// Shared local merchant artwork introduced in V2.21.3.
-// Match only known merchant names; a category like "Food" is never treated as a brand.
-const overviewMerchantMarks = [
-  { match: /^uber(?:\s|$)/i, name: "Uber", file: "uber.svg" },
-  { match: /^united(?: airlines)?(?:\s|$)/i, name: "United Airlines", file: "unitedairlines.svg" },
-  { match: /^starbucks(?:\s|$)/i, name: "Starbucks", file: "starbucks.svg" },
-  { match: /^mcdonald[’']?s(?:\s|$)/i, name: "McDonald's", file: "mcdonalds.svg" },
-  { match: /^apple(?:\s|$|\.com)/i, name: "Apple", file: "apple.svg" },
-] as const;
-
 function OverviewLocalMerchantLogo({ transaction, file, name }: {
   transaction: Transaction; file: string; name: string;
 }) {
@@ -172,10 +163,8 @@ function TransactionIdentity({ transaction, enhanced }: { transaction: Transacti
   if (!enhanced) return <span className={`transaction-icon ${transaction.kind}`}>
     <CircleDollarSign size={17}/>
   </span>;
-  const mark = overviewMerchantMarks.find(item =>
-    item.match.test((transaction.description || "").trim())
-  ) || overviewMerchantMarks.find(item => item.match.test(transaction.category.trim()));
-  return mark ? <OverviewLocalMerchantLogo transaction={transaction} file={mark.file} name={mark.name}/>
+  const mark = merchantMark(transaction.description || "") || merchantMark(transaction.category);
+  return mark ? <OverviewLocalMerchantLogo transaction={transaction} file={mark.file} name={mark.label}/>
     : <FinancialTransactionIcon category={transaction.category}
         description={transaction.description} kind={transaction.kind}/>;
 }
@@ -312,7 +301,7 @@ export default function Overview() {
         </Panel>
         <Panel title="Insights" sub="From your recorded activity" className="silver-insights-panel" action={enhanced ? <ChartNoAxesCombined size={18} className="silver-panel-icon"/> : <Sparkles size={18} className="silver-panel-icon"/>}>
           {topCategory && <InsightItem enhanced={enhanced} icon={enhanced ? categoryIconFor(topCategory.category) : Coins}
-            merchantLogo={enhanced ? (overviewMerchantMarks.find(mark => mark.match.test(topCategory.category.trim())) || null) : null}
+            merchantLogo={enhanced ? merchantMark(topCategory.category) : null}
             title={`${topCategory.category} is your top expense category`} detail={`${usd(topCategory.total)} spent in ${periodLabel.toLowerCase()}.`} chips={[{ text: topCategory.category, tone: "blue" }, { text: usd(topCategory.total) }, ...(percentageShare === null ? [] : [{ text: `${percentageShare}% of spending` }])]}/>}
           <InsightItem icon={Number(data.summary.net_cash_flow) < 0 ? TrendingDown : ChartNoAxesCombined}
             title={Number(data.summary.net_cash_flow) < 0 ? "Expenses exceed income" : "Income covers recorded expenses"}
