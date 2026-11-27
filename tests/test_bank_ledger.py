@@ -194,3 +194,37 @@ def test_disconnect_removes_bank_entries_and_auto_sync_refreshes_stale_connectio
 
     assert a.delete(f'/api/plaid/connections/{item}', headers=A).status_code == 200
     assert [r for r in ledger(engine) if r[4] == 'bank'] == []
+
+
+def test_refunds_go_back_to_the_purchase_and_unmatched_money_back_is_income(fixture_app):
+    a, _, engine = fixture_app
+    assert a.get('/api/accounts', headers=A).status_code == 200
+    seed_bank(engine, environment='production', rows=[
+        ('Delta', '300.00', 'TRAVEL', 'TRAVEL_FLIGHTS', 30, False),             # purchase
+        ('Delta', '-120.00', 'TRAVEL', 'TRAVEL_FLIGHTS', 10, False),            # partial refund: covered
+        ('Delta', '-250.00', 'TRAVEL', 'TRAVEL_FLIGHTS', 5, False),             # more back than is left: income
+        ('Best Buy', '200.00', 'GENERAL_MERCHANDISE', 'GENERAL_MERCHANDISE_ELECTRONICS', 200, False),
+        ('Best Buy', '-200.00', 'GENERAL_MERCHANDISE', 'GENERAL_MERCHANDISE_ELECTRONICS', 3, False),  # >120 days later
+        ('Rebate Co', '-40.00', 'GENERAL_MERCHANDISE', 'GENERAL_MERCHANDISE_OTHER', 2, False),        # never bought
+        ('Target', '80.00', 'GENERAL_MERCHANDISE', 'GENERAL_MERCHANDISE_SUPERSTORES', 15, False),
+        ('Target', '-30.00', 'GENERAL_MERCHANDISE', 'GENERAL_MERCHANDISE_SUPERSTORES', 4, False),
+    ])
+    a.post('/api/plaid/auto-sync', headers=A)
+    got = {(d, k, f'{float(amt):.2f}', c) for d, k, amt, c, _ in ledger(engine)}
+    assert ('Delta', 'refund', '120.00', 'Travel') in got
+    assert ('Delta', 'income', '250.00', 'Other income') in got
+    assert ('Best Buy', 'income', '200.00', 'Other income') in got     # purchase was over 120 days earlier
+    assert ('Rebate Co', 'income', '40.00', 'Other income') in got
+
+    # The refund follows the purchase's category, including one the customer chose.
+    target = next(r for r in bank_rows(a).values() if r['name'] == 'Target' and r['amount'] == '80.00')
+    a.patch(f"/api/plaid/transactions/{target['id']}", headers=A, json={'category': 'Home'})
+    got = {(d, k, f'{float(amt):.2f}', c) for d, k, amt, c, _ in ledger(engine)}
+    assert ('Target', 'refund', '30.00', 'Home') in got
+    listed = bank_rows(a)
+    assert (listed[('Target', '-30.00')]['kind'], listed[('Target', '-30.00')]['category']) == ('refund', 'Home')
+    assert listed[('Rebate Co', '-40.00')]['kind'] == 'income'   # list and totals agree
+
+    s = summary(a)
+    assert s['total_income'] == f"{250 + 200 + 40:.2f}"
+    assert s['total_expenses'] == f"{300 - 120 + 200 + 80 - 30:.2f}"

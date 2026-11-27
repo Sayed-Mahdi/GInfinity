@@ -28,6 +28,8 @@ from backend.models import Transaction
 from backend.plaid_models import PlaidAccount, PlaidItem, PlaidTransaction
 
 MATCH_WINDOW_DAYS = 3
+# Money back counts as a refund only against purchases from the same merchant in this window.
+REFUND_LOOKBACK_DAYS = 120
 
 # Plaid personal-finance categories -> the app's categories (shared with statement imports).
 DETAILED = {
@@ -78,6 +80,43 @@ def classify(ptx: PlaidTransaction) -> tuple[str | None, str]:
     return kind, category[:100]
 
 
+def merchant_key(ptx: PlaidTransaction) -> str:
+    return ' '.join((ptx.merchant_name or ptx.name or '').casefold().split())
+
+
+def classify_all(rows) -> dict[int, tuple[str | None, str]]:
+    """(kind, category) for each bank transaction, by id, applying the refund rule.
+
+    Money back from a merchant is a refund only up to what was bought from that merchant in the
+    previous 120 days (minus earlier refunds). Anything beyond that - money back with no matching
+    purchase - is income ("Other income"), so it never makes a category's spending negative.
+    """
+    ordered = sorted(rows, key=lambda r: (r.posted_on, r.id))
+    result: dict[int, tuple[str | None, str]] = {r.id: classify(r) for r in ordered}
+    purchases: dict[str, list] = {}   # merchant -> [(date, amount, category)], oldest first
+    for ptx in ordered:
+        if not ptx.pending and result[ptx.id][0] == 'expense':
+            purchases.setdefault(merchant_key(ptx), []).append(
+                (ptx.posted_on, Decimal(str(ptx.amount)), result[ptx.id][1]))
+    refunded: dict[str, list] = {}
+    for ptx in ordered:
+        if result[ptx.id][0] != 'refund':
+            continue
+        key, amount = merchant_key(ptx), abs(Decimal(str(ptx.amount)))
+        start = ptx.posted_on - timedelta(days=REFUND_LOOKBACK_DAYS)
+        window = [p for p in purchases.get(key, []) if start <= p[0] <= ptx.posted_on]
+        bought = sum((a for _, a, _ in window), Decimal(0))
+        already = sum((a for d, a in refunded.get(key, []) if start <= d <= ptx.posted_on), Decimal(0))
+        if amount > bought - already:
+            result[ptx.id] = ('income', (ptx.user_category or 'Other income')[:100])
+        else:
+            refunded.setdefault(key, []).append((ptx.posted_on, amount))
+            # Money goes back where it came from: the latest matching purchase's category
+            # (including a category the user chose), unless the refund itself was re-categorized.
+            result[ptx.id] = ('refund', (ptx.user_category or window[-1][2])[:100])
+    return result
+
+
 def describe(ptx: PlaidTransaction) -> str:
     return (ptx.merchant_name or ptx.name or 'Bank transaction')[:500]
 
@@ -104,10 +143,11 @@ def sync_user_ledger(db, user_id: int) -> dict:
         Transaction.user_id == user_id, Transaction.plaid_transaction_id.is_not(None))).all()}
     stats = {'added': 0, 'updated': 0, 'matched': 0, 'removed': 0}
     taken: set[int] = set()
+    kinds = classify_all(bank_rows)
 
     for ptx in bank_rows:
         account = accounts.get(ptx.plaid_account_id)
-        kind, category = classify(ptx)
+        kind, category = kinds[ptx.id]
         counts = bool(account and account.include_in_totals and not ptx.pending and not ptx.hidden and kind)
         row = linked.get(ptx.id)
         if not counts:

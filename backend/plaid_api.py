@@ -20,7 +20,7 @@ import httpx
 from backend.auth import CurrentUser, DB
 from backend.settings import app_origins
 from backend.plaid_models import PlaidAccount, PlaidItem, PlaidLinkSession, PlaidTransaction
-from backend.bank_ledger import classify, sync_user_ledger
+from backend.bank_ledger import classify_all, sync_user_ledger
 
 router = APIRouter(prefix="/api/plaid", tags=["Plaid Sandbox"])
 PLAID_HOST = "https://sandbox.plaid.com"  # Deliberately not configurable in V2.16
@@ -397,7 +397,7 @@ def edit_bank_transaction(transaction_id: int, data: BankTransactionEdit, db: DB
     db.flush()
     sync_user_ledger(db, user.id)
     db.commit()
-    return _bank_row(tx, None, _account_flags(db, user.id))
+    return _bank_row(tx, None, _account_flags(db, user.id), classify_all(_user_bank_rows(db, user.id)))
 
 
 def _account_flags(db: DB, user_id: int) -> dict[str, bool]:
@@ -405,8 +405,14 @@ def _account_flags(db: DB, user_id: int) -> dict[str, bool]:
         select(PlaidAccount).join(PlaidItem, PlaidItem.id == PlaidAccount.item_id).where(PlaidItem.user_id == user_id)).all()}
 
 
-def _bank_row(tx: PlaidTransaction, institution: str | None, included: dict[str, bool]) -> dict:
-    kind, category = classify(tx)
+def _user_bank_rows(db: DB, user_id: int) -> list[PlaidTransaction]:
+    return db.scalars(select(PlaidTransaction).join(PlaidItem, PlaidItem.id == PlaidTransaction.item_id)
+                      .where(PlaidItem.user_id == user_id)).all()
+
+
+def _bank_row(tx: PlaidTransaction, institution: str | None, included: dict[str, bool],
+              kinds: dict[int, tuple[str | None, str]]) -> dict:
+    kind, category = kinds[tx.id]
     counted = bool(included.get(tx.plaid_account_id) and kind and not tx.pending and not tx.hidden)
     return {"id": tx.id, "institution": institution, "name": tx.name, "merchant_name": tx.merchant_name,
             "amount": f"{tx.amount:.2f}", "date": tx.posted_on, "pending": tx.pending,
@@ -423,7 +429,8 @@ def transactions(db: DB, user: CurrentUser, limit: int = 200):
         PlaidItem.user_id == user.id).order_by(
         PlaidTransaction.posted_on.desc(), PlaidTransaction.id.desc()).limit(limit)).all()
     included = _account_flags(db, user.id)
-    return {"transactions": [{**_bank_row(tx, inst, included), "environment": env} for tx, inst, env in rows],
+    kinds = classify_all(_user_bank_rows(db, user.id))  # refunds judged against the full history
+    return {"transactions": [{**_bank_row(tx, inst, included, kinds), "environment": env} for tx, inst, env in rows],
             "note": "Counted rows also appear in the ledger as bank entries; the rest are shown for reference only."}
 
 
