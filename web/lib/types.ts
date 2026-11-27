@@ -9,13 +9,18 @@ export interface FinancialSummary {
 }
 export interface Transaction {
   id: number;
-  kind: TransactionKind;
+  /** "refund" only comes from linked banks: money back from a merchant, which reduces spending. */
+  kind: TransactionKind | "refund";
   amount: string;
   category: string;
   description: string | null;
   transaction_date: string;
   account_id: number | null;
   created_at: string;
+  /** Where the entry came from. "bank" entries are read-only copies of linked-bank transactions. */
+  source?: "manual" | "import" | "receipt" | "bank";
+  plaid_transaction_id?: number | null;
+  plaid_account_id?: number | null;
 }
 export interface TransactionInput {
   kind: TransactionKind;

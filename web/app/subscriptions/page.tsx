@@ -5,18 +5,16 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, ArrowUpRight, Check, CheckCircle2, ChevronDown, CircleHelp, CreditCard, EyeOff, Link2, Plus, RefreshCw, Search, ShieldCheck, X, Loader2, MoreHorizontal, Undo2 } from "lucide-react";
 import { request } from "@/lib/api";
 import { SubscriptionBrandLogo } from "@/components/subscription-brand-logo";
-import { normalizeSubscriptionMerchant, resolveSubscriptionBrand } from "@/lib/subscription-brand-catalog";
+import { normalizeSubscriptionMerchant } from "@/lib/subscription-brand-catalog";
 import s from "./subscriptions.module.css";
 
 type Status = "confirmed" | "likely" | "review" | "ignored" | "possibly_ended";
-type Subscription = { key: string; merchant: string; latest_amount: string; frequency: string | null; monthly_equivalent: string | null; last_payment_date: string; next_due_estimate: string | null; payment_count: number; status: Status; reason: string };
+type Subscription = { key: string; merchant: string; source?: "bank" | "recorded"; latest_amount: string; frequency: string | null; monthly_equivalent: string | null; last_payment_date: string; next_due_estimate: string | null; payment_count: number; status: Status; reason: string };
 type Report = { summary: {likely_active: number; needs_review: number; monthly_estimate: string; annualized_estimate: string}; items: Subscription[] };
 type Manual = {id: number; name: string; amount: string; frequency: string; next_due: string | null; status: "active" | "paused" | "cancelled"; notes: string | null; source: string};
 type Draft = {name: string; amount: string; frequency: string; next_due: string; status: "active" | "paused" | "cancelled"; notes: string};
-type BankTransaction = {id:number; institution:string; name:string; merchant_name:string|null; date:string; amount:string; pending:boolean; category:string};
-type BankResponse = {transactions:BankTransaction[]};
 type ConnectionsResponse = {connections: Array<{id:number; institution:string; last_transactions_sync_at:string|null}>};
-type Source = "manual" | "recorded" | "bank_test";
+type Source = "manual" | "recorded" | "bank" | "bank_test";
 type PartnerStatus = {ready:boolean; provider:string; mode:"staging"|"production"|"unconfigured"};
 type PartnerSession = {session_url:string; provider:string};
 type View = "active" | "review" | "ended";
@@ -25,50 +23,13 @@ const blank:Draft={name:"",amount:"",frequency:"monthly",next_due:"",status:"act
 const money=(n:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n);
 const prettyDate=(date:string|null)=>date && /^\d{4}-\d{2}-\d{2}$/.test(date)?new Date(`${date}T12:00:00`).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"—";
 const monthly=(amount:number,frequency:string)=>amount*({weekly:52/12,monthly:1,quarterly:1/3,yearly:1/12}[frequency as "weekly"|"monthly"|"quarterly"|"yearly"]??0);
-const knownSubscriptionNames=new Set(["netflix","spotify","applemusic","appletv","icloud","youtube","youtubemusic","disneyplus","hulu","max","paramountplus","peacock","amazonprime","primevideo","audible","crunchyroll","openai","anthropic","perplexity","notion","adobe","microsoft","dropbox","google","canva","figma","nordvpn","expressvpn","protonvpn","patreon","twitch","discord","xbox","playstation","steam","nytimes","newyorktimes","medium","substack"]);
-const unqualified=/(?:credit card|loan payment|payroll|transfer|payment to|atm |withdrawal|deposit|cash advance|bank fee|wire)/i;
 
-/** Sandbox-only *candidate* recognition from cached transactions; not proof of enrollment.
- * Never pulls a single purchase into subscriptions, and never posts to the ledger. */
-function testCandidates(transactions:BankTransaction[]):Row[] {
-  const byName=new Map<string,BankTransaction[]>();
-  for (const tx of transactions) {
-    if(tx.pending || Number(tx.amount)<=0 || !/^\d{4}-\d{2}-\d{2}$/.test(tx.date))continue;
-    const name=(tx.merchant_name||tx.name||"").trim();
-    if(!name || unqualified.test(name) || unqualified.test(tx.category||""))continue;
-    const merchant=normalizeSubscriptionMerchant(name);
-    if(merchant.length<4)continue;
-    const key=`${tx.institution||"Bank"}::${merchant}`;
-    byName.set(key,[...(byName.get(key)||[]),tx]);
-  }
-  const result:Row[]=[];
-  for(const [key,list] of byName){
-    const arr=[...list].sort((a,b)=>a.date.localeCompare(b.date));
-    const name=arr[0].merchant_name||arr[0].name;
-    const known=knownSubscriptionNames.has(resolveSubscriptionBrand(name)?.slug||"");
-    if(arr.length<(known?2:3))continue;
-    const amounts=arr.map(t=>Number(t.amount));
-    const avg=amounts.reduce((sum,x)=>sum+x,0)/amounts.length;
-    if(!Number.isFinite(avg)||avg<=0 || amounts.some(x=>Math.abs(x-avg)/avg>.16))continue;
-    const intervals=arr.slice(1).map((t,i)=>(Date.parse(`${t.date}T12:00:00Z`)-Date.parse(`${arr[i].date}T12:00:00Z`))/86400000);
-    let freq="";
-    if(intervals.every(x=>x>=6&&x<=9))freq="weekly";
-    else if(intervals.every(x=>x>=26&&x<=35))freq="monthly";
-    else if(intervals.every(x=>x>=80&&x<=100))freq="quarterly";
-    // Same 350–380 day window as backend/subscription_engine.py.
-    else if(intervals.every(x=>x>=350&&x<=380))freq="yearly";
-    if(!freq)continue;
-    result.push({key:`bank-${key}`,name,amount:avg,month:monthly(avg,freq),frequency:freq,due:null,status:"Suggested · Sandbox",source:"bank_test",sampleCount:arr.length});
-  }
-  return result;
-}
-function label(source:Source){return source==="manual"?"Manual":source==="recorded"?"Recorded transactions":"Bank · Sandbox"}
+function label(source:Source){return source==="manual"?"Manual":source==="recorded"?"Recorded transactions":"Bank"}
 function statusClass(status:string){return status==="Active"||status==="Confirmed"?s.good:status.startsWith("Suggested")||status==="Needs review"?s.review:s.quiet}
 
 export default function SubscriptionsPage(){
  const[data,setData]=useState<Report|null>(null);
  const[manual,setManual]=useState<Manual[]>([]);
- const[bank,setBank]=useState<BankTransaction[]>([]);
  // Review decisions for simulated Plaid suggestions are view-only and never touch bank records.
  const[sandboxReviews,setSandboxReviews]=useState<Record<string,"reviewed"|"dismissed">>({});
  const[bankWarning,setBankWarning]=useState("");
@@ -98,14 +59,11 @@ export default function SubscriptionsPage(){
    }catch(e){setError((e as Error).message)}finally{setLoading(false)}
    // The old subscription endpoints must keep working even if Plaid is not installed.
    try{
-     const [tx, conn]=await Promise.all([
-       request<BankResponse>("/api/plaid/transactions?limit=200"),
-       request<ConnectionsResponse>("/api/plaid/connections")
-     ]);
-     setBank(Array.isArray(tx.transactions)?tx.transactions:[]);
+     // Bank subscriptions come from the same detector as recorded ones (counted bank accounts only).
+     const conn=await request<ConnectionsResponse>("/api/plaid/connections");
      setLinkedBankCount(Array.isArray(conn.connections)?conn.connections.length:0);
      setBankWarning("");
-   }catch(e){setBank([]);setLinkedBankCount(null);setBankWarning("Bank test activity unavailable. Manual subscription tracking still works.")}
+   }catch(e){setLinkedBankCount(null);setBankWarning("Bank connection status unavailable. Manual subscription tracking still works.")}
  },[]);
  useEffect(()=>{void reload()},[reload]);
  useEffect(()=>{
@@ -117,10 +75,9 @@ export default function SubscriptionsPage(){
  },[]);
  const rows=useMemo(()=>{
    const m:Row[]=manual.map(x=>({key:`manual-${x.id}`,name:x.name,amount:Number(x.amount),month:monthly(Number(x.amount),x.frequency),frequency:x.frequency,due:x.next_due,status:x.status==="active"?"Active":x.status==="paused"?"Paused":"Cancelled",source:"manual",manual:x}));
-   const d:Row[]=(data?.items||[]).map(x=>({key:`recorded-${x.key}`,name:x.merchant,amount:Number(x.latest_amount),month:Number(x.monthly_equivalent||0),frequency:x.frequency||"Unknown",due:x.next_due_estimate,status:x.status==="confirmed"?"Confirmed":x.status==="likely"?"Detected recurring":x.status==="possibly_ended"?"Possibly ended":x.status==="ignored"?"Ignored":"Needs review",source:"recorded",detected:x}));
-   const test=testCandidates(bank).map(x=>({...x,status:sandboxReviews[x.key]==="reviewed"?"Reviewed · Sandbox":sandboxReviews[x.key]==="dismissed"?"Dismissed · Sandbox":x.status}));
-   return [...m,...d,...test];
- },[manual,data,bank,sandboxReviews]);
+   const d:Row[]=(data?.items||[]).map(x=>({key:`recorded-${x.key}`,name:x.merchant,amount:Number(x.latest_amount),month:Number(x.monthly_equivalent||0),frequency:x.frequency||"Unknown",due:x.next_due_estimate,status:x.status==="confirmed"?"Confirmed":x.status==="likely"?"Detected recurring":x.status==="possibly_ended"?"Possibly ended":x.status==="ignored"?"Ignored":"Needs review",source:x.source==="bank"?"bank":"recorded",detected:x}));
+   return [...m,...d];
+ },[manual,data]);
  const visible=useMemo(()=>rows.filter(x=>{
    const matchesView=view==="active"?["Active","Confirmed","Detected recurring"].includes(x.status):view==="review"?["Needs review","Possibly ended","Suggested · Sandbox","Reviewed · Sandbox"].includes(x.status):["Paused","Cancelled","Ignored","Dismissed · Sandbox"].includes(x.status);
    return matchesView && (source==="all"||x.source===source) && `${x.name} ${x.source} ${x.frequency}`.toLowerCase().includes(search.trim().toLowerCase());
@@ -132,7 +89,7 @@ export default function SubscriptionsPage(){
    const key=normalizeSubscriptionMerchant(row.name);if(!total.has(key))total.set(key,row.month);
  }
  const realMonthly=[...total.values()].reduce((a,b)=>a+b,0);
- const sandboxCount=rows.filter(x=>x.source==="bank_test").length;
+ const bankCount=rows.filter(x=>x.source==="bank").length;
  const needsReview=rows.filter(x=>["Needs review","Possibly ended","Suggested · Sandbox"].includes(x.status)).length;
  const duplicateHints=realActive.length-total.size;
  const updateDraft=(key:keyof Draft,val:string)=>setDraft(old=>({...old,[key]:val}));
@@ -184,10 +141,10 @@ export default function SubscriptionsPage(){
      <div className={s.metric}><span>Tracked subscriptions</span><strong>{total.size}</strong><small>Active · Real/manual records</small></div>
      <div className={s.metric}><span>Estimated monthly</span><strong>{money(realMonthly)}</strong><small>Real/manual estimate · No extra charge</small></div>
      <div className={s.metric}><span>Estimated annually</span><strong>{money(realMonthly*12)}</strong><small>Based on estimated renewals</small></div>
-     <div className={s.metric}><span>To review</span><strong>{needsReview}</strong><small>{sandboxCount} Sandbox recurring pattern{sandboxCount===1?"":"s"}</small></div>
+     <div className={s.metric}><span>To review</span><strong>{needsReview}</strong><small>{bankCount} found in bank data</small></div>
    </section>
    <section className={s.panel}>
-     <div className={s.panelHead}><div><h2>My subscriptions</h2><p>Recurring services only · Bank test suggestions require repeated matching charges.</p>{linkedBankCount!==null&&<p className={s.bankStatus}><span className={linkedBankCount>0?s.connectionDot:s.disconnectedDot}/>{linkedBankCount>0?`${linkedBankCount} Sandbox bank connection${linkedBankCount===1?"":"s"} · ${bank.length} cached transaction${bank.length===1?"":"s"} checked · ${rows.filter(x=>x.source==="bank_test").length} recurring suggestion${rows.filter(x=>x.source==="bank_test").length===1?"":"s"}`:"No test bank connected · You can still track subscriptions manually"}</p>}</div><span className={s.count}>{visible.length} shown</span></div>
+     <div className={s.panelHead}><div><h2>My subscriptions</h2><p>Recurring services only · Suggestions from your records and counted bank accounts need repeated matching charges.</p>{linkedBankCount!==null&&<p className={s.bankStatus}><span className={linkedBankCount>0?s.connectionDot:s.disconnectedDot}/>{linkedBankCount>0?`${linkedBankCount} bank connection${linkedBankCount===1?"":"s"} · ${bankCount} subscription${bankCount===1?"":"s"} found in counted bank accounts · Turn on “Count in totals” in Accounts to include a bank`:"No bank connected · You can still track subscriptions manually"}</p>}</div><span className={s.count}>{visible.length} shown</span></div>
      <div className={s.filters}><nav aria-label="Subscription status filters" className={s.segmented}>{([['active','Active'],['review','Review suggestions'],['ended','Inactive / ignored']] as [View,string][]).map(([value,label])=><button key={value} type="button" className={view===value?s.selected:""} onClick={()=>setView(value)}>{label}</button>)}</nav><div className={s.tools}><label className={s.search}><Search size={15}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search subscriptions" aria-label="Search subscriptions"/></label><label className={s.sourceSelect}><span className={s.srOnly}>Data source</span><select value={source} onChange={e=>setSource(e.target.value as typeof source)}><option value="all">All sources</option><option value="manual">Manual</option><option value="recorded">Recorded</option><option value="bank_test">Bank · Sandbox</option></select><ChevronDown size={14}/></label></div></div>
      <div className={s.listArea}>
        <div className={s.listHead}><span>Subscription</span><span>Billing</span><span>Next charge</span><span>Source</span><span>Amount</span><span></span></div>

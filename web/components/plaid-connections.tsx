@@ -26,11 +26,14 @@ export interface BankAccount {
   subtype: string | null; currency: string;
   current_balance: string | null; available_balance: string | null;
   checked_at: string | null;
+  /** Copy this account's transactions into Overview, Budgets, Analytics and G AI. */
+  include_in_totals: boolean;
 }
 export interface Connection {
   id: number; institution: string; institution_id: string | null;
   last_checked_at: string | null;
   last_transactions_sync_at: string | null; accounts: BankAccount[];
+  environment: "sandbox" | "production";
 }
 export interface BankTransaction {
   id: number; institution: string; name: string; merchant_name: string | null;

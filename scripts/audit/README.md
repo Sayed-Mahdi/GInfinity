@@ -29,7 +29,7 @@ GINFINITY_AUDIT_SERVER=1 POSTGRES_PASSWORD=<throwaway password> uvicorn audit_se
 
 | Script | What it checks | Last result |
 |---|---|---|
-| `isolation_sweep.py` | User B attacks every ID-based endpoint with user A's IDs, references A's records from B's own requests, plus no-login requests; full-database fingerprint before/after | 143/143 |
+| `isolation_sweep.py` | User B attacks every ID-based endpoint with user A's IDs, references A's records from B's own requests, plus no-login requests; full-database fingerprint before/after | 147/147 |
 | `role_matrix.py` | Every admin/developer/staff endpoint × owner, env admin/developer, DB-granted admin/developer/support/analyst, customer, anonymous; escalation, suspension and audit-log checks | 189/189 |
 | `integrity.py` | Simultaneous requests (double-spend, duplicates), edit/delete consequences, balances recomputed in SQL | 12/14 (INT-01, INT-03; INT-02 is intermittent) |
 | `privacy_pg.py` | Data export and account deletion on PostgreSQL: nothing left referencing the user, shared groups kept with identical balances, unshared groups removed | 8/8 |
@@ -59,3 +59,7 @@ node e2e/flow_accounts.js <screenshots-dir>
 Also available: `flow_planning.js`, `flow_gsuite.js` (needs `statement.csv` and `warranty.pdf` next to
 it), `flow_archive.js` and `flow_privacy.js` (Settings export + account deletion; run it **last**, it
 deletes the test user). Run `flow_accounts.js` first on a fresh database.
+
+`flow_bank_ledger.js` checks linked-bank transactions in the UI (count in totals, refunds, transfers,
+pending, re-categorize, hide, Overview, Subscriptions). It needs a test bank connection for `user_e2e`
+seeded with the same transactions as `tests/test_bank_ledger.py`, with "Count in totals" off.

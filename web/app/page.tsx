@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api } from "@/lib/api";
+import { api, request } from "@/lib/api";
 import { recognizedMerchant } from "@/components/dashboard-brand-logo";
 import { AccountIdentityIcon, FinancialTransactionIcon, categoryIconFor } from "@/components/financial-identity";
 import { monthLabel, monthToday, shortDate, signedUsd, usd } from "@/lib/format";
@@ -23,6 +23,8 @@ interface OverviewData {
   categories: CategoriesResponse;
   monthly: MonthlyResponse;
   accounts: Account[];
+  /** Linked bank accounts the customer counts in totals (debts already negative). */
+  linked: LinkedBalance[];
 }
 
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -126,6 +128,15 @@ function MonthlyMovement({ current, previous, label, expenses = false }: {
   </span>;
 }
 
+type LinkedBalance = { id: number; name: string; institution: string; type: string; balance: number };
+type Connections = { connections: { institution: string; accounts: { id: number; name: string; type: string; currency: string;
+  current_balance: string | null; include_in_totals: boolean }[] }[] };
+// Plaid reports credit-card and loan balances as the amount owed, so they reduce the total.
+const linkedBalances = (data: Connections): LinkedBalance[] => data.connections.flatMap(c => c.accounts
+  .filter(a => a.include_in_totals && a.currency === "USD" && a.current_balance !== null && Number.isFinite(Number(a.current_balance)))
+  .map(a => ({ id: a.id, name: a.name, institution: c.institution, type: a.type,
+    balance: (a.type === "credit" || a.type === "loan" ? -1 : 1) * Number(a.current_balance) })));
+
 function BalanceMovement({ accounts, balance }: { accounts: Account[]; balance: number }) {
   const opening = accounts.reduce((total, account) => total + Number(account.opening_balance), 0);
   const difference = balance - opening;
@@ -156,7 +167,7 @@ function OverviewLocalMerchantLogo({ transaction, file, name }: {
   useEffect(() => setFailed(false), [file]);
   if (failed) {
     return <FinancialTransactionIcon category={transaction.category}
-      description={transaction.description} kind={transaction.kind}/>;
+      description={transaction.description} kind={transaction.kind === "expense" ? "expense" : "income"}/>;
   }
   return <span className={`transaction-icon ${transaction.kind}`}
     style={{ borderRadius: 11, overflow: "hidden" }}
@@ -177,7 +188,7 @@ function TransactionIdentity({ transaction, enhanced }: { transaction: Transacti
   ) || overviewMerchantMarks.find(item => item.match.test(transaction.category.trim()));
   return mark ? <OverviewLocalMerchantLogo transaction={transaction} file={mark.file} name={mark.name}/>
     : <FinancialTransactionIcon category={transaction.category}
-        description={transaction.description} kind={transaction.kind}/>;
+        description={transaction.description} kind={transaction.kind === "expense" ? "expense" : "income"}/>;
 }
 
 /** Option 1 — Subtle Curve (Clean). This is a decorative accent, not a data chart.
@@ -234,17 +245,22 @@ export default function Overview() {
     setLoading(true);
     setError("");
     const year = Number((month || monthToday()).slice(0, 4));
-    Promise.all([api.summary(month), api.transactions(month), api.categories(month), api.monthly(year), api.accounts()])
-      .then(([summary, transactions, categories, monthly, accounts]) => {
+    Promise.all([api.summary(month), api.transactions(month), api.categories(month), api.monthly(year), api.accounts(),
+      // Linked banks are optional: if they can't load, the rest of the Overview still shows.
+      request<Connections>("/api/plaid/connections").catch(() => ({ connections: [] }))])
+      .then(([summary, transactions, categories, monthly, accounts, connections]) => {
         // Archived accounts keep their history on the Accounts page but are not tracked here.
-        if (!cancelled) setData({ summary, transactions, categories, monthly, accounts: accounts.filter(a => !a.archived) });
+        if (!cancelled) setData({ summary, transactions, categories, monthly, accounts: accounts.filter(a => !a.archived),
+          linked: linkedBalances(connections) });
       })
       .catch(e => { if (!cancelled) { setData(null); setError(e.message); } })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [month, mounted, tick]);
 
-  const trackedBalance = useMemo(() => data?.accounts.reduce((sum, a) => sum + Number(a.balance), 0) || 0, [data]);
+  const manualBalance = useMemo(() => data?.accounts.reduce((sum, a) => sum + Number(a.balance), 0) || 0, [data]);
+  const trackedBalance = useMemo(() => manualBalance + (data?.linked.reduce((sum, a) => sum + a.balance, 0) || 0), [data, manualBalance]);
+  const accountCount = (data?.accounts.length || 0) + (data?.linked.length || 0);
   const topCategory = useMemo(() => [...(data?.categories.categories || [])].sort((a, b) => Number(b.total) - Number(a.total))[0], [data]);
   const periodLabel = monthLabel(month);
   const currentMonthIndex = Math.max(0, Number((month || monthToday()).slice(5, 7)) - 1);
@@ -271,8 +287,8 @@ export default function Overview() {
           <div className="midnight-metric-content">
             <span className="metric-caption">Tracked balances</span>
             <strong>{usd(trackedBalance)}</strong>
-            <p>Across {data.accounts.length} {data.accounts.length === 1 ? "account" : "accounts"}</p>
-            {enhanced && <BalanceMovement accounts={data.accounts} balance={trackedBalance}/>}
+            <p>Across {accountCount} {accountCount === 1 ? "account" : "accounts"}{data.linked.length ? ` · ${data.linked.length} linked` : ""}</p>
+            {enhanced && <BalanceMovement accounts={data.accounts} balance={manualBalance}/>}
           </div>
         </div>
         <div className="metric-card silver-metric">
@@ -331,14 +347,17 @@ export default function Overview() {
             <div className="recent-list silver-recent-list">{data.transactions.slice(0, 5).map(tx => <div key={tx.id} className="recent-row">
               <TransactionIdentity transaction={tx} enhanced={enhanced}/>
               <div className="recent-desc"><strong>{enhanced ? (recognizedMerchant(tx.description || "")?.label || tx.category) : tx.category}</strong><span>{shortDate(tx.transaction_date)} · {tx.account_id ? data.accounts.find(a => a.id === tx.account_id)?.name || "Account" : "Unassigned"}</span></div>
-              <span className={`row-amount ${tx.kind}`}>{signedUsd(tx.amount, tx.kind === "income")}</span>
+              <span className={`row-amount ${tx.kind === "expense" ? "expense" : "income"}`}>{signedUsd(tx.amount, tx.kind !== "expense")}</span>
             </div>)}</div>}
         </Panel>
         <Panel title="Your accounts" sub="Tracked balances" className="silver-accounts-panel" action={<Link href="/accounts" className="subtle-link">View all <ChevronRight size={16}/></Link>}>
-          {data.accounts.length === 0 ? <Empty text="No accounts yet" sub="Add checking, savings, or cash accounts."/> :
-            <div className="account-mini-list silver-account-list">{data.accounts.slice(0, 4).map(account => <Link href="/accounts" className="account-mini" key={account.id}>
-              {enhanced ? <AccountIdentityIcon name={account.name} accountType={account.account_type}/> : <span className="account-mini-icon"><Landmark size={18}/></span>}
-              <span className="account-mini-name"><strong>{account.name}</strong><span>{account.account_type}</span></span>
+          {accountCount === 0 ? <Empty text="No accounts yet" sub="Add checking, savings, or cash accounts, or link a bank."/> :
+            <div className="account-mini-list silver-account-list">{[
+              ...data.accounts.map(account => ({ key: `m-${account.id}`, name: account.name, kind: account.account_type, balance: Number(account.balance), accountType: account.account_type })),
+              ...data.linked.map(account => ({ key: `l-${account.id}`, name: account.name, kind: `${account.institution} · linked`, balance: account.balance, accountType: "checking" as const })),
+            ].slice(0, 4).map(account => <Link href="/accounts" className="account-mini" key={account.key}>
+              {enhanced ? <AccountIdentityIcon name={account.name} accountType={account.accountType}/> : <span className="account-mini-icon"><Landmark size={18}/></span>}
+              <span className="account-mini-name"><strong>{account.name}</strong><span>{account.kind}</span></span>
               <strong>{usd(account.balance)}</strong><ChevronRight size={15}/>
             </Link>)}</div>}
           <p className="account-note">Legacy transactions remain unassigned until linked to an account.</p>

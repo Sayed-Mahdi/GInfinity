@@ -103,6 +103,8 @@ A['doc'] = ok('alice', 'POST', '/api/vault/documents', data={'title': 'Alice pas
 with psycopg.connect(DB) as conn:  # Plaid needs live keys; insert a sandbox connection directly.
     alice_id = conn.execute("SELECT id FROM users WHERE clerk_user_id='user_alice'").fetchone()[0]
     A['plaid'] = conn.execute("INSERT INTO plaid_items (user_id, plaid_item_id, access_token_encrypted, institution_name) VALUES (%s, 'item-alice', 'x', 'Alice Bank') RETURNING id", (alice_id,)).fetchone()[0]
+    A['plaid_account'] = conn.execute("INSERT INTO plaid_accounts (item_id, plaid_account_id, name, account_type, currency, include_in_totals) VALUES (%s, 'acc-alice', 'Alice Bank Checking', 'depository', 'USD', true) RETURNING id", (A['plaid'],)).fetchone()[0]
+    A['plaid_tx'] = conn.execute("INSERT INTO plaid_transactions (item_id, plaid_transaction_id, plaid_account_id, name, amount, posted_on, pending, category) VALUES (%s, 'tx-alice', 'acc-alice', 'Alice Bank Purchase', 25, CURRENT_DATE, false, 'GENERAL_MERCHANDISE') RETURNING id", (A['plaid'],)).fetchone()[0]
 ok('alice', 'POST', f"/api/account-lifecycle/{A['acct2']}/archive")
 print('Alice fixtures:', A)
 
@@ -145,6 +147,8 @@ attacks = [
     ('PATCH', f"/api/vault/receipts/{A['receipt']}", {'folder': 'pwned'}), ('GET', f"/api/vault/documents/{A['doc']}/file", None),
     ('PATCH', f"/api/vault/documents/{A['doc']}", {'title': 'pwned'}), ('DELETE', f"/api/vault/documents/{A['doc']}", None),
     ('POST', f"/api/plaid/connections/{A['plaid']}/sync", None), ('DELETE', f"/api/plaid/connections/{A['plaid']}", None),
+    ('PATCH', f"/api/plaid/accounts/{A['plaid_account']}", {'include_in_totals': False}),
+    ('PATCH', f"/api/plaid/transactions/{A['plaid_tx']}", {'category': 'pwned', 'hidden': True}),
 ]
 for method, path, body in attacks:
     expect_denied('Phase A: Bob uses Alice ID', 'bob', method, path, **({'json': body} if body is not None else {}))

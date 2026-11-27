@@ -43,3 +43,8 @@ def net_spending():
     from sqlalchemy import case
     return case((Transaction.kind == 'expense', Transaction.amount),
                 (Transaction.kind == 'refund', -Transaction.amount), else_=0)
+
+
+# Transaction references plaid_transactions / plaid_accounts, so their models must be registered
+# on the same metadata whenever Transaction is used (imported last to avoid a circular import).
+import backend.plaid_models  # noqa: E402,F401

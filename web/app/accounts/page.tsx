@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, Archive, RotateCcw, ChevronLeft, ChevronRight, Layers3, Pencil, Plus, ShieldCheck, Trash2, Wallet, X, RefreshCw, Unlink, Landmark } from "lucide-react";
+import { ArrowLeftRight, Archive, Check, RotateCcw, ChevronLeft, ChevronRight, Layers3, Pencil, Plus, ShieldCheck, Trash2, Wallet, X, RefreshCw, Unlink, Landmark } from "lucide-react";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { api, request } from "@/lib/api";
 import { PlaidConnections, type PlaidSnapshot } from "@/components/plaid-connections";
@@ -61,7 +61,9 @@ export default function AccountsPage() {
   const archivedManualAccounts = accounts.filter(a => archivedIds.includes(a.id));
   const manualTotal = activeManualAccounts.reduce((sum, a) => sum + Number(a.balance), 0);
   const connections = plaid?.connections ?? [];
-  const bankAccounts = connections.flatMap(c => c.accounts.map(a => ({...a, institution:c.institution, connectionId:c.id})));
+  const bankAccounts = connections.flatMap(c => c.accounts.map(a => ({...a, institution:c.institution, connectionId:c.id, environment:c.environment})));
+  const anyTestBank = connections.some(c => c.environment !== "production");
+  const countedLinked = bankAccounts.filter(a => a.include_in_totals).length;
   const usdLinked = bankAccounts.filter(a => a.currency === "USD" && a.current_balance !== null && Number.isFinite(Number(a.current_balance)));
   // Plaid reports credit-card and loan balances as the amount owed, so they reduce the total.
   const owed = (type: string) => type === "credit" || type === "loan";
@@ -87,8 +89,9 @@ export default function AccountsPage() {
     key:`linked-${a.id}`, source:"linked" as const, name:a.name,
     amount:currency(a.current_balance, a.currency),
     detail:`${a.institution}${a.mask ? ` · •••• ${a.mask}` : ""}`,
-    secondaryDetail:"Cached balance · Read-only",
+    secondaryDetail: a.include_in_totals ? "Counted in your totals" : "Not counted in your totals",
     institution:a.institution, connectionId:a.connectionId, archived:false,
+    accountId:a.id, counted:a.include_in_totals, test:a.environment !== "production",
   }));
   const hasManual = manualCards.length > 0;
   const hasLinked = linkedCards.length > 0;
@@ -102,6 +105,15 @@ export default function AccountsPage() {
     const el = rail.current;
     if (el) el.scrollBy({left:direction * Math.max(260, el.clientWidth * .75), behavior:"smooth"});
   };
+  async function setCounted(accountId: number, name: string, counted: boolean) {
+    setBankBusy(accountId); setNotice("");
+    try {
+      await request(`/api/plaid/accounts/${accountId}`, {method:"PATCH", body: JSON.stringify({include_in_totals: counted})});
+      setNotice(counted ? `${name} now counts in Overview, Budgets, Analytics and G AI.` : `${name} no longer counts in your totals. Its transactions are still listed for reference.`);
+      setBankRefresh(n => n + 1);
+    } catch (e) { setNotice((e as Error).message); }
+    finally { setBankBusy(null); }
+  }
   async function syncBank(connectionId: number) {
     if (bankBusy !== null) return;
     setBankBusy(connectionId); setError(""); setNotice("");
@@ -263,9 +275,9 @@ export default function AccountsPage() {
         <small>{activeManualAccounts.length} manually entered {activeManualAccounts.length === 1 ? "account" : "accounts"}</small>
       </div>}
       {hasLinked && <div className={styles.balanceSummary}>
-        <div className={styles.summaryHeading}><span className={styles.linkedDot}/> <span>Linked test balance</span><span className={styles.sandboxBadge}>SANDBOX</span></div>
+        <div className={styles.summaryHeading}><span className={styles.linkedDot}/> <span>{anyTestBank ? "Linked test balance" : "Linked balance"}</span>{anyTestBank && <span className={styles.sandboxBadge}>SANDBOX</span>}</div>
         <strong>{usdLinked.length > 0 ? usd(sandboxTotal) : "Unavailable"}</strong>
-        <small>{bankAccounts.length} linked test {bankAccounts.length === 1 ? "account" : "accounts"} · Credit cards and loans subtracted · Sandbox · Not included in Overview{latestCheck ? ` · ${new Date(latestCheck).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}` : ""}</small>
+        <small>{bankAccounts.length} linked {anyTestBank ? "test " : ""}{bankAccounts.length === 1 ? "account" : "accounts"} · Credit cards and loans subtracted · {countedLinked === 0 ? "None counted in Overview" : `${countedLinked} counted in Overview`}{latestCheck ? ` · ${new Date(latestCheck).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}` : ""}</small>
       </div>}
     </div>}
 
@@ -305,7 +317,7 @@ export default function AccountsPage() {
           {shownCards.map(card => <article className={styles.accountTile} key={card.key}>
             <div className={styles.tileTop}>
               <span className={styles.tileIdentity}><AccountIdentityIcon name={card.institution} accountType={card.source === "manual" ? card.account.account_type : "checking"}/><strong title={card.name}>{card.name}</strong></span>
-              <span className={styles.sourceTag}><i className={card.source === "linked" ? styles.linkedDot : styles.manualDot}/>{card.archived ? "Archived" : card.source === "linked" ? "Linked · Test" : "Manual"}</span>
+              <span className={styles.sourceTag}><i className={card.source === "linked" ? styles.linkedDot : styles.manualDot}/>{card.archived ? "Archived" : card.source === "linked" ? (card.test ? "Linked · Test" : "Linked") : "Manual"}</span>
             </div>
             <div className={styles.tileInformation}>
               <strong className={styles.tileAmount}>{card.amount}</strong>
@@ -323,9 +335,11 @@ export default function AccountsPage() {
                 <Link className={styles.recordLink} href="/transactions">Record transaction <ChevronRight size={13}/></Link>
                 <button type="button" className={styles.tileAction} onClick={() => openEditAccount(card.account)} aria-label={`Edit ${card.name}`}><Pencil size={13}/> Edit</button>
               </> : <>
-                <span className={styles.linkedFooterLabel}><i className={styles.linkedDot}/> Bank synced</span>
+                <button type="button" className={styles.tileAction} aria-pressed={card.counted} disabled={bankBusy !== null}
+                  title={card.counted ? "Stop counting this account in Overview, Budgets, Analytics and G AI" : "Count this account's transactions in Overview, Budgets, Analytics and G AI"}
+                  onClick={() => void setCounted(card.accountId, card.name, !card.counted)}>{card.counted ? <><Check size={13}/> Counted</> : <><Plus size={13}/> Count in totals</>}</button>
                 <div className={styles.linkedActions}>
-                  <button type="button" className={styles.tileAction} disabled={bankBusy !== null} onClick={() => void syncBank(card.connectionId)} title="Refresh simulated bank data"><RefreshCw size={13}/> Sync</button>
+                  <button type="button" className={styles.tileAction} disabled={bankBusy !== null} onClick={() => void syncBank(card.connectionId)} title="Refresh bank data now (it also refreshes automatically)"><RefreshCw size={13}/> Sync</button>
                   <button type="button" className={styles.tileAction} disabled={bankBusy !== null} onClick={() => void disconnectBank(card.connectionId, card.institution)} title={`Disconnect ${card.institution} Sandbox bank`} aria-label={`Disconnect ${card.institution} Sandbox bank`}><Unlink size={14}/></button>
                 </div>
               </>}
@@ -336,7 +350,7 @@ export default function AccountsPage() {
 
     {(hasManual || hasLinked || transfers.length > 0 || (plaid?.transactions.length ?? 0) > 0) && <section className={styles.activitySection} aria-labelledby="activity-heading">
       <div className={styles.activityHeader}>
-        <div className={styles.sectionName}><h2 id="activity-heading"><Wallet size={16}/> Activity</h2><p>{activitySource === "bank" ? "Synced test-bank activity · Separate from budgets" : "Transfers between manually tracked accounts"}</p></div>
+        <div className={styles.sectionName}><h2 id="activity-heading"><Wallet size={16}/> Activity</h2><p>{activitySource === "bank" ? "Synced bank activity · Counted accounts also appear in Transactions, Budgets and G AI" : "Transfers between manually tracked accounts"}</p></div>
         {hasBoth && <div className={styles.filters} role="group" aria-label="Activity source">
           <button type="button" aria-pressed={activity === "bank"} className={activity === "bank" ? styles.selectedFilter : undefined} onClick={() => setActivity("bank")}>Bank activity</button>
           <button type="button" aria-pressed={activity === "manual"} className={activity === "manual" ? styles.selectedFilter : undefined} onClick={() => setActivity("manual")}>Manual transfers</button>
@@ -348,14 +362,14 @@ export default function AccountsPage() {
           <span className={styles.miniIcon}><ArrowLeftRight size={15}/></span>
           <div className={styles.rowText}><strong>{accounts.find(a => a.id === t.source_account_id)?.name || "Unknown"} → {accounts.find(a => a.id === t.destination_account_id)?.name || "Unknown"}</strong><small>{shortDate(t.transfer_date)}{t.description ? ` · ${t.description}` : ""}</small></div>
           <strong className={styles.rowAmount}>{usd(t.amount)}</strong>
-        </div>) : !plaid?.transactions.length ? <p className={styles.noItems}>No synced test transactions yet. Select Sync on a linked account.</p> : plaid.transactions.map(tx => <div key={tx.id} className={styles.activityRow}>
+        </div>) : !plaid?.transactions.length ? <p className={styles.noItems}>No synced bank transactions yet. They appear automatically shortly after a bank is connected, or select Sync.</p> : plaid.transactions.map(tx => <div key={tx.id} className={styles.activityRow}>
           <span className={styles.miniIcon}><Wallet size={15}/></span>
           <div className={styles.rowText}><strong>{tx.merchant_name || tx.name}</strong><small>{shortDate(tx.date)} · {tx.institution}{tx.pending ? " · Pending" : ""}</small></div>
           <strong className={`${styles.rowAmount} ${Number(tx.amount) < 0 ? styles.positive : ""}`}>{Number(tx.amount) >= 0 ? "−" : "+"}{usd(Math.abs(Number(tx.amount)))}</strong>
         </div>)}
       </div>
     </section>}
-    <p className={styles.disclaimer}><ShieldCheck size={13}/> {hasLinked ? "Sandbox balances are simulated and excluded from Overview and budgets. Sync never changes manual records. No real funds are moved." : "Manual balances reflect recorded activity. Recording a transfer does not move real money."}</p>
+    <p className={styles.disclaimer}><ShieldCheck size={13}/> {hasLinked ? `Linked accounts are read-only and refresh automatically. Only accounts marked Counted add to Overview, Budgets and G AI${anyTestBank ? "; test-bank (Sandbox) data is sample data" : ""}. Syncing never changes your manual records, and no money is ever moved.` : "Manual balances reflect recorded activity. Recording a transfer does not move real money."}</p>
 
     <dialog
       ref={accountDialog}
