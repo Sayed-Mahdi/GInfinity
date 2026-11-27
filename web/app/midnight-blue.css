@@ -661,3 +661,10 @@
 @media(prefers-reduced-motion:reduce) {
   :root:is([data-appearance="midnight-blue"],[data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .financial-identity--minimal {transition:none;}
 }
+
+/* Readability: white button text needs a slightly deeper blue (WCAG 4.5:1), and the light mode
+   needs its own chip / range colours instead of inheriting the dark-mode light-blue text. */
+:root[data-appearance="midnight-blue"][data-theme="dark"] {--accent-fill:#1f74e0;}  /* filled buttons with white text */
+:root[data-appearance="midnight-blue"][data-theme="light"] .insight-chip.tone-blue {background:#e2eeff;border-color:#bcd5fb;color:#1768ce;}
+:root[data-appearance="midnight-blue"][data-theme="light"] .insight-chip.tone-green {background:#e3f6ef;border-color:#b5e4d2;color:#0f7a5c;}
+:root[data-appearance="midnight-blue"][data-theme="light"] .trend-range button[aria-pressed="true"] {background:#e2eeff;color:#1768ce;box-shadow:none;}
