@@ -25,7 +25,7 @@ def _group(path: str) -> str:
         'auth','accounts','account-lifecycle','transactions','plaid','imports','g',
         'summary','analytics','planning','subscriptions','voice','receipts',
         'split','vault','reimbursements','control','market','investments',
-        'transfers','goals','budgets'
+        'transfers','goals','budgets','me','manual-subscriptions','cancellation-partner'
     }
     return '/api/' + section if section in taxonomy else '/api/other'
 

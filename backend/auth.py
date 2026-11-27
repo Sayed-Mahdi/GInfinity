@@ -18,6 +18,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from backend.database import engine
+from backend.request_guards import enforce_user_limits
+from backend.settings import app_origins
 from backend.user_models import User
 
 # Both dev services run on the same developer machine. Secrets are never returned
@@ -73,12 +75,7 @@ def verify_clerk_token(token: str) -> dict:
     except (jwt.PyJWTError, OSError, ValueError) as exc:
         raise HTTPException(401, 'Invalid or expired Clerk session') from exc
 
-    allowed = {
-        origin.strip().rstrip('/') for origin in
-        os.environ.get('CLERK_ALLOWED_ORIGINS', 'http://127.0.0.1:3001,http://localhost:3001').split(',')
-        if origin.strip()
-    }
-    if claims.get('azp') not in allowed:
+    if claims.get('azp') not in app_origins():
         raise HTTPException(401, 'Session origin is not allowed')
     if not isinstance(claims.get('sub'), str) or not claims['sub'].startswith('user_'):
         raise HTTPException(401, 'Invalid Clerk account')
@@ -127,6 +124,8 @@ def get_current_user(request: Request, db: DB) -> User:
         raise HTTPException(401, 'Clerk sign-in required')
     claims = verify_clerk_token(token)
     clerk_id = claims['sub']
+    # Per-user rate limits use the *verified* identity, so forged tokens can't throttle someone else.
+    enforce_user_limits(clerk_id, request.method, request.url.path)
     user = db.scalar(select(User).where(User.clerk_user_id == clerk_id, User.is_legacy.is_(False)))
     if user:
         from backend.control_ops_security import enforce_user_active

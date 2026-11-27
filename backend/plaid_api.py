@@ -18,6 +18,7 @@ from sqlalchemy.exc import IntegrityError
 import httpx
 
 from backend.auth import CurrentUser, DB
+from backend.settings import app_origins
 from backend.plaid_models import PlaidAccount, PlaidItem, PlaidLinkSession, PlaidTransaction
 
 router = APIRouter(prefix="/api/plaid", tags=["Plaid Sandbox"])
@@ -174,8 +175,9 @@ def link_token(db: DB, user: CurrentUser):
     redirect_uri = os.getenv("PLAID_SANDBOX_REDIRECT_URI", "").strip()
     if redirect_uri:
         parts = urlsplit(redirect_uri)
-        if parts.scheme != "http" or parts.netloc not in ("127.0.0.1:3001", "localhost:3001") or parts.path != "/accounts" or parts.query or parts.fragment:
-            raise HTTPException(503, "Sandbox OAuth redirect must be http://127.0.0.1:3001/accounts or http://localhost:3001/accounts")
+        # Must be this app's own Accounts page on an allowed origin (CLERK_ALLOWED_ORIGINS).
+        if f"{parts.scheme}://{parts.netloc}" not in app_origins() or parts.path != "/accounts" or parts.query or parts.fragment:
+            raise HTTPException(503, "Sandbox OAuth redirect must be <your web origin>/accounts on an allowed origin")
         link_fields["redirect_uri"] = redirect_uri
     response = plaid_request("/link/token/create", link_fields)
     token = response.get("link_token")

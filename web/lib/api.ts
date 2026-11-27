@@ -321,3 +321,31 @@ export const investmentsApi={
   undoTrade:(id:number,tradeId:number)=>request<InvestmentListing>(`/api/planning/investments/assets/${id}/trades/${tradeId}`,{method:'DELETE'}),
   removeAsset:(id:number)=>request<InvestmentListing>(`/api/planning/investments/assets/${id}`,{method:'DELETE'}),
 };
+
+// ---- Your data (ADM-01, ADM-02): export everything, or permanently delete the account.
+export type DeletionPreview = {
+  email: string; confirmation_phrase: string; staff_account: boolean; note: string;
+  records: Record<string, number>;
+  split_groups: { group_id: number; name: string; outcome: 'transfer' | 'delete' | 'leave'; new_owner: string | null }[];
+};
+export type DeletionResult = { deleted: boolean; records_deleted: Record<string, number>; sign_in_deleted: boolean; message: string };
+
+export async function downloadMyData(): Promise<{ blob: Blob; filename: string }> {
+  if (!getSessionToken) throw new Error('Authentication is still initializing.');
+  const token = await getSessionToken();
+  if (!token) throw new Error('Please sign in to GInfinity.');
+  const response = await fetch('/api/me/export', { cache: 'no-store', credentials: 'same-origin', headers: { Authorization: `Bearer ${token}` } });
+  if (!response.ok) {
+    let reason = `Export failed (${response.status})`;
+    try { const data = await response.json(); if (typeof data?.detail === 'string') reason = data.detail; } catch { /* not JSON */ }
+    throw new Error(reason);
+  }
+  const match = /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') || '');
+  return { blob: await response.blob(), filename: match?.[1] || 'ginfinity-export.zip' };
+}
+
+export const privacyApi = {
+  deletionPreview: () => request<DeletionPreview>('/api/me/deletion-preview'),
+  deleteAccount: (confirmation: string, email: string) =>
+    request<DeletionResult>('/api/me', { method: 'DELETE', body: JSON.stringify({ confirmation, email }) }),
+};

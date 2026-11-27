@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { applyAppearance, useAppearanceStyle, type AppearanceStyle } from "@/lib/appearance";
 import { PageTitle, Panel } from "@/components/ui";
 import { AnalyticsPreferencesControls } from "@/components/analytics-preferences-controls";
+import { YourDataPanel } from "@/components/your-data-panel";
 
 const STYLE_CHOICES: { id: AppearanceStyle; name: string; description: string }[] = [
   { id: "midnight-blue", name: "Midnight Blue", description: "Luminous blue, refined depth, and live financial insights." },
@@ -56,6 +57,7 @@ export default function SettingsPage() {
     <Panel title="Analytics customization" sub="Control chart colors, page density, and width. Preferences are saved on this device.">
       <AnalyticsPreferencesControls/>
     </Panel>
+    <YourDataPanel/>
     <Panel title="Development security" sub="Current authentication milestone.">
       <div className="settings-info"><KeyRound size={21}/><div><strong>Personal sign-in</strong><p>Clerk development sign-in supports Google, email verification, and managed password recovery. Log out using the sidebar. Production security review is still required.</p></div></div>
       <div className="settings-info"><HardDrive size={21}/><div><strong>Database</strong><p>Financial records are isolated by user and stored in your local Docker-hosted PostgreSQL database.</p></div></div>

@@ -63,3 +63,7 @@ __pycache__/
 /web/npm
 /web/tsc
 /web/ginfinity-web@0.3.0
+
+# Audit script outputs
+scripts/audit/*_result.json
+scripts/audit/e2e/shots/
