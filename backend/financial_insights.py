@@ -8,7 +8,7 @@ from datetime import date
 from decimal import Decimal
 from sqlalchemy import func, select
 
-from backend.models import Transaction
+from backend.models import SPENDING_KINDS, Transaction, net_spending
 
 
 def previous_month_start(start: date) -> date:
@@ -17,11 +17,12 @@ def previous_month_start(start: date) -> date:
 
 def build_insights(db, user_id: int, start: date, end: date) -> dict:
     previous = previous_month_start(start)
-    filters = [Transaction.user_id == user_id, Transaction.kind == 'expense']
+    filters = [Transaction.user_id == user_id, Transaction.kind.in_(SPENDING_KINDS)]
 
     def category_rows(begin, finish):
+        # Net of refunds, so money back from a merchant lowers that category's spending.
         return db.execute(
-            select(Transaction.category, func.sum(Transaction.amount), func.count(Transaction.id))
+            select(Transaction.category, func.sum(net_spending()), func.count(Transaction.id))
             .where(*filters, Transaction.transaction_date >= begin, Transaction.transaction_date < finish)
             .group_by(Transaction.category)
         ).all()
@@ -34,7 +35,7 @@ def build_insights(db, user_id: int, start: date, end: date) -> dict:
     last_total = sum(by_previous.values(), Decimal('0'))
     rows = db.scalars(
         select(Transaction)
-        .where(*filters, Transaction.transaction_date >= start, Transaction.transaction_date < end)
+        .where(*filters, Transaction.kind == 'expense', Transaction.transaction_date >= start, Transaction.transaction_date < end)
         .order_by(Transaction.amount.desc(), Transaction.id.desc()).limit(1)
     ).all()
     highest = rows[0] if rows else None

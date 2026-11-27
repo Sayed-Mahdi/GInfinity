@@ -23,7 +23,7 @@ from sqlalchemy import func, select, cast, String, or_
 from backend.account_models import Account
 from backend.accounts_api import calculate_balance
 from backend.auth import CurrentUser, DB
-from backend.models import Transaction
+from backend.models import SPENDING_KINDS, Transaction, net_spending
 from backend.receipt_models import SmartReceipt
 from sqlalchemy.orm import defer as receipt_defer
 from backend.subscriptions_api import load_report
@@ -74,10 +74,12 @@ def financial_snapshot(db, user_id: int, month: str | None, include_subscription
                         .where(*filters).group_by(Transaction.kind)).all()
     summary = {kind: {"amount": format_money(total), "count": count} for kind, total, count in totals}
     income = Decimal(summary.get('income', {}).get('amount', '0'))
-    spending = Decimal(summary.get('expense', {}).get('amount', '0'))
-    categories = db.execute(select(Transaction.category, func.sum(Transaction.amount))
-                            .where(*filters, Transaction.kind == 'expense')
-                            .group_by(Transaction.category).order_by(func.sum(Transaction.amount).desc()).limit(8)).all()
+    # Spending is net of refunds (money back from merchants).
+    spending = Decimal(summary.get('expense', {}).get('amount', '0')) - Decimal(summary.get('refund', {}).get('amount', '0'))
+    categories = db.execute(select(Transaction.category, func.sum(net_spending()))
+                            .where(*filters, Transaction.kind.in_(SPENDING_KINDS))
+                            .group_by(Transaction.category).having(func.sum(net_spending()) > 0)
+                            .order_by(func.sum(net_spending()).desc()).limit(8)).all()
     # Exact totals don't need expensive account-balance calculations or transaction descriptions.
     accounts = [] if lightweight else db.scalars(select(Account).where(Account.user_id == user_id).order_by(Account.id).limit(20)).all()
     last_rows = [] if lightweight else db.scalars(select(Transaction).where(*filters)

@@ -201,7 +201,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
 .field-stack input::placeholder,.transaction-form input::placeholder {color:var(--muted-subtle);}
 .form-two {display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 .primary-button,.secondary-button {min-height:42px;border:0;border-radius:10px;padding:10px 17px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:600;}
-.primary-button {background:var(--accent);color:var(--accent-contrast);}
+.primary-button {background:var(--accent-fill,var(--accent));color:var(--accent-contrast);}
 .primary-button:hover {filter:brightness(.91);}.primary-button:disabled {opacity:.55;cursor:not-allowed;}
 .secondary-button {color:var(--text);background:var(--surface-soft);border:1px solid var(--border);}
 .secondary-button:hover {background:var(--surface-hover);}

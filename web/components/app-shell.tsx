@@ -8,7 +8,16 @@ import {
   Repeat2, LayoutGrid,
 } from "lucide-react";
 import Link from "next/link";
-import { api, setSessionTokenGetter, type SignedInUser } from "@/lib/api";
+import { api, request, setSessionTokenGetter, type SignedInUser } from "@/lib/api";
+
+// Refresh linked banks once per app load. The backend only contacts the bank when a
+// connection is more than 6 hours old, so frequent visits cost nothing.
+let bankAutoSyncStarted = false;
+function autoSyncBanks() {
+  if (bankAutoSyncStarted) return;
+  bankAutoSyncStarted = true;
+  request("/api/plaid/auto-sync", { method: "POST" }).catch(() => { /* optional; the next app load retries */ });
+}
 import { applyAppearance, readAppearance } from "@/lib/appearance";
 import { useAuth, UserButton } from "@clerk/nextjs";
 import { usePathname, useRouter } from "next/navigation";
@@ -124,7 +133,7 @@ function FinanceAppShell({ children }: { children: ReactNode }) {
     setSessionError("");
     setCheckingSession(true);
     api.me()
-      .then(user => { if (active) setSessionUser(user); })
+      .then(user => { if (active) { setSessionUser(user); autoSyncBanks(); } })
       .catch(error => { if (active) { setSessionUser(null); setSessionError((error as Error).message); } })
       .finally(() => { if (active) setCheckingSession(false); });
     return () => { active = false; };

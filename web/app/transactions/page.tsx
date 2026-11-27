@@ -1,7 +1,7 @@
 "use client";
 import { merchantMark } from "@/lib/merchant-marks";
 
-import { ArrowLeftRight, Check, Edit3, Plus, RotateCcw, Search, Trash2, X, Wallet, Landmark, ReceiptText } from "lucide-react";
+import { ArrowLeftRight, Check, Edit3, Eye, EyeOff, Plus, RotateCcw, Search, Tag, Trash2, X, Wallet, Landmark, ReceiptText } from "lucide-react";
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, request } from "@/lib/api";
@@ -17,13 +17,23 @@ type SourceFilter = "all" | "manual" | "bank";
 type BankTransaction = {
   id: number; institution: string; name: string; merchant_name: string | null;
   amount: string; date: string; pending: boolean; category: string | null;
+  kind: "income" | "expense" | "refund" | "transfer"; counted: boolean; hidden: boolean;
+  environment: "sandbox" | "production"; category_changed: boolean;
 };
 type Activity = {
   id: string; date: string; title: string; description: string;
-  accountLabel: string; source: "manual" | "bank";
-  kind: Exclude<KindFilter, "all">; amount: string;
+  accountLabel: string; source: "manual" | "bank"; sourceText: string;
+  kind: "income" | "expense" | "refund" | "transfer"; amount: string;
   pending?: boolean; transaction?: Transaction; archived?: boolean;
+  bank?: BankTransaction; note?: string;
 };
+const SOURCE_TEXT: Record<string, string> = {manual: "Manual", import: "Statement import", receipt: "Receipt"};
+const bankSourceText = (env?: string) => env === "production" ? "Bank" : "Test bank";
+// Why a bank transaction is shown but not counted in totals.
+const notCountedReason = (tx: BankTransaction) => tx.hidden ? "Hidden · not counted"
+  : tx.pending ? "Pending · counted once it posts"
+  : tx.kind === "transfer" ? "Transfer · not income or spending"
+  : "Not counted · account switched off in Accounts";
 // Exact merchant-name matches only: no category-based brand guessing.
 function RecognizedMerchantIcon({merchant,category,kind,enhanced}: {
   merchant:string; category:string; kind:"income"|"expense"; enhanced:boolean;
@@ -99,7 +109,7 @@ export default function TransactionsPage() {
       const results = await Promise.allSettled([
         api.transactions(month, LEDGER_LIMIT), api.accounts(), api.transfers(LEDGER_LIMIT),
         request<{archived_ids:number[]}>("/api/account-lifecycle/archived"),
-        request<{transactions:BankTransaction[]}>("/api/plaid/transactions?limit=200"),
+        request<{transactions:BankTransaction[]}>(`/api/plaid/transactions?limit=${LEDGER_LIMIT}`),
       ] as const);
       if (cancelled) return;
       const [manual, accountResult, transferResult, archivedResult, bankResult] = results;
@@ -121,7 +131,7 @@ export default function TransactionsPage() {
         setBankError("");
       } else {
         setBankRows([]);
-        setBankError(`Sandbox bank activity unavailable: ${(bankResult.reason as Error)?.message || "Unknown error"}`);
+        setBankError(`Bank activity unavailable: ${(bankResult.reason as Error)?.message || "Unknown error"}`);
       }
       const faults = [
         manual.status === "rejected" ? "Manual transactions" : "",
@@ -143,41 +153,50 @@ export default function TransactionsPage() {
   }, [accounts, archivedIds]);
 
   const activity = useMemo<Activity[]>(() => {
-    const ledger: Activity[] = rows.map(tx => ({
-      id: `manual-${tx.id}`, date: tx.transaction_date, title: tx.category,
-      description: tx.description || "Manually recorded transaction", accountLabel: accountName(tx.account_id),
-      source: "manual", kind: tx.kind,
-      amount: signedUsd(tx.amount, tx.kind === "income"), transaction: tx,
-      archived: tx.account_id !== null && archivedIds.includes(tx.account_id),
-    }));
+    const bankById = new Map(bankRows.map(b => [b.id, b]));
+    const ledger: Activity[] = rows.map(tx => {
+      const fromBank = tx.source === "bank";
+      const bank = tx.plaid_transaction_id ? bankById.get(tx.plaid_transaction_id) : undefined;
+      return {
+        id: `manual-${tx.id}`, date: tx.transaction_date, title: fromBank ? (tx.description || tx.category) : tx.category,
+        description: fromBank ? tx.category : (tx.description || "Manually recorded transaction"),
+        accountLabel: fromBank ? (bank ? `${bank.institution}` : "Linked bank") : accountName(tx.account_id),
+        source: fromBank ? "bank" : "manual",
+        sourceText: fromBank ? bankSourceText(bank?.environment) : (SOURCE_TEXT[tx.source || "manual"] || "Manual") + (bank ? " · matched to bank" : ""),
+        kind: tx.kind, amount: signedUsd(tx.amount, tx.kind !== "expense"),
+        transaction: fromBank ? undefined : tx, bank: fromBank ? bank : undefined,
+        archived: tx.account_id !== null && archivedIds.includes(tx.account_id),
+      };
+    });
     const moved: Activity[] = transfers
       .filter(t => !month || t.transfer_date.startsWith(month))
       .map(t => ({
         id: `transfer-${t.id}`, date: t.transfer_date,
         title: `${accountName(t.source_account_id)} → ${accountName(t.destination_account_id)}`,
         description: t.description || "Between manually tracked accounts",
-        accountLabel: "Internal transfer · No income or expense", source: "manual", kind: "transfer",
+        accountLabel: "Internal transfer · No income or expense", source: "manual", sourceText: "Manual", kind: "transfer",
         amount: usd(t.amount),
         archived: archivedIds.includes(t.source_account_id) || archivedIds.includes(t.destination_account_id),
       }));
+    // Counted bank transactions already appear above as ledger entries; show the rest for reference.
     const bank: Activity[] = bankRows
+      .filter(tx => !tx.counted)
       .filter(tx => !month || tx.date.startsWith(month))
       .filter(tx => Number.isFinite(Number(tx.amount)))
       .map(tx => ({
         id: `bank-${tx.id}`, date: tx.date, title: tx.merchant_name || tx.name,
-        description: tx.category || "Synced bank activity",
-        accountLabel: `${tx.institution} · Sandbox`, source: "bank",
-        // Plaid's convention is opposite to a ledger: positive = outgoing.
-        // Bank transfer-like descriptions are not automatically treated as verified internal transfers.
-        kind: Number(tx.amount) < 0 ? "income" : "expense",
+        description: tx.category || "Bank activity",
+        accountLabel: tx.institution, source: "bank", sourceText: bankSourceText(tx.environment),
+        kind: tx.kind,
+        // Plaid's convention is opposite to a ledger: positive = money out.
         amount: signedUsd(Math.abs(Number(tx.amount)), Number(tx.amount) < 0),
-        pending: tx.pending,
+        pending: tx.pending, bank: tx, note: notCountedReason(tx),
       }));
     return [...ledger, ...moved, ...bank].sort((a,b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
   }, [rows, transfers, bankRows, month, accountName, archivedIds]);
 
   const filtered = useMemo(() => activity.filter(item =>
-    (kindFilter === "all" || item.kind === kindFilter) &&
+    (kindFilter === "all" || item.kind === kindFilter || (kindFilter === "expense" && item.kind === "refund")) &&
     (sourceFilter === "all" || item.source === sourceFilter) &&
     [item.title, item.description, item.accountLabel, item.kind, item.source]
       .join(" ").toLowerCase().includes(search.trim().toLowerCase()),
@@ -199,7 +218,8 @@ export default function TransactionsPage() {
       setNotice("Restore this archived account from Accounts before editing its transactions."); return;
     }
     setEditingId(tx.id);
-    setForm({kind: tx.kind, amount: tx.amount, category: tx.category,
+    // Only manual/imported entries are editable; refunds come from banks, which are read-only.
+    setForm({kind: tx.kind === "refund" ? "income" : tx.kind, amount: tx.amount, category: tx.category,
       description: tx.description, transaction_date: tx.transaction_date, account_id: tx.account_id});
     setFormError(""); setNotice("");
     if (!editor.current?.open) editor.current?.showModal();
@@ -217,6 +237,25 @@ export default function TransactionsPage() {
     } catch (e) { setFormError((e as Error).message); }
     finally { setBusy(false); }
   }
+  // Bank transactions: amounts and dates come from the bank; only the category and visibility change.
+  async function changeBankCategory(tx: BankTransaction) {
+    const next = window.prompt(`Category for ${tx.merchant_name || tx.name} (leave empty to use the bank's category)`, tx.category || "");
+    if (next === null) return;
+    setBusy(true); setNotice("");
+    try {
+      await request(`/api/plaid/transactions/${tx.id}`, {method: "PATCH", body: JSON.stringify(next.trim() ? {category: next.trim()} : {reset_category: true})});
+      setNotice("Category updated."); reload();
+    } catch (e) { setNotice((e as Error).message); }
+    finally { setBusy(false); }
+  }
+  async function toggleBankHidden(tx: BankTransaction) {
+    setBusy(true); setNotice("");
+    try {
+      await request(`/api/plaid/transactions/${tx.id}`, {method: "PATCH", body: JSON.stringify({hidden: !tx.hidden})});
+      setNotice(tx.hidden ? "Transaction shown and counted again." : "Transaction hidden. It no longer counts in your totals."); reload();
+    } catch (e) { setNotice((e as Error).message); }
+    finally { setBusy(false); }
+  }
   async function remove(tx: Transaction) {
     if (!window.confirm(`Permanently delete ${tx.category} (${signedUsd(tx.amount, tx.kind === "income")})?`)) return;
     setBusy(true); setNotice("");
@@ -229,7 +268,7 @@ export default function TransactionsPage() {
     <div className={styles.toolbar}>
       <div className={styles.titleBlock}>
         <h1 className={styles.pageTitle}>Transactions</h1>
-        <p>Income, expenses and transfers in one place. Sandbox activity stays separate.</p>
+        <p>Income, expenses and transfers in one place, including linked bank accounts you count in totals.</p>
       </div>
       <div className={styles.actions}>
         <PeriodSelect month={month} onChange={setMonth} />
@@ -254,7 +293,7 @@ export default function TransactionsPage() {
           {kinds.map(k => <button type="button" key={k.value} onClick={() => setKindFilter(k.value)} aria-pressed={kindFilter === k.value} className={kindFilter === k.value ? styles.activeFilter : ""}>{k.label}</button>)}
         </div>
         <div className={styles.filterGroup} role="group" aria-label="Filter by account source">
-          {([{value:"all",label:"All sources"},{value:"manual",label:"Manual"},{value:"bank",label:"Bank · Test"}] as const).map(s =>
+          {([{value:"all",label:"All sources"},{value:"manual",label:"Manual"},{value:"bank",label:"Bank"}] as const).map(s =>
             <button type="button" key={s.value} onClick={() => setSourceFilter(s.value)} aria-pressed={sourceFilter === s.value} className={sourceFilter === s.value ? styles.activeFilter : ""}>{s.label}</button>
           )}
         </div>
@@ -276,14 +315,17 @@ export default function TransactionsPage() {
             <tbody>{filtered.map(item => <tr key={item.id}>
               <td className={styles.date}>{shortDate(item.date)}</td>
               <td><div className={styles.activityIdentity}>
-                <span className={styles.rowIcon}>{item.kind === "transfer" ? <ArrowLeftRight size={15}/> : item.source === "bank" ? <RecognizedMerchantIcon merchant={item.title} category={item.description} kind={item.kind === "income" ? "income" : "expense"} enhanced={enhanced}/> : enhanced && item.transaction ? <RecognizedMerchantIcon merchant={item.title} category={item.transaction.category} kind={item.transaction.kind} enhanced={enhanced}/> : <ReceiptText size={15}/>}</span>
+                <span className={styles.rowIcon}>{item.kind === "transfer" ? <ArrowLeftRight size={15}/> : item.source === "bank" ? <RecognizedMerchantIcon merchant={item.title} category={item.description} kind={item.kind === "expense" ? "expense" : "income"} enhanced={enhanced}/> : enhanced && item.transaction ? <RecognizedMerchantIcon merchant={item.title} category={item.transaction.category} kind={item.transaction.kind === "expense" ? "expense" : "income"} enhanced={enhanced}/> : <ReceiptText size={15}/>}</span>
                 <span className={styles.activityName}><strong title={item.title}>{item.title}</strong><small title={item.description}>{item.description}</small></span>
               </div></td>
               <td><span className={styles.accountName} title={item.accountLabel}>{item.accountLabel}</span>
-                <span className={styles.sourceLabel}><i className={item.source === "bank" ? styles.bankDot : styles.manualDot}/>{item.source === "bank" ? "Simulated bank" : "Manual"}{item.archived ? " · Archived" : ""}{item.pending ? " · Pending" : ""}</span></td>
-              <td><span className={`${styles.kindTag} ${styles[item.kind]}`}>{item.kind === "transfer" ? "Transfer" : item.kind === "income" ? "Income" : "Expense"}</span></td>
-              <td className={`${styles.alignRight} ${styles.amount} ${item.kind === "income" ? styles.incoming : ""}`}>{item.amount}</td>
-              <td className={styles.alignRight}>{item.transaction && !item.archived && archiveStatusKnown ? <div className={styles.rowActions}>
+                <span className={styles.sourceLabel}><i className={item.source === "bank" ? styles.bankDot : styles.manualDot}/>{item.sourceText}{item.archived ? " · Archived" : ""}{item.note ? ` · ${item.note}` : ""}</span></td>
+              <td><span className={`${styles.kindTag} ${styles[item.kind === "refund" ? "income" : item.kind]}`}>{item.kind === "transfer" ? "Transfer" : item.kind === "income" ? "Income" : item.kind === "refund" ? "Refund" : "Expense"}</span></td>
+              <td className={`${styles.alignRight} ${styles.amount} ${item.kind === "income" || item.kind === "refund" ? styles.incoming : ""}`}>{item.amount}</td>
+              <td className={styles.alignRight}>{item.bank ? <div className={styles.rowActions}>
+                <button type="button" className="icon-button bordered" title="Change category" aria-label={`Change category of ${item.title}`} onClick={() => void changeBankCategory(item.bank!)} disabled={busy || item.kind === "transfer"}><Tag size={14}/></button>
+                <button type="button" className="icon-button bordered" title={item.bank.hidden ? "Show and count again" : "Hide (stop counting)"} aria-label={`${item.bank.hidden ? "Show" : "Hide"} ${item.title}`} onClick={() => void toggleBankHidden(item.bank!)} disabled={busy}>{item.bank.hidden ? <Eye size={14}/> : <EyeOff size={14}/>}</button>
+              </div> : item.transaction && !item.archived && archiveStatusKnown ? <div className={styles.rowActions}>
                 <button type="button" className="icon-button bordered" title="Edit manual transaction" aria-label={`Edit ${item.title}`} onClick={() => openEdit(item.transaction!)} disabled={busy}><Edit3 size={14}/></button>
                 <button type="button" className="icon-button bordered danger" title="Delete manual transaction" aria-label={`Delete ${item.title}`} onClick={() => remove(item.transaction!)} disabled={busy}><Trash2 size={14}/></button>
               </div> : <span className={styles.readOnly}>{item.kind === "transfer" ? "In Accounts" : "Read only"}</span>}</td>
@@ -292,7 +334,7 @@ export default function TransactionsPage() {
         </div>}
       {truncated && <div className={styles.footerNote} role="status"><span>Showing the newest {LEDGER_LIMIT.toLocaleString()} records. Choose a month to see older activity.</span></div>}
       <div className={styles.footerNote}>
-        <Wallet size={13}/><span>{hasManual ? "Manual transactions and transfers are shown together; transfers don't affect income/expense totals." : "Manual ledger activity will appear here when recorded."} {hasBank ? "Bank rows are simulated Plaid Sandbox data, excluded from budgets and real totals." : "Linked bank activity appears after Sandbox sync."} Up to 100 manual transactions per period and 200 latest synced bank rows are loaded.</span>
+        <Wallet size={13}/><span>{hasManual ? "Manual, imported and counted bank transactions are shown together; transfers don't affect income or spending, and refunds reduce spending." : "Activity will appear here when recorded or synced from a linked bank."} {hasBank ? "Bank transactions are read-only: change their category or hide them. Accounts you don't count in totals are listed for reference only." : "Linked bank activity appears automatically after a bank is connected."} The newest {LEDGER_LIMIT.toLocaleString()} entries are loaded.</span>
       </div>
     </section>
 
