@@ -8,6 +8,7 @@
 import { resolveInvestmentBrand } from "@/lib/investment-brand-catalog";
 import { resolveSubscriptionBrand } from "@/lib/subscription-brand-catalog";
 import { dashboardLocalLogos } from "@/lib/dashboard-local-logos";
+import { BRAND_ICON_DOMAINS, LOCAL_LOGO_SLUGS } from "@/lib/brand-logo-manifest";
 
 export type UnifiedBrand = {
   key: string;
@@ -51,8 +52,10 @@ export function bankIdentity(name: string): UnifiedBrand | null {
   return matched ? brandIdentity(matched.label, matched.slug, matched.domain) : null;
 }
 
-// Stable, shared order: locally downloaded brand artwork, a consistent vendor
-// across all views, then favicon fallback. Never choose by page type.
+// Stable, shared order for every view: logos shipped with the app first, then the brand's site
+// icon fetched by our own server (/brand-icon), then the letter tile. Users' browsers never
+// contact an outside logo service, so no third party learns which services a user pays for.
+// White marks are baked into public/g-logos by scripts/build_brand_logos.py.
 const WHITE_MARKS = new Set([
   "apple", "openai", "anthropic", "github", "amazon", "amazonprime", "primevideo",
   "amazonkindle", "disneyplus", "tiktok", "notion", "vercel", "figma",
@@ -60,17 +63,15 @@ const WHITE_MARKS = new Set([
   "playstation", "nintendoswitch", "uber", "medium", "substack", "stripe", "blackrock",
 ]);
 // Multicolor identities are better represented by their official site icon.
-// This exact priority applies to every module, including Investments.
 const MULTICOLOR = new Set(["microsoft", "google", "googlechrome", "mastercard", "slack"]);
+export const isWhiteMark = (slug: string) => WHITE_MARKS.has(slug);
 
 export function unifiedLogoSources(brand: UnifiedBrand): string[] {
-  // Always use the corrected Chase retail-bank octagon first. This overrides
-  // older downloaded Chase artwork and busts browser caches on upgrade.
-  const local = brand.key === "chase" ? "/g-brand/chase.svg?v=215" :
+  // Chase keeps its corrected retail-bank octagon (cache-busted on upgrade).
+  const custom = brand.key === "chase" ? "/g-brand/chase.svg?v=215" :
     (dashboardLocalLogos[brand.key] || dashboardLocalLogos[brand.slug] || null);
-  const simpleIcon = `https://cdn.simpleicons.org/${encodeURIComponent(brand.slug)}${WHITE_MARKS.has(brand.slug) ? "/ffffff" : ""}`;
-  const favicon = brand.domain ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(brand.domain)}&sz=128` : null;
-  const secondaryFavicon = brand.domain ? `https://icons.duckduckgo.com/ip3/${encodeURIComponent(brand.domain)}.ico` : null;
-  const fallbacks = MULTICOLOR.has(brand.slug) ? [favicon, simpleIcon] : [simpleIcon, favicon];
-  return [...new Set([local, ...fallbacks, secondaryFavicon].filter((s): s is string => Boolean(s)))];
+  const shipped = LOCAL_LOGO_SLUGS.has(brand.slug) ? `/g-logos/${brand.slug}.svg` : null;
+  const served = Object.hasOwn(BRAND_ICON_DOMAINS, brand.slug) ? `/brand-icon/${brand.slug}` : null;
+  const rest = MULTICOLOR.has(brand.slug) ? [served, shipped] : [shipped, served];
+  return [...new Set([custom, ...rest].filter((s): s is string => Boolean(s)))];
 }

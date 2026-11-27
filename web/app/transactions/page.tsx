@@ -1,4 +1,5 @@
 "use client";
+import { merchantMark } from "@/lib/merchant-marks";
 
 import { ArrowLeftRight, Check, Edit3, Eye, EyeOff, Plus, RotateCcw, Search, Tag, Trash2, X, Wallet, Landmark, ReceiptText } from "lucide-react";
 import Link from "next/link";
@@ -33,20 +34,11 @@ const notCountedReason = (tx: BankTransaction) => tx.hidden ? "Hidden · not cou
   : tx.pending ? "Pending · counted once it posts"
   : tx.kind === "transfer" ? "Transfer · not income or spending"
   : "Not counted · account switched off in Accounts";
-// Exact merchant-name matches only: no category-based brand guessing or
-// remote logo requests. Known artwork is downloaded to web/public at install.
-// The official Uber mark is a wordmark, so its glyph contains the name itself.
-const merchantMarks: {match: RegExp; label: string; file: string; tile?: string}[] = [
-  {match: /^uber(?:\s|$)/i, label:"Uber", file:"uber.svg", tile:"#07090d"},
-  {match: /^united(?: airlines)?(?:\s|$)/i, label:"United Airlines", file:"unitedairlines.svg"},
-  {match: /^starbucks(?:\s|$)/i, label:"Starbucks", file:"starbucks.svg"},
-  {match: /^mcdonald[’']?s(?:\s|$)/i, label:"McDonald's", file:"mcdonalds.svg"},
-  {match: /^apple(?:\s|$)/i, label:"Apple", file:"apple.svg"},
-];
+// Exact merchant-name matches only: no category-based brand guessing.
 function RecognizedMerchantIcon({merchant,category,kind,enhanced}: {
   merchant:string; category:string; kind:"income"|"expense"; enhanced:boolean;
 }) {
-  const mark=merchantMarks.find(item => item.match.test(merchant.trim()));
+  const mark=merchantMark(merchant);
   const [failed, setFailed]=useState(false);
   useEffect(()=>setFailed(false),[mark?.file]);
   if (mark && !failed) return <span role="img" aria-label={`${mark.label} logo`}

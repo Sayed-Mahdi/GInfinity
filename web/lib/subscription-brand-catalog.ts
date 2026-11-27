@@ -1,7 +1,7 @@
 /**
  * Brand hints for subscription merchants.
- * Icon files are NOT embedded here; the renderer uses Simple Icons CDN assets,
- * and can fall back to the real site's favicon or an initial.
+ * Logos ship in public/g-logos (scripts/build_brand_logos.py); brands without one use
+ * their site icon via this app's /brand-icon, then an initial.
  *
  * Format: simple-icons-slug | public company domain | accepted billing names / aliases.
  * The first alias is the preferred display name. Alias matches are token bounded.

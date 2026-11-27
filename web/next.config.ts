@@ -21,7 +21,7 @@ const reportOnlyPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' ${clerk} https://*.clerk.accounts.dev https://challenges.cloudflare.com https://cdn.plaid.com`,
   `connect-src 'self' ${clerk} https://*.clerk.accounts.dev https://api.clerk.com https://*.plaid.com`,
-  "img-src 'self' data: blob: https://img.clerk.com https://cdn.simpleicons.org https://www.google.com https://*.gstatic.com https://icons.duckduckgo.com",
+  "img-src 'self' data: blob: https://img.clerk.com",  // brand logos are served by this app
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
   "frame-src 'self' blob: https://challenges.cloudflare.com https://cdn.plaid.com https://widget.scribeup.io https://staging.widget.scribeup.io",
