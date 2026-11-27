@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from backend.database import engine
 from backend.request_guards import enforce_user_limits
-from backend.settings import app_origins
+from backend.settings import app_origins, is_production
 from backend.user_models import User
 
 # Both dev services run on the same developer machine. Secrets are never returned
@@ -76,7 +76,10 @@ def verify_clerk_token(token: str) -> dict:
         raise HTTPException(401, 'Invalid or expired Clerk session') from exc
 
     if claims.get('azp') not in app_origins():
-        raise HTTPException(401, 'Session origin is not allowed')
+        detail = 'Session origin is not allowed'
+        if not is_production():  # local only: say which address works instead of a bare refusal
+            detail += f" ({claims.get('azp') or 'unknown'}). Open {sorted(app_origins())[0]} or add this address to CLERK_ALLOWED_ORIGINS"
+        raise HTTPException(401, detail)
     if not isinstance(claims.get('sub'), str) or not claims['sub'].startswith('user_'):
         raise HTTPException(401, 'Invalid Clerk account')
     if not isinstance(claims.get('sid'), str) or not claims['sid'].startswith('sess_'):
