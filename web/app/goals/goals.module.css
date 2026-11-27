@@ -4,7 +4,7 @@
 .header h1{font-size:clamp(26px,2.6vw,34px);font-weight:750;line-height:1.12;letter-spacing:-.7px;margin:0}
 .separator{height:1px;background:var(--border);margin:0 0 1px}
 .primary,.secondary,.outline,.close,.textButton{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;cursor:pointer;font-family:inherit;font-weight:650;white-space:nowrap;transition:background .15s,border-color .15s;color:var(--text)}
-.primary{background:var(--accent);border:1px solid var(--accent);color:var(--accent-contrast);min-height:42px;padding:10px 16px;font-size:13px}
+.primary{background:var(--accent-fill,var(--accent));border:1px solid var(--accent);color:var(--accent-contrast);min-height:42px;padding:10px 16px;font-size:13px}
 .secondary{background:var(--surface-soft);border:1px solid var(--border);padding:9px 12px;font-size:12px;min-height:36px}
 .outline{background:transparent;border:1px solid var(--border);padding:9px 12px;font-size:12px;min-height:36px}
 .close{width:35px;height:35px;background:var(--surface-soft);border:1px solid var(--border);padding:7px}
