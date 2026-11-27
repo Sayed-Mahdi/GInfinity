@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Open `http://127.0.0.1:3000`.
+Open `http://127.0.0.1:3001` (the backend only accepts sign-ins from the addresses in `CLERK_ALLOWED_ORIGINS`; locally that is port 3001).
 
 Use the sun/moon button to toggle themes. Backend routes are proxied by `next.config.ts` to FastAPI. No production auth is included.
 
