@@ -64,6 +64,7 @@ endpoints = [
     ('GET', f'{O}/imports', None, {'admin', 'developer', 'support', 'analyst'}),
     ('GET', f'{O}/developer/status', None, {'developer', 'admin'}),
     ('GET', f'{O}/developer/traffic', None, {'developer', 'admin'}),
+    ('GET', f'{O}/developer/errors', None, {'developer', 'admin'}),
     ('GET', '/api/control/admin/overview', None, {'envadmin'}),
     ('GET', '/api/control/admin/users', None, {'envadmin'}),
     ('GET', '/api/control/developer/status', None, {'envdev'}),

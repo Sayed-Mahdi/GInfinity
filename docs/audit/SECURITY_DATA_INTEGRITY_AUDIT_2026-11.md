@@ -8,6 +8,27 @@ layouts were out of scope for this round.
 **Code audited:** `v2-midnight-blue` at `f8c95f3`, on branch `audit/security-data-integrity`.
 **Status:** findings only. No fixes have been made; each needs approval first.
 
+## Remediation status (updated 2026-11-27, branch `fix/launch-blockers`)
+
+All **"before any public user"** items are fixed, tested on PostgreSQL and in the browser:
+
+| ID | Status | Fix | Evidence |
+|---|---|---|---|
+| ADM-01 | ✅ Fixed | Settings › Your data › Delete account; `DELETE /api/me` (typed phrase + email, staff refused) | `tests/test_account_privacy.py`, `scripts/audit/privacy_pg.py` 8/8, `e2e/flow_privacy.js` 10/10 |
+| ADM-02 | ✅ Fixed | Settings › Download my data; `GET /api/me/export` (ZIP, no secrets) | same |
+| INT-06 | ✅ Fixed | Migration 0023 (`split_groups.user_id` RESTRICT); deletion transfers shared groups, anonymizes the member | same; no row left referencing a deleted user |
+| SEC-01 | ✅ Fixed | Per-IP, per-user, heavy-endpoint and staff-write limits (`backend/request_guards.py`) | `tests/test_request_guards.py` |
+| SEC-03 | ✅ Fixed | 413 above `GINFINITY_MAX_REQUEST_BYTES` (12 MB), with or without Content-Length | `tests/test_request_guards.py` |
+| SEC-06 | ✅ Fixed | `backend/settings.py`; `GINFINITY_ENV=production` refuses to start with unsafe settings | `tests/test_audit_2026_11.py`; restored-DB run via `DATABASE_URL` |
+| SEC-05 | ✅ Fixed | `/docs`, `/redoc`, `/openapi.json` off in production | `tests/test_audit_2026_11.py` |
+| ADM-03 | ✅ Fixed | Grouped, scrubbed error capture; console › Errors; optional alert webhook | `tests/test_error_tracking.py`; caught a real PostgreSQL bug during testing |
+| SEC-02 | ✅ Fixed | Anti-framing, nosniff, referrer, permissions headers; HSTS + report-only CSP in production | verified with `curl -I` on a production build; 48/48 browser checks |
+| SEC-04 | ✅ Fixed | next 15.5.29 + postcss 8.5.33 override | `npm audit`: 0 vulnerabilities |
+| ADM-07 | ✅ Fixed | `docs/operations/BACKUP_AND_RESTORE.md`, `scripts/ops/restore_drill.py` | drill PASS (43 tables identical; app served identical balances) |
+
+Still open (post-launch roadmap): INT-01, INT-03, SPL-01, SEC-10, ADM-04, ADM-06, SEC-11, and the
+Low items. Deployment steps: `docs/operations/DEPLOYMENT.md`.
+
 ## Summary
 
 | Area | Result |

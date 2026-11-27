@@ -17,6 +17,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 os.environ.setdefault('GINFINITY_OWNER_CLERK_IDS', 'user_owner')
 os.environ.setdefault('GINFINITY_ADMIN_CLERK_IDS', 'user_envadmin')
 os.environ.setdefault('GINFINITY_DEVELOPER_CLERK_IDS', 'user_envdev')
+# The audit scripts send hundreds of requests a minute from one address; lift the limits here only.
+for _limit in ('IP', 'USER', 'HEAVY', 'STAFF_WRITES'):
+    os.environ.setdefault(f'GINFINITY_RATE_LIMIT_{_limit}_PER_MIN' if _limit != 'STAFF_WRITES' else 'GINFINITY_RATE_LIMIT_STAFF_WRITES_PER_MIN', '100000')
 
 from sqlalchemy import inspect, text  # noqa: E402
 from backend import auth  # noqa: E402

@@ -30,7 +30,7 @@ GINFINITY_AUDIT_SERVER=1 POSTGRES_PASSWORD=<throwaway password> uvicorn audit_se
 | Script | What it checks | Last result |
 |---|---|---|
 | `isolation_sweep.py` | User B attacks every ID-based endpoint with user A's IDs, references A's records from B's own requests, plus no-login requests; full-database fingerprint before/after | 143/143 |
-| `role_matrix.py` | Every admin/developer/staff endpoint × owner, env admin/developer, DB-granted admin/developer/support/analyst, customer, anonymous; escalation, suspension and audit-log checks | 180/180 |
+| `role_matrix.py` | Every admin/developer/staff endpoint × owner, env admin/developer, DB-granted admin/developer/support/analyst, customer, anonymous; escalation, suspension and audit-log checks | 189/189 |
 | `integrity.py` | Simultaneous requests (double-spend, duplicates), edit/delete consequences, balances recomputed in SQL | 12/14 (INT-01, INT-03; INT-02 is intermittent) |
 | `privacy_pg.py` | Data export and account deletion on PostgreSQL: nothing left referencing the user, shared groups kept with identical balances, unshared groups removed | 8/8 |
 
