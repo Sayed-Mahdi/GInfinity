@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import Integer, column, false, func, or_, select, table
 from sqlalchemy.exc import IntegrityError
 from backend.auth import DB, CurrentUser
-from backend.models import Transaction
+from backend.models import SPENDING_KINDS, Transaction, net_spending
 from backend.planning_models import BudgetPreference, Budget, SavingsGoal, GoalEntry, InvestmentAsset, InvestmentTrade
 ACCOUNT_TABLE = table('accounts', column('id', Integer), column('user_id', Integer))
 
@@ -81,7 +81,7 @@ def budget_view(db, user_id: int, month: str):
     start, end = parse_month(month)
     budgets = list(db.scalars(select(Budget).where(Budget.user_id==user_id,Budget.month==month).order_by(Budget.category)).all())
     prefs = budget_settings_payload(db, user_id)
-    filters = [Transaction.user_id==user_id, Transaction.kind=='expense',
+    filters = [Transaction.user_id==user_id, Transaction.kind.in_(SPENDING_KINDS),  # refunds reduce a category's spending
                Transaction.transaction_date>=start,Transaction.transaction_date<end]
     if prefs['selection_mode']=='selected':
         selected = prefs['selected_account_ids']
@@ -89,7 +89,7 @@ def budget_view(db, user_id: int, month: str):
         if prefs['include_unassigned']:
             account_filters.append(Transaction.account_id.is_(None))
         filters.append(or_(*account_filters) if account_filters else false())
-    rows = db.execute(select(Transaction.category,func.sum(Transaction.amount)).where(
+    rows = db.execute(select(Transaction.category,func.sum(net_spending())).where(
         *filters
     ).group_by(Transaction.category)).all()
     by_key: dict[str, Decimal] = defaultdict(lambda: ZERO)

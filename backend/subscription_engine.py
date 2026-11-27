@@ -162,6 +162,8 @@ def detect_subscriptions(transactions: Iterable, decisions: dict[str, str],
             "monthly_equivalent": money(monthly) if monthly is not None else None,
             "status": status, "decision": decision, "confidence": confidence,
             "reason": reason, "is_known_provider": known,
+            # 'bank' when every matching charge came from a linked bank account.
+            "source": "bank" if all(getattr(r, "source", "manual") == "bank" for r in rows) else "recorded",
         })
 
     results.sort(key=lambda r: (r["status"] not in {"confirmed", "likely"}, r["merchant"].lower()))

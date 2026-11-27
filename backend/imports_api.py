@@ -23,6 +23,7 @@ from backend.auth import DB, CurrentUser
 from backend.import_models import ImportReceipt
 from backend.models import Transaction
 from backend.import_pdf import MAX_PDF_BYTES, pdf_to_csv
+from backend.bank_ledger import bank_match_for
 
 router = APIRouter(prefix='/api/imports', tags=['Bank Statement Import'])
 MAX_BYTES = 2 * 1024 * 1024
@@ -230,6 +231,13 @@ def checked_account(db: Session, user_id: int, account_id: int) -> Account:
     return account
 
 
+def covered_by_bank(db: Session, user_id: int, row: dict) -> bool:
+    """A counted bank transaction with the same type and amount within 3 days already covers this row."""
+    if row.get('error') or not row.get('date'):
+        return False
+    return bank_match_for(db, user_id, row['kind'], Decimal(row['amount']), date.fromisoformat(row['date']))
+
+
 def already_imported(db: Session, user_id: int, account_id: int, rows: list[dict]) -> set[str]:
     digests = [r['fingerprint'] for r in rows if r['fingerprint']]
     if not digests:
@@ -248,6 +256,9 @@ async def preview_import(db: DB, user: CurrentUser, file: UploadFile = File(...)
     old = already_imported(db, user.id, account_id, rows)
     for row in rows:
         row['duplicate'] = bool(row['fingerprint'] and row['fingerprint'] in old)
+        row['duplicate_reason'] = 'imported' if row['duplicate'] else None
+        if not row['duplicate'] and covered_by_bank(db, user.id, row):
+            row['duplicate'], row['duplicate_reason'] = True, 'bank'  # already counted from a linked bank
     return {'sha256': hashlib.sha256(content).hexdigest(), 'account_id': account_id,
             'sign': sign, 'rows': rows,
             'eligible': sum(not r['error'] and not r['duplicate'] and not r['needs_review'] for r in rows),
@@ -286,12 +297,15 @@ async def commit_import(db: DB, user: CurrentUser, file: UploadFile = File(...),
 
     imported, duplicate_skipped = 0, 0
     for row in targets:
+        if covered_by_bank(db, user.id, row):
+            duplicate_skipped += 1  # a linked bank already supplied this transaction
+            continue
         # Nested transactions turn a concurrent duplicate into a harmless skip,
         # without rolling back previously inserted rows.
         try:
             with db.begin_nested():
                 tx = Transaction(
-                    user_id=user.id, account_id=account_id, kind=row['kind'],
+                    user_id=user.id, account_id=account_id, kind=row['kind'], source='import',
                     amount=Decimal(row['amount']), transaction_date=date.fromisoformat(row['date']),
                     description=row['description'], category=changes.get(str(row['index']), row['category']).strip(),
                 )

@@ -62,8 +62,9 @@ def money(value) -> Decimal:
 
 def calculate_balance(db: Session, account: Account) -> Decimal:
     user_id = account.user_id
+    # Money in: income and refunds both raise the balance.
     income = money(db.scalar(select(func.sum(Transaction.amount)).where(
-        Transaction.user_id == user_id, Transaction.account_id == account.id, Transaction.kind == "income"
+        Transaction.user_id == user_id, Transaction.account_id == account.id, Transaction.kind.in_(("income", "refund"))
     )))
     expenses = money(db.scalar(select(func.sum(Transaction.amount)).where(
         Transaction.user_id == user_id, Transaction.account_id == account.id, Transaction.kind == "expense"

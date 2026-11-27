@@ -34,7 +34,7 @@ from backend.vault_api import router as vault_router
 from backend.reimbursements_api import router as reimbursements_router
 from backend.planning_api import router as planning_router
 from backend.market_prices_api import router as market_prices_router
-from backend.models import Transaction
+from backend.models import SPENDING_KINDS, Transaction, net_spending
 from backend import account_models, user_models, import_models, subscription_models, receipt_models, split_models, vault_models, reimbursement_models, planning_models  # noqa: F401 - ORM metadata
 
 from backend.control_center_api import router as control_center_router
@@ -99,6 +99,15 @@ class TransactionResponse(TransactionCreate):
     model_config = ConfigDict(from_attributes=True)
     id: int
     created_at: datetime
+    # refund only comes from linked banks; source says where the entry came from.
+    kind: Literal["income", "expense", "refund"]
+    source: str = "manual"
+    plaid_transaction_id: int | None = None
+    plaid_account_id: int | None = None
+
+
+BANK_READ_ONLY = ("This transaction comes from your bank, so its amount and date can't be edited or deleted. "
+                  "You can change its category or hide it instead.")
 
 
 def month_range(month: str) -> tuple[date, date]:
@@ -156,6 +165,8 @@ def update_transaction(transaction_id: int, data: TransactionCreate, db: DB, use
     tx = db.scalar(select(Transaction).where(Transaction.id == transaction_id, Transaction.user_id == user.id))
     if tx is None:
         raise HTTPException(status_code=404, detail="Transaction not found")
+    if tx.source == "bank":
+        raise HTTPException(status_code=409, detail=BANK_READ_ONLY)
     validate_account(db, tx.account_id, user.id)
     validate_account(db, data.account_id, user.id)
     for key, value in data.model_dump().items():
@@ -170,6 +181,8 @@ def delete_transaction(transaction_id: int, db: DB, user: CurrentUser):
     tx = db.scalar(select(Transaction).where(Transaction.id == transaction_id, Transaction.user_id == user.id))
     if tx is None:
         raise HTTPException(status_code=404, detail="Transaction not found")
+    if tx.source == "bank":
+        raise HTTPException(status_code=409, detail=BANK_READ_ONLY)
     validate_account(db, tx.account_id, user.id)
     db.delete(tx)
     db.commit()
@@ -181,20 +194,21 @@ def financial_summary(db: DB, user: CurrentUser, month: str | None = None):
     predicates = [Transaction.user_id == user.id, *period_filters(month)]
     income = db.scalar(select(func.coalesce(func.sum(Transaction.amount), 0)).where(
         *predicates, Transaction.kind == "income"))
-    expenses = db.scalar(select(func.coalesce(func.sum(Transaction.amount), 0)).where(
-        *predicates, Transaction.kind == "expense"))
+    # Spending is net of refunds (money back from a merchant is not income).
+    expenses = db.scalar(select(func.coalesce(func.sum(net_spending()), 0)).where(
+        *predicates, Transaction.kind.in_(SPENDING_KINDS)))
     return {"month": month or "all-time", "total_income": f"{income:.2f}",
             "total_expenses": f"{expenses:.2f}", "net_cash_flow": f"{income - expenses:.2f}"}
 
 
 @app.get("/api/analytics/categories")
 def spending_by_category(db: DB, user: CurrentUser, month: str | None = None):
-    total = func.sum(Transaction.amount)
+    total = func.sum(net_spending())
     rows = db.execute(select(Transaction.category, total.label("total"))
-                      .where(Transaction.user_id == user.id, Transaction.kind == "expense", *period_filters(month))
+                      .where(Transaction.user_id == user.id, Transaction.kind.in_(SPENDING_KINDS), *period_filters(month))
                       .group_by(Transaction.category).order_by(total.desc())).all()
     return {"month": month or "all-time", "categories": [
-        {"category": cat, "total": f"{value:.2f}"} for cat, value in rows
+        {"category": cat, "total": f"{value:.2f}"} for cat, value in rows if value > 0  # fully refunded = no spending
     ]}
 
 
@@ -210,7 +224,10 @@ def monthly_analytics(db: DB, user: CurrentUser, year: int = 2026):
                       .group_by(month_expression, Transaction.kind)).all()
     months = {m: {"income": Decimal("0.00"), "expense": Decimal("0.00")} for m in range(1, 13)}
     for m, kind, value in rows:
-        months[int(m)][kind] = value
+        if kind == "refund":
+            months[int(m)]["expense"] -= value
+        else:
+            months[int(m)][kind] = months[int(m)].get(kind, Decimal("0.00")) + value
     return {"year": year, "months": [
         {"month": f"{year}-{m:02d}", "income": f"{months[m]['income']:.2f}",
          "expenses": f"{months[m]['expense']:.2f}"} for m in range(1, 13)

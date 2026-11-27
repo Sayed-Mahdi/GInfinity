@@ -541,6 +541,7 @@ async def save_receipt(data: Annotated[str, Form(...)], file: Annotated[UploadFi
     if payload.ledger_action in ('expense', 'income'):
         transaction = Transaction(
             user_id=user.id,
+            source='receipt',
             account_id=None,
             kind=payload.ledger_action,
             amount=payload.total,
