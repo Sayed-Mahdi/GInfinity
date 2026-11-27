@@ -1,0 +1,27 @@
+{
+  "name": "ginfinity-promo-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GInfinity 60-second product video, made with Remotion",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render GInfinityPromo out/ginfinity-promo.mp4",
+    "render:vertical": "remotion render GInfinityPromoVertical out/ginfinity-promo-vertical.mp4",
+    "still": "remotion still GInfinityPromo out/poster.png --frame=1700",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/captions": "4.0.543",
+    "@remotion/cli": "4.0.543",
+    "@remotion/fonts": "4.0.543",
+    "@remotion/transitions": "4.0.543",
+    "lucide-react": "0.468.0",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "remotion": "4.0.543"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.12",
+    "typescript": "5.8.3"
+  }
+}
