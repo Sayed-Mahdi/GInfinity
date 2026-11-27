@@ -1,0 +1,632 @@
+[
+ {
+  "text": "Meet",
+  "startMs": 500,
+  "endMs": 948,
+  "timestampMs": 724,
+  "confidence": null
+ },
+ {
+  "text": " GInfinity.",
+  "startMs": 948,
+  "endMs": 1844,
+  "timestampMs": 1396,
+  "confidence": null
+ },
+ {
+  "text": " Your",
+  "startMs": 3900,
+  "endMs": 4204,
+  "timestampMs": 4052,
+  "confidence": null
+ },
+ {
+  "text": " money",
+  "startMs": 4204,
+  "endMs": 4558,
+  "timestampMs": 4381,
+  "confidence": null
+ },
+ {
+  "text": " lives",
+  "startMs": 4558,
+  "endMs": 4913,
+  "timestampMs": 4735,
+  "confidence": null
+ },
+ {
+  "text": " in",
+  "startMs": 4913,
+  "endMs": 5115,
+  "timestampMs": 5014,
+  "confidence": null
+ },
+ {
+  "text": " too",
+  "startMs": 5115,
+  "endMs": 5368,
+  "timestampMs": 5242,
+  "confidence": null
+ },
+ {
+  "text": " many",
+  "startMs": 5368,
+  "endMs": 5672,
+  "timestampMs": 5520,
+  "confidence": null
+ },
+ {
+  "text": " places.",
+  "startMs": 5672,
+  "endMs": 6128,
+  "timestampMs": 5900,
+  "confidence": null
+ },
+ {
+  "text": " GInfinity",
+  "startMs": 6128,
+  "endMs": 6685,
+  "timestampMs": 6406,
+  "confidence": null
+ },
+ {
+  "text": " brings",
+  "startMs": 6685,
+  "endMs": 7090,
+  "timestampMs": 6887,
+  "confidence": null
+ },
+ {
+  "text": " it",
+  "startMs": 7090,
+  "endMs": 7293,
+  "timestampMs": 7191,
+  "confidence": null
+ },
+ {
+  "text": " all",
+  "startMs": 7293,
+  "endMs": 7546,
+  "timestampMs": 7419,
+  "confidence": null
+ },
+ {
+  "text": " together.",
+  "startMs": 7546,
+  "endMs": 8103,
+  "timestampMs": 7824,
+  "confidence": null
+ },
+ {
+  "text": " Every",
+  "startMs": 8600,
+  "endMs": 8952,
+  "timestampMs": 8776,
+  "confidence": null
+ },
+ {
+  "text": " account,",
+  "startMs": 8952,
+  "endMs": 9454,
+  "timestampMs": 9203,
+  "confidence": null
+ },
+ {
+  "text": " every",
+  "startMs": 9454,
+  "endMs": 9806,
+  "timestampMs": 9630,
+  "confidence": null
+ },
+ {
+  "text": " balance,",
+  "startMs": 9806,
+  "endMs": 10308,
+  "timestampMs": 10057,
+  "confidence": null
+ },
+ {
+  "text": " in",
+  "startMs": 10308,
+  "endMs": 10509,
+  "timestampMs": 10409,
+  "confidence": null
+ },
+ {
+  "text": " one",
+  "startMs": 10509,
+  "endMs": 10760,
+  "timestampMs": 10635,
+  "confidence": null
+ },
+ {
+  "text": " clear",
+  "startMs": 10760,
+  "endMs": 11112,
+  "timestampMs": 10936,
+  "confidence": null
+ },
+ {
+  "text": " dashboard.",
+  "startMs": 11112,
+  "endMs": 11715,
+  "timestampMs": 11413,
+  "confidence": null
+ },
+ {
+  "text": " Connect",
+  "startMs": 15000,
+  "endMs": 15479,
+  "timestampMs": 15240,
+  "confidence": null
+ },
+ {
+  "text": " your",
+  "startMs": 15479,
+  "endMs": 15799,
+  "timestampMs": 15639,
+  "confidence": null
+ },
+ {
+  "text": " bank,",
+  "startMs": 15799,
+  "endMs": 16171,
+  "timestampMs": 15985,
+  "confidence": null
+ },
+ {
+  "text": " and",
+  "startMs": 16171,
+  "endMs": 16437,
+  "timestampMs": 16304,
+  "confidence": null
+ },
+ {
+  "text": " transactions",
+  "startMs": 16437,
+  "endMs": 17183,
+  "timestampMs": 16810,
+  "confidence": null
+ },
+ {
+  "text": " arrive",
+  "startMs": 17183,
+  "endMs": 17609,
+  "timestampMs": 17396,
+  "confidence": null
+ },
+ {
+  "text": " on",
+  "startMs": 17609,
+  "endMs": 17822,
+  "timestampMs": 17715,
+  "confidence": null
+ },
+ {
+  "text": " their",
+  "startMs": 17822,
+  "endMs": 18194,
+  "timestampMs": 18008,
+  "confidence": null
+ },
+ {
+  "text": " own.",
+  "startMs": 18194,
+  "endMs": 18514,
+  "timestampMs": 18354,
+  "confidence": null
+ },
+ {
+  "text": " Refunds",
+  "startMs": 18514,
+  "endMs": 18993,
+  "timestampMs": 18753,
+  "confidence": null
+ },
+ {
+  "text": " and",
+  "startMs": 18993,
+  "endMs": 19259,
+  "timestampMs": 19126,
+  "confidence": null
+ },
+ {
+  "text": " transfers,",
+  "startMs": 19259,
+  "endMs": 19898,
+  "timestampMs": 19579,
+  "confidence": null
+ },
+ {
+  "text": " handled",
+  "startMs": 19898,
+  "endMs": 20377,
+  "timestampMs": 20138,
+  "confidence": null
+ },
+ {
+  "text": " correctly.",
+  "startMs": 20377,
+  "endMs": 21016,
+  "timestampMs": 20697,
+  "confidence": null
+ },
+ {
+  "text": " Set",
+  "startMs": 21500,
+  "endMs": 21725,
+  "timestampMs": 21612,
+  "confidence": null
+ },
+ {
+  "text": " budgets",
+  "startMs": 21725,
+  "endMs": 22130,
+  "timestampMs": 21927,
+  "confidence": null
+ },
+ {
+  "text": " and",
+  "startMs": 22130,
+  "endMs": 22355,
+  "timestampMs": 22242,
+  "confidence": null
+ },
+ {
+  "text": " goals",
+  "startMs": 22355,
+  "endMs": 22670,
+  "timestampMs": 22512,
+  "confidence": null
+ },
+ {
+  "text": " that",
+  "startMs": 22670,
+  "endMs": 22940,
+  "timestampMs": 22805,
+  "confidence": null
+ },
+ {
+  "text": " keep",
+  "startMs": 22940,
+  "endMs": 23210,
+  "timestampMs": 23075,
+  "confidence": null
+ },
+ {
+  "text": " you",
+  "startMs": 23210,
+  "endMs": 23435,
+  "timestampMs": 23322,
+  "confidence": null
+ },
+ {
+  "text": " on",
+  "startMs": 23435,
+  "endMs": 23615,
+  "timestampMs": 23525,
+  "confidence": null
+ },
+ {
+  "text": " track.",
+  "startMs": 23615,
+  "endMs": 23975,
+  "timestampMs": 23795,
+  "confidence": null
+ },
+ {
+  "text": " See",
+  "startMs": 26900,
+  "endMs": 27111,
+  "timestampMs": 27006,
+  "confidence": null
+ },
+ {
+  "text": " every",
+  "startMs": 27111,
+  "endMs": 27407,
+  "timestampMs": 27259,
+  "confidence": null
+ },
+ {
+  "text": " subscription",
+  "startMs": 27407,
+  "endMs": 27998,
+  "timestampMs": 27702,
+  "confidence": null
+ },
+ {
+  "text": " you're",
+  "startMs": 27998,
+  "endMs": 28336,
+  "timestampMs": 28167,
+  "confidence": null
+ },
+ {
+  "text": " paying",
+  "startMs": 28336,
+  "endMs": 28673,
+  "timestampMs": 28504,
+  "confidence": null
+ },
+ {
+  "text": " for.",
+  "startMs": 28673,
+  "endMs": 28927,
+  "timestampMs": 28800,
+  "confidence": null
+ },
+ {
+  "text": " Receipts,",
+  "startMs": 31900,
+  "endMs": 32463,
+  "timestampMs": 32181,
+  "confidence": null
+ },
+ {
+  "text": " reimbursements",
+  "startMs": 32463,
+  "endMs": 33281,
+  "timestampMs": 32872,
+  "confidence": null
+ },
+ {
+  "text": " and",
+  "startMs": 33281,
+  "endMs": 33536,
+  "timestampMs": 33409,
+  "confidence": null
+ },
+ {
+  "text": " investments,",
+  "startMs": 33536,
+  "endMs": 34252,
+  "timestampMs": 33894,
+  "confidence": null
+ },
+ {
+  "text": " all",
+  "startMs": 34252,
+  "endMs": 34508,
+  "timestampMs": 34380,
+  "confidence": null
+ },
+ {
+  "text": " in",
+  "startMs": 34508,
+  "endMs": 34713,
+  "timestampMs": 34610,
+  "confidence": null
+ },
+ {
+  "text": " one",
+  "startMs": 34713,
+  "endMs": 34968,
+  "timestampMs": 34840,
+  "confidence": null
+ },
+ {
+  "text": " place.",
+  "startMs": 34968,
+  "endMs": 35377,
+  "timestampMs": 35173,
+  "confidence": null
+ },
+ {
+  "text": " And",
+  "startMs": 37400,
+  "endMs": 37618,
+  "timestampMs": 37509,
+  "confidence": null
+ },
+ {
+  "text": " just",
+  "startMs": 37618,
+  "endMs": 37879,
+  "timestampMs": 37748,
+  "confidence": null
+ },
+ {
+  "text": " ask",
+  "startMs": 37879,
+  "endMs": 38096,
+  "timestampMs": 37988,
+  "confidence": null
+ },
+ {
+  "text": " G",
+  "startMs": 38096,
+  "endMs": 38227,
+  "timestampMs": 38162,
+  "confidence": null
+ },
+ {
+  "text": " anything",
+  "startMs": 38227,
+  "endMs": 38662,
+  "timestampMs": 38444,
+  "confidence": null
+ },
+ {
+  "text": " about",
+  "startMs": 38662,
+  "endMs": 38967,
+  "timestampMs": 38814,
+  "confidence": null
+ },
+ {
+  "text": " your",
+  "startMs": 38967,
+  "endMs": 39228,
+  "timestampMs": 39097,
+  "confidence": null
+ },
+ {
+  "text": " money.",
+  "startMs": 39228,
+  "endMs": 39576,
+  "timestampMs": 39402,
+  "confidence": null
+ },
+ {
+  "text": " Make",
+  "startMs": 43000,
+  "endMs": 43279,
+  "timestampMs": 43140,
+  "confidence": null
+ },
+ {
+  "text": " it",
+  "startMs": 43279,
+  "endMs": 43465,
+  "timestampMs": 43372,
+  "confidence": null
+ },
+ {
+  "text": " yours,",
+  "startMs": 43465,
+  "endMs": 43838,
+  "timestampMs": 43652,
+  "confidence": null
+ },
+ {
+  "text": " on",
+  "startMs": 43838,
+  "endMs": 44024,
+  "timestampMs": 43931,
+  "confidence": null
+ },
+ {
+  "text": " your",
+  "startMs": 44024,
+  "endMs": 44303,
+  "timestampMs": 44164,
+  "confidence": null
+ },
+ {
+  "text": " laptop",
+  "startMs": 44303,
+  "endMs": 44676,
+  "timestampMs": 44489,
+  "confidence": null
+ },
+ {
+  "text": " and",
+  "startMs": 44676,
+  "endMs": 44908,
+  "timestampMs": 44792,
+  "confidence": null
+ },
+ {
+  "text": " your",
+  "startMs": 44908,
+  "endMs": 45188,
+  "timestampMs": 45048,
+  "confidence": null
+ },
+ {
+  "text": " phone.",
+  "startMs": 45188,
+  "endMs": 45560,
+  "timestampMs": 45374,
+  "confidence": null
+ },
+ {
+  "text": " Private",
+  "startMs": 50900,
+  "endMs": 51395,
+  "timestampMs": 51147,
+  "confidence": null
+ },
+ {
+  "text": " by",
+  "startMs": 51395,
+  "endMs": 51615,
+  "timestampMs": 51505,
+  "confidence": null
+ },
+ {
+  "text": " design.",
+  "startMs": 51615,
+  "endMs": 52109,
+  "timestampMs": 51862,
+  "confidence": null
+ },
+ {
+  "text": " Your",
+  "startMs": 52109,
+  "endMs": 52439,
+  "timestampMs": 52274,
+  "confidence": null
+ },
+ {
+  "text": " data",
+  "startMs": 52439,
+  "endMs": 52769,
+  "timestampMs": 52604,
+  "confidence": null
+ },
+ {
+  "text": " is",
+  "startMs": 52769,
+  "endMs": 52989,
+  "timestampMs": 52879,
+  "confidence": null
+ },
+ {
+  "text": " only",
+  "startMs": 52989,
+  "endMs": 53319,
+  "timestampMs": 53154,
+  "confidence": null
+ },
+ {
+  "text": " yours.",
+  "startMs": 53319,
+  "endMs": 53759,
+  "timestampMs": 53539,
+  "confidence": null
+ },
+ {
+  "text": " GInfinity.",
+  "startMs": 55100,
+  "endMs": 55803,
+  "timestampMs": 55451,
+  "confidence": null
+ },
+ {
+  "text": " Join",
+  "startMs": 55803,
+  "endMs": 56154,
+  "timestampMs": 55978,
+  "confidence": null
+ },
+ {
+  "text": " the",
+  "startMs": 56154,
+  "endMs": 56446,
+  "timestampMs": 56300,
+  "confidence": null
+ },
+ {
+  "text": " free",
+  "startMs": 56446,
+  "endMs": 56798,
+  "timestampMs": 56622,
+  "confidence": null
+ },
+ {
+  "text": " beta",
+  "startMs": 56798,
+  "endMs": 57149,
+  "timestampMs": 56973,
+  "confidence": null
+ },
+ {
+  "text": " today.",
+  "startMs": 57149,
+  "endMs": 57617,
+  "timestampMs": 57383,
+  "confidence": null
+ }
+]

@@ -14,10 +14,10 @@ export const config = {
   musicVolume: 0.55,               // lowered automatically while the voiceover speaks
 
   /** Voiceover: record voiceover/script.md (or use free TTS), save as public/audio/voiceover.mp3. */
-  voiceover: null as string | null, // e.g. "audio/voiceover.mp3"
+  voiceover: "audio/voiceover.wav" as string | null, // AI voice made by tools/make_voiceover.py; null = no voice
 
   /** Captions: made from the voiceover with WhisperX (see tools/README). e.g. "captions.json". */
-  captions: null as string | null,
+  captions: "captions.json" as string | null,      // null = no captions
 };
 
 /** Words wrapped in *stars* are highlighted in the accent gradient. */

@@ -4,10 +4,36 @@ All free. None of these are needed to render the video; they add sound and capti
 
 ## 1. Voiceover
 
-**Easiest: record your own voice.** Read `voiceover/script.md` into your phone, save as
-`public/audio/voiceover.mp3`, and set `voiceover: "audio/voiceover.mp3"` in `src/config.ts`.
+**Already included:** `public/audio/voiceover.wav`, read by the free **Kokoro** AI voice
+("af_heart"), with captions in `public/captions.json`. To turn it off, set `voiceover: null`
+and `captions: null` in `src/config.ts`.
 
-**Or a free AI voice with Piper** (runs on your computer, no account). Check the Piper
+**Change the words or the voice** with `tools/make_voiceover.py`. Kokoro is free, runs offline,
+and its Apache-2.0 licence allows commercial use. Set it up once (about 120 MB):
+
+```bash
+python3 -m venv ~/kokoro-venv && source ~/kokoro-venv/bin/activate && pip install kokoro-onnx soundfile
+```
+
+```bash
+mkdir -p ~/kokoro && curl -L -o ~/kokoro/kokoro-v1.0.int8.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx && curl -L -o ~/kokoro/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+```
+
+Edit the `LINES` list at the top of `tools/make_voiceover.py`, then run it from this folder. It
+rewrites both the voice and the captions:
+
+```bash
+source ~/kokoro-venv/bin/activate && python tools/make_voiceover.py ~/kokoro --voice af_heart
+```
+
+Other voices to try: `am_michael` or `am_fenrir` (US male), `af_bella` or `af_nicole`
+(US female), `bm_george` (UK male), `bf_emma` (UK female).
+
+**Your own voice:** read `voiceover/script.md` into your phone, save it as
+`public/audio/voiceover.mp3`, and set `voiceover: "audio/voiceover.mp3"` in `src/config.ts`. For
+captions, use WhisperX (section 2).
+
+**Or the Piper AI voice** (runs on your computer, no account). Check the Piper
 README if a command has changed (https://github.com/OHF-Voice/piper1-gpl).
 
 ```bash
