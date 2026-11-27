@@ -20,8 +20,26 @@ class Transaction(Base):
     description: Mapped[str | None] = mapped_column(String(500))
     transaction_date: Mapped[date] = mapped_column(Date, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+    # Where the entry came from: manual, import (statement), receipt, or bank (copied from a linked
+    # bank account, read-only). A manual/imported entry matched to a bank transaction keeps its own
+    # source and records the match in plaid_transaction_id.
+    source: Mapped[str] = mapped_column(String(10), nullable=False, default="manual", server_default="manual")
+    plaid_transaction_id: Mapped[int | None] = mapped_column(ForeignKey("plaid_transactions.id", ondelete="SET NULL"), nullable=True, unique=True)
+    plaid_account_id: Mapped[int | None] = mapped_column(ForeignKey("plaid_accounts.id", ondelete="CASCADE"), nullable=True, index=True)
     __table_args__ = (
-        CheckConstraint("kind IN ('income', 'expense')"),
+        # refund = money back from a merchant: reduces spending, never counts as income.
+        CheckConstraint("kind IN ('income', 'expense', 'refund')", name="transactions_kind_check"),
+        CheckConstraint("source IN ('manual', 'import', 'receipt', 'bank')", name="transactions_source_check"),
         CheckConstraint("amount > 0"),
         ForeignKeyConstraint(["account_id", "user_id"], ["accounts.id", "accounts.user_id"], name="fk_transactions_account_owner", deferrable=True, initially="DEFERRED"),
     )
+
+
+SPENDING_KINDS = ('expense', 'refund')
+
+
+def net_spending():
+    """SQL amount for spending totals: expenses add, refunds (money back from a merchant) subtract."""
+    from sqlalchemy import case
+    return case((Transaction.kind == 'expense', Transaction.amount),
+                (Transaction.kind == 'refund', -Transaction.amount), else_=0)

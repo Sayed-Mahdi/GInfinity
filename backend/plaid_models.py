@@ -18,6 +18,8 @@ class PlaidItem(PlaidBase):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
     last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     last_transactions_sync_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # 'sandbox' (Plaid test banks) or 'production' (real banks, e.g. the Plaid Trial plan).
+    environment: Mapped[str] = mapped_column(String(12), nullable=False, default="sandbox", server_default="sandbox")
 
 class PlaidAccount(PlaidBase):
     __tablename__ = "plaid_accounts"
@@ -32,6 +34,9 @@ class PlaidAccount(PlaidBase):
     current_balance: Mapped[float | None] = mapped_column(Numeric(18, 2), nullable=True)
     available_balance: Mapped[float | None] = mapped_column(Numeric(18, 2), nullable=True)
     checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Copy this account's transactions into the ledger (Overview, Budgets, Analytics, G AI).
+    # On by default for real banks, off for test banks so sample data never mixes in unasked.
+    include_in_totals: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
 
 class PlaidTransaction(PlaidBase):
     __tablename__ = "plaid_transactions"
@@ -45,6 +50,10 @@ class PlaidTransaction(PlaidBase):
     posted_on: Mapped[datetime] = mapped_column(Date, nullable=False)
     pending: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     category: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    detailed_category: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    # The customer's own choices, kept across re-syncs.
+    user_category: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    hidden: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
 
 class PlaidLinkSession(PlaidBase):
     __tablename__ = "plaid_link_sessions"

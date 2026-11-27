@@ -20,6 +20,7 @@ import httpx
 from backend.auth import CurrentUser, DB
 from backend.settings import app_origins
 from backend.plaid_models import PlaidAccount, PlaidItem, PlaidLinkSession, PlaidTransaction
+from backend.bank_ledger import classify, sync_user_ledger
 
 router = APIRouter(prefix="/api/plaid", tags=["Plaid Sandbox"])
 PLAID_HOST = "https://sandbox.plaid.com"  # Deliberately not configurable in V2.16
@@ -109,7 +110,9 @@ def save_accounts(db: DB, item: PlaidItem, entries: list):
         if row is not None and row.item_id != item.id:
             raise HTTPException(409, "Linked account already belongs to another connection")
         if row is None:
-            row = PlaidAccount(item_id=item.id, plaid_account_id=provider_id)
+            # Real banks count in totals by default; test banks only when the customer opts in.
+            row = PlaidAccount(item_id=item.id, plaid_account_id=provider_id,
+                               include_in_totals=(item.environment == "production"))
             db.add(row)
         balances = account.get("balances") or {}
         row.name = str(account.get("name") or "Bank account")[:150]
@@ -135,6 +138,7 @@ def stored_items(db: DB, user_id: int):
             "institution_id": item.institution_id,
             "last_checked_at": item.last_checked_at,
             "last_transactions_sync_at": item.last_transactions_sync_at,
+            "environment": item.environment,
             "accounts": [{
                 "id": row.id, "name": row.name, "mask": row.mask,
                 "type": row.account_type, "subtype": row.subtype,
@@ -142,6 +146,7 @@ def stored_items(db: DB, user_id: int):
                 "current_balance": f"{row.current_balance:.2f}" if row.current_balance is not None else None,
                 "available_balance": f"{row.available_balance:.2f}" if row.available_balance is not None else None,
                 "checked_at": row.checked_at,
+                "include_in_totals": row.include_in_totals,
             } for row in account_rows]
         })
     return result
@@ -293,6 +298,7 @@ def merge_transactions(db: DB, item: PlaidItem, changes: dict):
         row.pending = bool(tx.get("pending"))
         category = tx.get("personal_finance_category") or {}
         row.category = str(category.get("primary") or "Uncategorized")[:100]
+        row.detailed_category = str(category.get("detailed") or "")[:120] or None
     for removed in changes["removed"]:
         identifier = removed.get("transaction_id")
         if identifier:
@@ -300,9 +306,8 @@ def merge_transactions(db: DB, item: PlaidItem, changes: dict):
                 PlaidTransaction.item_id == item.id, PlaidTransaction.plaid_transaction_id == identifier))
 
 
-@router.post("/connections/{connection_id}/sync")
-def sync(connection_id: int, db: DB, user: CurrentUser):
-    item = for_user(db, user.id, connection_id, lock=True)
+def _refresh_item(db: DB, item: PlaidItem) -> None:
+    """Fetch balances and new transactions for one connection (no commit)."""
     token = access_token(item)
     account_result = plaid_request("/accounts/get", {"access_token": token})
     # The very first sync may return no transactions while Plaid prepares the Item.
@@ -311,25 +316,115 @@ def sync(connection_id: int, db: DB, user: CurrentUser):
     merge_transactions(db, item, changes)
     item.cursor = cursor
     item.last_transactions_sync_at = utcnow()
+    db.flush()
+
+
+@router.post("/connections/{connection_id}/sync")
+def sync(connection_id: int, db: DB, user: CurrentUser):
+    item = for_user(db, user.id, connection_id, lock=True)
+    _refresh_item(db, item)
+    stats = sync_user_ledger(db, user.id)  # copy counted bank activity into the ledger
     db.commit()
     count = db.scalar(select(PlaidTransaction.id).where(PlaidTransaction.item_id == item.id).limit(1))
-    return {"synced": True, "has_transactions": count is not None, "message": "Plaid cached data refreshed. Bank updates may be delayed."}
+    return {"synced": True, "has_transactions": count is not None, "ledger": stats,
+            "message": "Bank data refreshed. Bank updates may take a little while to appear."}
+
+
+AUTO_SYNC_AFTER = timedelta(hours=6)
+
+
+@router.post("/auto-sync")
+def auto_sync(db: DB, user: CurrentUser):
+    """Called when the app opens: refresh connections not synced in the last 6 hours."""
+    due_before = utcnow() - AUTO_SYNC_AFTER
+    items = db.scalars(select(PlaidItem).where(PlaidItem.user_id == user.id).with_for_update(skip_locked=True)).all()
+    refreshed, failed = 0, 0
+    for item in items:
+        last = item.last_transactions_sync_at
+        if last is not None and last.replace(tzinfo=last.tzinfo or timezone.utc) > due_before:
+            continue
+        try:
+            with db.begin_nested():
+                _refresh_item(db, item)
+            refreshed += 1
+        except Exception:
+            failed += 1  # one unreachable bank must not stop the others; the next open retries
+    stats = sync_user_ledger(db, user.id) if items else {}
+    db.commit()
+    return {"refreshed": refreshed, "failed": failed, "ledger": stats}
+
+
+class AccountSettings(BaseModel):
+    include_in_totals: bool
+
+
+@router.patch("/accounts/{account_id}")
+def account_settings(account_id: int, data: AccountSettings, db: DB, user: CurrentUser):
+    """Turn "Count in totals" on or off for one linked account."""
+    row = db.scalar(select(PlaidAccount).join(PlaidItem, PlaidItem.id == PlaidAccount.item_id).where(
+        PlaidAccount.id == account_id, PlaidItem.user_id == user.id).with_for_update())
+    if row is None:
+        raise HTTPException(404, "Linked account not found")
+    row.include_in_totals = data.include_in_totals
+    db.flush()
+    stats = sync_user_ledger(db, user.id)
+    db.commit()
+    return {"id": row.id, "include_in_totals": row.include_in_totals, "ledger": stats}
+
+
+class BankTransactionEdit(BaseModel):
+    category: str | None = Field(default=None, max_length=100)
+    hidden: bool | None = None
+    reset_category: bool = False
+
+
+@router.patch("/transactions/{transaction_id}")
+def edit_bank_transaction(transaction_id: int, data: BankTransactionEdit, db: DB, user: CurrentUser):
+    """Re-categorize or hide a bank transaction. Amounts and dates come from the bank and stay as they are."""
+    tx = db.scalar(select(PlaidTransaction).join(PlaidItem, PlaidItem.id == PlaidTransaction.item_id).where(
+        PlaidTransaction.id == transaction_id, PlaidItem.user_id == user.id).with_for_update())
+    if tx is None:
+        raise HTTPException(404, "Bank transaction not found")
+    if data.reset_category:
+        tx.user_category = None
+    elif data.category is not None:
+        category = " ".join(data.category.split())
+        if not category:
+            raise HTTPException(422, "Enter a category")
+        tx.user_category = category[:100]
+    if data.hidden is not None:
+        tx.hidden = data.hidden
+    db.flush()
+    sync_user_ledger(db, user.id)
+    db.commit()
+    return _bank_row(tx, None, _account_flags(db, user.id))
+
+
+def _account_flags(db: DB, user_id: int) -> dict[str, bool]:
+    return {a.plaid_account_id: a.include_in_totals for a in db.scalars(
+        select(PlaidAccount).join(PlaidItem, PlaidItem.id == PlaidAccount.item_id).where(PlaidItem.user_id == user_id)).all()}
+
+
+def _bank_row(tx: PlaidTransaction, institution: str | None, included: dict[str, bool]) -> dict:
+    kind, category = classify(tx)
+    counted = bool(included.get(tx.plaid_account_id) and kind and not tx.pending and not tx.hidden)
+    return {"id": tx.id, "institution": institution, "name": tx.name, "merchant_name": tx.merchant_name,
+            "amount": f"{tx.amount:.2f}", "date": tx.posted_on, "pending": tx.pending,
+            "category": category, "bank_category": tx.category, "kind": kind or "transfer",
+            "hidden": tx.hidden, "counted": counted, "category_changed": tx.user_category is not None}
 
 
 @router.get("/transactions")
-def transactions(db: DB, user: CurrentUser, limit: int = 50):
-    if limit < 1 or limit > 200:
-        raise HTTPException(422, "Limit must be between 1 and 200")
-    rows = db.execute(select(PlaidTransaction, PlaidItem.institution_name).join(
+def transactions(db: DB, user: CurrentUser, limit: int = 200):
+    if limit < 1 or limit > 1000:
+        raise HTTPException(422, "Limit must be between 1 and 1000")
+    rows = db.execute(select(PlaidTransaction, PlaidItem.institution_name, PlaidItem.environment).join(
         PlaidItem, PlaidItem.id == PlaidTransaction.item_id).where(
         PlaidItem.user_id == user.id).order_by(
         PlaidTransaction.posted_on.desc(), PlaidTransaction.id.desc()).limit(limit)).all()
-    return {"transactions": [{
-        "id": tx.id, "institution": inst, "name": tx.name,
-        "merchant_name": tx.merchant_name,
-        "amount": f"{tx.amount:.2f}", "date": tx.posted_on,
-        "pending": tx.pending, "category": tx.category,
-    } for tx, inst in rows], "note": "Plaid amount: positive = money out; negative = money in. Separate from manual ledger."}
+    included = _account_flags(db, user.id)
+    return {"transactions": [{**_bank_row(tx, inst, included), "environment": env} for tx, inst, env in rows],
+            "note": "Counted rows also appear in the ledger as bank entries; the rest are shown for reference only."}
 
 
 @router.delete("/connections/{connection_id}")

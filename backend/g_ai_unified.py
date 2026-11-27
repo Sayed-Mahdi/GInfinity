@@ -300,6 +300,8 @@ def previous_month_context(db, user_id: int, current_month: str) -> dict:
             totals[period]['income'] += _decimal(amount)
         elif kind == 'expense':
             totals[period]['expenses'] += _decimal(amount)
+        elif kind == 'refund':  # money back from a merchant reduces spending
+            totals[period]['expenses'] -= _decimal(amount)
     prior, current = totals['prior'], totals['current']
     result = {'current_month': current_month, 'previous_month': prior_first.strftime('%Y-%m'),
               'current': {k: _money(v) if k != 'count' else v for k, v in current.items()},
