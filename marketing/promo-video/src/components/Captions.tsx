@@ -48,7 +48,7 @@ const CaptionPage: React.FC<{ page: ReturnType<typeof createTikTokStyleCaptions>
   const { u, vertical } = useLayout();
   const nowMs = page.startMs + (frame / fps) * 1000;
   return (
-    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: (vertical ? 330 : 54) * u }}>
+    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: (vertical ? 190 : 54) * u }}>
       <div style={{
         maxWidth: (vertical ? 900 : 1500) * u, textAlign: "center", padding: `${12 * u}px ${26 * u}px`, borderRadius: 18 * u,
         background: "rgba(5,9,15,.72)", fontFamily: fonts.sans, fontWeight: 700, fontSize: (vertical ? 50 : 40) * u, lineHeight: 1.25,

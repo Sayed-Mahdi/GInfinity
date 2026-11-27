@@ -53,7 +53,7 @@ export const Banking: React.FC = () => {
 
       <AbsoluteFill style={{
         justifyContent: "flex-end", alignItems: vertical ? "center" : "flex-start",
-        padding: vertical ? `0 0 ${150 * u}px` : `0 0 ${90 * u}px ${100 * u}px`,
+        padding: vertical ? `0 0 ${380 * u}px` : `0 0 ${90 * u}px ${100 * u}px`,
       }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 * u, alignItems: vertical ? "center" : "flex-start" }}>
           {copy.banking.pills.map((p, i) => (

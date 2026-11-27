@@ -6,7 +6,8 @@ the video is React code, so every animation is exact, repeatable and easy to cha
 - **Two formats from the same code:** 16:9 (1920×1080) for YouTube, LinkedIn, X and your website, and 9:16 (1080×1920) for Instagram Reels, TikTok and Shorts.
 - **12 scenes, exactly 60 seconds:** logo, the problem, Overview, bank sync, budgets and goals, subscriptions, G Suite, G AI, themes, phone, privacy, call to action.
 - **Real app screenshots** in `public/shots/`. Fonts are bundled, so renders look the same on every computer and work offline.
-- **Optional:** music, voiceover and word-by-word captions made with WhisperX (see `tools/README.md`).
+- **Voiceover included:** a free AI voice (Kokoro, "af_heart") reads the script, timed to each scene, with word-by-word captions. You can switch it off, change the voice, or replace it with your own recording.
+- **Optional:** background music, and exact word timing with WhisperX (see `tools/README.md`).
 
 ## 1. One-time setup (WSL / Ubuntu, in VS Code's terminal)
 
@@ -67,7 +68,8 @@ The files are in `out/`. In WSL, open that folder in Windows Explorer with `expl
 | You want to… | Edit |
 |---|---|
 | Change any text, the web address or the button | `src/config.ts` |
-| Add music, voiceover or captions | `src/config.ts` (+ `tools/README.md`) |
+| Add music, or turn the voice / captions on and off | `src/config.ts` (+ `tools/README.md`) |
+| Change what the voice says, or pick another voice | `tools/make_voiceover.py` (see `tools/README.md`) |
 | Make a scene longer or shorter | `src/timing.ts` (30 frames = 1 second) |
 | Change colours or fonts | `src/theme.ts` |
 | Change a scene's animation or layout | `src/scenes/<Scene>.tsx` |
@@ -94,9 +96,10 @@ public/
   shots/           ← app screenshots (desktop 1600×1000 @2x, phone 390×844 @2x)
   logos/           ← Netflix, Spotify, iCloud marks (Simple Icons, CC0)
   fonts/           ← Inter + Instrument Serif (Open Font License)
-  audio/           ← put music.mp3 / voiceover.mp3 here
+  audio/           ← voiceover.wav (AI voice); put music.mp3 here
+  captions.json    ← word timings for the captions
 voiceover/script.md  ← 60-second voiceover, timed to the scenes
-tools/             ← WhisperX → captions converter, voiceover and music how-to
+tools/             ← AI voice generator (Kokoro), WhisperX → captions converter, music how-to
 ```
 
 ## License notes
