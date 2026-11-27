@@ -32,6 +32,7 @@ GINFINITY_AUDIT_SERVER=1 POSTGRES_PASSWORD=<throwaway password> uvicorn audit_se
 | `isolation_sweep.py` | User B attacks every ID-based endpoint with user A's IDs, references A's records from B's own requests, plus no-login requests; full-database fingerprint before/after | 143/143 |
 | `role_matrix.py` | Every admin/developer/staff endpoint × owner, env admin/developer, DB-granted admin/developer/support/analyst, customer, anonymous; escalation, suspension and audit-log checks | 180/180 |
 | `integrity.py` | Simultaneous requests (double-spend, duplicates), edit/delete consequences, balances recomputed in SQL | 12/14 (INT-01, INT-03; INT-02 is intermittent) |
+| `privacy_pg.py` | Data export and account deletion on PostgreSQL: nothing left referencing the user, shared groups kept with identical balances, unshared groups removed | 8/8 |
 
 ```bash
 AUDIT_DB_DSN="host=127.0.0.1 dbname=ginfinity_v2_dev user=ginfinity password=<pw>" python isolation_sweep.py
@@ -56,4 +57,5 @@ node e2e/flow_accounts.js <screenshots-dir>
 ```
 
 Also available: `flow_planning.js`, `flow_gsuite.js` (needs `statement.csv` and `warranty.pdf` next to
-it) and `flow_archive.js`; run `flow_accounts.js` first on a fresh database.
+it), `flow_archive.js` and `flow_privacy.js` (Settings export + account deletion; run it **last**, it
+deletes the test user). Run `flow_accounts.js` first on a fresh database.

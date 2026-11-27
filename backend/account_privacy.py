@@ -242,7 +242,13 @@ def delete_my_account(data: DeleteAccount, user: CurrentUser, db: DB):
             if g['outcome'] == 'transfer':
                 db.execute(text('UPDATE split_groups SET user_id = :new WHERE id = :g'), {'new': g['_successor_user_id'], 'g': g['group_id']})
             elif g['outcome'] == 'delete':
-                db.execute(text('DELETE FROM split_groups WHERE id = :g'), {'g': g['group_id']})
+                # Children first: PostgreSQL checks the RESTRICT keys on split_members immediately,
+                # so shares and settlements must go before the cascade reaches the members.
+                gp = {'g': g['group_id']}
+                db.execute(text('DELETE FROM split_shares WHERE expense_id IN (SELECT id FROM split_expenses WHERE group_id = :g)'), gp)
+                db.execute(text('DELETE FROM split_settlements WHERE group_id = :g'), gp)
+                db.execute(text('DELETE FROM split_expenses WHERE group_id = :g'), gp)
+                db.execute(text('DELETE FROM split_groups WHERE id = :g'), gp)
         for gid, old_name in db.execute(text('SELECT group_id, name FROM split_members WHERE user_id = :uid'), p).all():
             if old_name and old_name != FORMER:
                 db.execute(text('UPDATE split_activity SET summary = REPLACE(summary, :old, :new) WHERE group_id = :g'),
