@@ -9,6 +9,10 @@ import { BEAT } from "../beat";
 import { DeskShadow, ink, InkLine, Paper, Stamp } from "../paper";
 import { Headline } from "../type";
 
+// Text printed on white paper props (receipts, bills, sheets, chat). ink.* is for text on the black stage.
+const PRINT = "#16181D";
+const PRINT_SOFT = "#5B6472";
+
 // ------------------------------------------------------------------ 1. Hook: the receipt that keeps printing (0:00–0:04)
 export const RECEIPT_ITEMS: [string, number][] = [
   ["COFFEE", 4.75], ["UBER", 18.9], ["NETFLIX", 15.49], ["LUNCH", 12.5], ["AMAZON", 64.2], ["GROCERIES", 54.2], ["SPOTIFY", 10.99], ["GAS", 45.1],
@@ -31,16 +35,16 @@ export const Hook: React.FC = () => {
       <div style={{ position: "absolute", left: x - 30 * u, top: -10 * u, width: paperW + 60 * u, height: 46 * u, borderRadius: 14 * u, background: "#22262d",
         boxShadow: "0 12px 24px rgba(30,20,0,.35)" }} />
       <div style={{ position: "absolute", left: x, top: 20 * u, width: paperW, height: Math.min(feed + 220 * u, height * 1.2), background: "#fffdf8",
-        boxShadow: "0 40px 80px -20px rgba(0,0,0,.9), 0 0 60px rgba(200,215,255,.08)", fontFamily: "'Courier New', monospace", color: ink.ink, padding: `${28 * u}px ${34 * u}px`, boxSizing: "border-box",
+        boxShadow: "0 40px 80px -20px rgba(0,0,0,.9), 0 0 60px rgba(200,215,255,.08)", fontFamily: "'Courier New', monospace", color: PRINT, padding: `${28 * u}px ${34 * u}px`, boxSizing: "border-box",
         clipPath: "polygon(0 0,100% 0,100% 100%,96% 99%,92% 100%,88% 99%,84% 100%,80% 99%,76% 100%,72% 99%,68% 100%,64% 99%,60% 100%,56% 99%,52% 100%,48% 99%,44% 100%,40% 99%,36% 100%,32% 99%,28% 100%,24% 99%,20% 100%,16% 99%,12% 100%,8% 99%,4% 100%,0 99%)" }}>
         <div style={{ textAlign: "center", fontWeight: 900, fontSize: 30 * u, letterSpacing: 4 * u }}>THIS MONTH</div>
-        <div style={{ textAlign: "center", fontSize: 20 * u, marginBottom: 18 * u, color: ink.inkSoft }}>— everyday spending —</div>
+        <div style={{ textAlign: "center", fontSize: 20 * u, marginBottom: 18 * u, color: PRINT_SOFT }}>— everyday spending —</div>
         {RECEIPT_ITEMS.slice(0, lines).map(([n, v], i) => (
           <div key={n} style={{ display: "flex", justifyContent: "space-between", fontSize: 28 * u, height: lineH, opacity: i === lines - 1 ? interpolate(f % PRINT_EVERY, [0, 2], [0.3, 1]) : 1 }}>
             <span>{n}</span><span>{v.toFixed(2)}</span>
           </div>
         ))}
-        <div style={{ borderTop: `${3 * u}px dashed ${ink.ink}`, marginTop: 10 * u, paddingTop: 10 * u, display: "flex", justifyContent: "space-between", fontWeight: 900, fontSize: 34 * u }}>
+        <div style={{ borderTop: `${3 * u}px dashed ${PRINT}`, marginTop: 10 * u, paddingTop: 10 * u, display: "flex", justifyContent: "space-between", fontWeight: 900, fontSize: 34 * u }}>
           <span>TOTAL</span><span style={{ color: ink.red }}>{total.toFixed(2)}</span>
         </div>
       </div>
@@ -76,10 +80,10 @@ const DeskItem: React.FC<{ item: Item; delay: number }> = ({ item, delay }) => {
   const { kind, w } = item;
   const body = (() => {
     if (kind === "receipt") return (
-      <div style={{ background: "#fffdf8", padding: 24, fontFamily: "'Courier New', monospace", fontSize: 22, color: ink.ink, height: 380, boxSizing: "border-box" }}>
+      <div style={{ background: "#fffdf8", padding: 24, fontFamily: "'Courier New', monospace", fontSize: 22, color: PRINT, height: 380, boxSizing: "border-box" }}>
         <div style={{ textAlign: "center", fontWeight: 900 }}>BEST BUY</div><div style={{ textAlign: "center", fontSize: 16, marginBottom: 12 }}>06/14/2025</div>
         <div style={{ display: "flex", justifyContent: "space-between" }}><span>65" TV</span><span>899.00</span></div>
-        <div style={{ marginTop: 10, fontSize: 16, color: ink.inkSoft }}>Warranty: 2 years<br />Keep this receipt!</div>
+        <div style={{ marginTop: 10, fontSize: 16, color: PRINT_SOFT }}>Warranty: 2 years<br />Keep this receipt!</div>
       </div>);
     if (kind === "phone") return (
       <div style={{ background: "#11161f", borderRadius: 36, padding: "54px 16px 30px", height: 470, boxSizing: "border-box", border: "8px solid #2b313c" }}>
@@ -89,20 +93,20 @@ const DeskItem: React.FC<{ item: Item; delay: number }> = ({ item, delay }) => {
         ))}
       </div>);
     if (kind === "sheet") return (
-      <div style={{ background: "#fff", padding: 12, fontFamily: "monospace", fontSize: 18, color: ink.ink, display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 2 }}>
-        {Array.from({ length: 24 }, (_, k) => <div key={k} style={{ padding: "8px 6px", border: "1px solid #dde3ec", background: k === 14 ? "rgba(217,58,53,.15)" : undefined, color: k === 14 ? ink.red : ink.ink }}>
+      <div style={{ background: "#fff", padding: 12, fontFamily: "monospace", fontSize: 18, color: PRINT, display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 2 }}>
+        {Array.from({ length: 24 }, (_, k) => <div key={k} style={{ padding: "8px 6px", border: "1px solid #dde3ec", background: k === 14 ? "rgba(217,58,53,.15)" : undefined, color: k === 14 ? ink.red : PRINT }}>
           {k === 14 ? "#REF!" : k % 4 === 0 ? ["Rent", "Food", "Gas", "Fun", "Subs", "Misc"][k / 4] : ((k * 37) % 400).toFixed(0)}</div>)}
       </div>);
     if (kind === "chat") return (
-      <div style={{ background: "#fff", borderRadius: 22, padding: 18, fontFamily: fonts.sans, color: ink.ink }}>
+      <div style={{ background: "#fff", borderRadius: 22, padding: 18, fontFamily: fonts.sans, color: PRINT }}>
         {[["Sam", "who paid for dinner??"], ["Priya", "I think I owe someone $40"], ["Sam", "can someone do the math"]].map(([n, m], k) => (
-          <div key={k} style={{ display: "flex", gap: 10, marginBottom: 12 }}><MessageCircle size={22} color={ink.blue} /><div><b>{n}</b><div style={{ color: ink.inkSoft }}>{m}</div></div></div>
+          <div key={k} style={{ display: "flex", gap: 10, marginBottom: 12 }}><MessageCircle size={22} color={ink.blue} /><div><b>{n}</b><div style={{ color: PRINT_SOFT }}>{m}</div></div></div>
         ))}
       </div>);
     if (kind === "bill") return (
-      <div style={{ background: "#fff", padding: 26, fontFamily: fonts.sans, color: ink.ink, borderTop: `10px solid ${ink.blue}` }}>
+      <div style={{ background: "#fff", padding: 26, fontFamily: fonts.sans, color: PRINT, borderTop: `10px solid ${ink.blue}` }}>
         <div style={{ fontWeight: 900, fontSize: 24 }}>Credit card statement</div>
-        <div style={{ color: ink.inkSoft, marginTop: 6 }}>Minimum due: Nov 30</div>
+        <div style={{ color: PRINT_SOFT, marginTop: 6 }}>Minimum due: Nov 30</div>
         <div style={{ fontSize: 44, fontWeight: 900, marginTop: 14 }}>$412.80</div>
       </div>);
     return (

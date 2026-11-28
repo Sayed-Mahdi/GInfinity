@@ -34,7 +34,7 @@ export const Paper: React.FC<{ children?: React.ReactNode; margin?: boolean; tin
       <AbsoluteFill style={{ background: "linear-gradient(180deg, transparent 72%, rgba(40,60,110,.12) 86%, rgba(0,0,0,0) 100%)" }} />
       {tint && <AbsoluteFill style={{ background: tint }} />}
       {children}
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.75) 100%)", pointerEvents: "none" }} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 65%, rgba(0,0,0,.45) 100%)", pointerEvents: "none" }} />
     </AbsoluteFill>
   );
 };
