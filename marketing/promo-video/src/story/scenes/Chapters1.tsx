@@ -9,7 +9,8 @@ import { colors, fonts } from "../../theme";
 import { BEAT, beatPulse } from "../beat";
 import { ChapterScene } from "../ChapterScene";
 import { Laptop3D, ScreenShot } from "../devices";
-import { Flash, GlowCard, LightLeak } from "../fx";
+import { Flash, GlowCard } from "../fx";
+import { ink } from "../paper";
 import { at, Badge, Cursor, money, ProgressBar, Ring, typed } from "../ui";
 
 const pop = (f: number, fps: number, delay: number) => spring({ frame: f, fps, delay, config: { damping: 13, stiffness: 150, mass: 0.6 } });
@@ -62,12 +63,11 @@ export const OverviewCh: React.FC = () => {
       </ChapterScene>
       {/* logo slam on the drop, then it hands over to the product */}
       {logoOut > 0 && (
-        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", background: `rgba(5,8,13,${0.85 * logoOut})`, opacity: logoOut }}>
-          <div style={{ transform: `scale(${1.15 - logoOut * 0.15})` }}><Logo size={200 * u} delay={-30} /></div>
+        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", background: `rgba(243,239,230,${0.95 * logoOut})`, opacity: logoOut }}>
+          <div style={{ transform: `scale(${1.15 - logoOut * 0.15})` }}><Logo size={200 * u} delay={-30} color={ink.ink} /></div>
         </AbsoluteFill>
       )}
       <Flash at={0} length={12} strength={0.9} />
-      <LightLeak from={4} to={50} />
     </>
   );
 };
@@ -262,8 +262,8 @@ export const BudgetsGoals: React.FC = () => {
       </GlowCard>
       {/* warning toast slams in on the beat */}
       <div style={{ position: "absolute", left: 120, top: 620, display: "flex", alignItems: "center", gap: 16, padding: "18px 26px", borderRadius: 20, fontFamily: fonts.sans,
-        background: "linear-gradient(90deg, rgba(255,112,140,.25), rgba(255,112,140,.08))", border: "1px solid rgba(255,112,140,.6)", color: colors.text, fontSize: 22, fontWeight: 700,
-        boxShadow: "0 20px 50px rgba(255,80,110,.25)", opacity: warn, transform: `translateY(${(1 - warn) * 40}px) scale(${0.8 + 0.2 * warn})` }}>
+        background: ink.red, border: "none", color: "#fff", fontSize: 22, fontWeight: 800,
+        boxShadow: "0 20px 40px -12px rgba(217,58,53,.6)", opacity: warn, transform: `translateY(${(1 - warn) * 40}px) scale(${0.8 + 0.2 * warn})` }}>
         <span style={{ fontSize: 28 }}>⚠</span> Heads up: Dining is $30 over budget
       </div>
     </ChapterScene>

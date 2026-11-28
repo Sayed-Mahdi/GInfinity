@@ -10,8 +10,9 @@ import { accentGradient, colors, fonts } from "../../theme";
 import { BEAT, beatPulse } from "../beat";
 import { ChapterScene } from "../ChapterScene";
 import { Laptop3D, Phone3D, ScreenShot } from "../devices";
-import { Flash, GlowCard, LightLeak, SpeedLines, Stage } from "../fx";
+import { Flash, GlowCard, Stage } from "../fx";
 import { MobileScreen, shotOr } from "../mobile";
+import { ink } from "../paper";
 import { Headline, Slam } from "../type";
 import { at, Badge, Bars, Donut, LineChart, money, typed } from "../ui";
 
@@ -172,7 +173,7 @@ export const Privacy: React.FC = () => {
           <Headline text="Private *by design.*" size={(vertical ? 100 : 96) * u} delay={4} align={vertical ? "center" : "left"} />
           {points.map((p, i) => {
             const s = pop(f, fps, 30 + i * BEAT);
-            return <div key={p} style={{ display: "flex", alignItems: "center", gap: 18 * u, fontFamily: fonts.sans, fontSize: 36 * u, fontWeight: 700, color: colors.text, opacity: s, transform: `translateX(${(1 - s) * 60 * u}px)` }}>
+            return <div key={p} style={{ display: "flex", alignItems: "center", gap: 18 * u, fontFamily: fonts.sans, fontSize: 36 * u, fontWeight: 700, color: ink.ink, opacity: s, transform: `translateX(${(1 - s) * 60 * u}px)` }}>
               <span style={{ width: 50 * u, height: 50 * u, borderRadius: "50%", display: "grid", placeItems: "center", background: "rgba(57,214,170,.15)", border: `1px solid ${colors.positive}` }}>
                 {i === 2 ? <Lock size={26 * u} color={colors.positive} /> : <Check size={28 * u} color={colors.positive} strokeWidth={3} />}</span>{p}</div>;
           })}
@@ -220,13 +221,12 @@ export const Proof: React.FC = () => {
         <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", opacity: merge }}>
           <div style={{ display: "flex", alignItems: "center", gap: 34 * u, transform: `scale(${0.6 + 0.4 * merge})` }}>
             <InfinityMark size={170 * u} drawFrames={1} />
-            <div style={{ fontFamily: fonts.sans, fontWeight: 900, fontSize: 80 * u, color: colors.text }}>= GInfinity</div>
+            <div style={{ fontFamily: fonts.serif, fontStyle: "italic", fontSize: 96 * u, color: ink.ink }}>= GInfinity</div>
           </div>
         </AbsoluteFill>
       )}
       <Flash at={0} length={10} strength={0.9} />
       <Flash at={BEAT * 6} length={8} strength={0.5} />
-      <SpeedLines at={BEAT * 13} length={20} />
     </Stage>
   );
 };
@@ -266,20 +266,19 @@ export const CTA: React.FC<{ durationInFrames: number }> = ({ durationInFrames }
     <AbsoluteFill style={{ opacity: out }}>
       <Stage hue="blue">
         <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", gap: 46 * u }}>
-          <div style={{ transform: `scale(${1 + beatPulse(f) * 0.03})` }}><Logo size={(vertical ? 160 : 180) * u} delay={0} /></div>
+          <div style={{ transform: `scale(${1 + beatPulse(f) * 0.03})` }}><Logo size={(vertical ? 160 : 180) * u} delay={0} color={ink.ink} /></div>
           <Headline text="Your money, *finally in one place.*" size={(vertical ? 66 : 72) * u} delay={BEAT * 1.5} align="center" maxWidth={(vertical ? 950 : 1600) * u} />
-          <div style={{ position: "relative", overflow: "hidden", padding: `${30 * u}px ${76 * u}px`, borderRadius: 99, background: accentGradient, fontFamily: fonts.sans,
-            fontSize: (vertical ? 52 : 48) * u, fontWeight: 900, color: "#04101f", boxShadow: `0 ${20 * u}px ${80 * u}px rgba(61,151,255,${0.45 + beatPulse(f) * 0.25})`,
+          <div style={{ position: "relative", overflow: "hidden", padding: `${30 * u}px ${76 * u}px`, borderRadius: 99, background: ink.blue, fontFamily: fonts.sans,
+            fontSize: (vertical ? 52 : 48) * u, fontWeight: 900, color: "#fff", boxShadow: `0 ${24 * u}px ${50 * u}px -${14 * u}px rgba(31,94,255,.6)`,
             opacity: btn, transform: `scale(${(0.6 + 0.4 * btn) * (1 + beatPulse(f) * 0.03)})` }}>
             {config.cta}
             <div style={{ position: "absolute", top: 0, bottom: 0, left: `${sweep}%`, width: "40%", background: "linear-gradient(100deg, transparent, rgba(255,255,255,.7), transparent)", transform: "skewX(-20deg)" }} />
           </div>
           <div style={{ fontFamily: fonts.sans, textAlign: "center", opacity: at(f, BEAT * 4, BEAT * 5) }}>
-            <div style={{ fontSize: (vertical ? 48 : 42) * u, fontWeight: 700, color: colors.text, letterSpacing: 1 }}>{config.url}</div>
-            <div style={{ fontSize: (vertical ? 30 : 26) * u, color: colors.muted, marginTop: 10 * u }}>{config.ctaSub}</div>
+            <div style={{ fontSize: (vertical ? 48 : 42) * u, fontWeight: 800, color: ink.ink, letterSpacing: 1 }}>{config.url}</div>
+            <div style={{ fontSize: (vertical ? 30 : 26) * u, color: ink.inkSoft, marginTop: 10 * u }}>{config.ctaSub}</div>
           </div>
         </AbsoluteFill>
-        <LightLeak from={0} to={60} />
       </Stage>
       <Flash at={0} length={12} strength={0.9} />
     </AbsoluteFill>

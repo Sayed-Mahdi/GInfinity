@@ -51,9 +51,9 @@ The result is `out/ginfinity-story-master.mp4`. Other outputs:
 
 | Time | Scene | On screen | Music |
 |---|---|---|---|
-| 0:00 | **Hook** | A balance spins like a slot machine and freezes on "$ ? ? ?"; "Where did your money **go this month?**" | Filtered pulsing chords, soft kick |
-| 0:04 | **Problem** | 6 panels slam in on the beat: bank app, broken spreadsheet (#REF!), receipt pile, renewals, group chat "who paid??", card alert. Then a glitch and "6 APPS." / "0 ANSWERS." | Driving minor groove |
-| 0:12 | **Turn** | VHS rewind pulls the chaos into a point of light; ∞ draws; "What if it all lived in **one place?**" | Breakdown, riser, snare roll, one beat of silence |
+| 0:00 | **Hook** | A receipt prints down the screen in real time (coffee, Uber, Netflix…) with the total racing up in red ink; "Where did your money **go this month?**" | Filtered pulsing chords, soft kick, printer buzz |
+| 0:04 | **Problem** | A messy desk: a lost TV-warranty receipt, a phone full of renewals, a broken spreadsheet, the group chat, an overdue bill, a sticky note. A red **rubber stamp** slams onto each on the beat ("LOST", "RENEWED", "#REF!", "WHO PAID?", "OVERDUE", "OVER BUDGET"), then "6 APPS · 0 ANSWERS" | Driving minor groove, stamp thuds |
+| 0:12 | **Turn** | The desk wipes clean; one ink line runs in from the margin and draws the ∞ in blue; "What if it all lived in **one place?**" | Breakdown, riser, snare roll, one beat of silence |
 | 0:16 | **01 See everything** | **DROP**: flash, logo slam, 3D laptop with the dashboard, glowing stat cards counting up | **Drop 1**: full energy |
 | 0:24 | **02 Sync automatically** | Inside the laptop: search "Chase", the cursor clicks the tile, a secure-connect ring, then 6 transactions land on the beat (Refund / Not counted / Pending tags) | |
 | 0:34 | 02 Or import | A CSV is dragged onto the drop zone, 2 duplicates are struck out, click "Import", it turns green: "3 imported" | |
@@ -69,16 +69,11 @@ The result is `out/ginfinity-story-master.mp4`. Other outputs:
 | 1:50 | Montage | 8 cuts, one per beat, alternating laptop and phone | |
 | 1:54 | **CTA** | Logo, "Your money, **finally in one place.**", pulsing **Join the free beta** button with a light sweep, web address | Final chord + hit |
 
-**Effects used:**
-- aurora backgrounds that pulse with the kick;
-- perspective grid, floating bokeh particles and film grain;
-- light leaks and flashes;
-- whip, zoom-punch and glitch transitions;
-- speed lines;
-- glass cards with animated glowing borders and shine sweeps;
-- 3D laptop and phones;
-- masked word reveals with highlight swipes, and beat slams;
-- confetti.
+**Look: "The Ledger".**
+- The film plays out on warm, ruled ledger paper with a red margin, in black ink with a blue italic serif for key words.
+- Key words get a highlighter swipe; problems are stamped in red rubber-stamp ink; one ink line becomes the ∞.
+- The app's dark screens, 3D laptop and phones sit on the paper like objects on a desk, with soft contact shadows.
+- Scenes change with clean slides and zoom-fades: no flashes, glows or particles.
 
 ## Change things
 
@@ -87,6 +82,7 @@ The result is `out/ginfinity-story-master.mp4`. Other outputs:
 | Change what the voice says, its timing or the voice | `voiceover/story.json`, then `bash tools/make_all.sh` |
 | Change scene lengths | `scenes` in `voiceover/story.json`. Keep each as `bars × 60 + 12` (the last one `bars × 60`) and the total at 60 bars; then `make_all.sh` |
 | Change a chapter | `src/story/scenes/Chapters1.tsx` (01–03), `Chapters2.tsx` (04–05), `Chapters3.tsx` (06–CTA), `Opening.tsx` (hook/problem/turn) |
+| Change the paper look, ink, stamps | `src/story/paper.tsx` |
 | Change the effects | `src/story/fx.tsx`; transitions in `src/story/transitions.tsx`; text animation in `src/story/type.tsx`; devices in `src/story/devices.tsx` |
 | Change when sounds play | `src/story/sfx.ts` |
 | Change how the music sounds | `tools/make_sound.py`: `story_music`, `MAJOR`, `LEAD` |

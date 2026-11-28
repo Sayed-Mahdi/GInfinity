@@ -332,6 +332,14 @@ def story_sfx() -> dict[str, np.ndarray]:
     for k, n in enumerate([72, 76, 79, 84]):
         place(succ, pan(bell(n, 0.9), [-0.4, 0.4, -0.2, 0.2][k]), k * 0.06, 1.0)
     fx["success"] = reverb(succ, 1.0, 0.2)
+    t = t_axis(0.35)  # rubber stamp: dull thud on wood + paper slap
+    thud = np.sin(2 * np.pi * np.cumsum(70 + 90 * np.exp(-t * 40)) / SR) * np.exp(-t * 18)
+    slap = lp_fast(rng.standard_normal(len(t)), 2500) * np.exp(-t * 60) * 0.6
+    fx["stamp"] = np.tanh((thud + slap) * 2.0)
+    t = t_axis(2.6)   # thermal receipt printer: buzzy motor in short bursts, one per printed line
+    gate = (np.sin(2 * np.pi * 6 * t) > 0.2).astype(float)
+    motor = (np.sign(np.sin(2 * np.pi * 180 * t)) * 0.4 + lp_fast(rng.standard_normal(len(t)), 3000) * 0.5) * gate
+    fx["print"] = lp_fast(motor, 4500) * np.minimum(1, t * 20) * np.minimum(1, (2.6 - t) * 8)
     return {k: v / np.max(np.abs(v)) * 0.89 for k, v in fx.items()}
 
 

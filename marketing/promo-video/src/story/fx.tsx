@@ -6,45 +6,12 @@ import { noise2D } from "@remotion/noise";
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { colors } from "../theme";
-import { beatPulse } from "./beat";
+import { Paper } from "./paper";
 
-/** Deep animated backdrop: moving aurora gradients, perspective grid and vignette. */
-export const Stage: React.FC<{ hue?: "blue" | "teal" | "violet" | "magenta"; grid?: boolean; pulse?: boolean; children?: React.ReactNode }> = ({
-  hue = "blue", grid = true, pulse = true, children,
-}) => {
-  const f = useCurrentFrame();
-  const { width, height } = useVideoConfig();
-  const t = f / 30;
-  const c = { blue: ["61,151,255", "57,214,170"], teal: ["57,214,170", "61,151,255"], violet: ["139,120,255", "61,151,255"], magenta: ["255,92,170", "139,120,255"] }[hue];
-  const p = pulse ? beatPulse(f) : 0;
-  const R = Math.max(width, height);
-  const orb = (x: number, y: number, r: number, col: string, a: number) => `radial-gradient(${r}px circle at ${x}% ${y}%, rgba(${col},${a}), transparent 70%)`;
-  return (
-    <AbsoluteFill style={{ background: colors.bg, overflow: "hidden" }}>
-      <AbsoluteFill style={{
-        background: [
-          orb(22 + Math.sin(t * 0.5) * 10, 28 + Math.cos(t * 0.4) * 8, R * 0.6, c[0], 0.26 + p * 0.05),
-          orb(80 + Math.cos(t * 0.37) * 9, 74 + Math.sin(t * 0.45) * 9, R * 0.55, c[1], 0.14),
-          orb(50, 120, R * 0.7, c[0], 0.12),
-          `linear-gradient(165deg, #0c1830 0%, ${colors.bg} 55%, #04060b 100%)`,
-        ].join(","),
-      }} />
-      {grid && (
-        <AbsoluteFill style={{ perspective: 900, opacity: 0.5 + p * 0.15 }}>
-          <div style={{
-            position: "absolute", left: "-60%", right: "-60%", bottom: "-40%", height: "90%", transform: "rotateX(74deg)", transformOrigin: "50% 100%",
-            backgroundImage: `linear-gradient(rgba(${c[0]},.2) 1px, transparent 1px), linear-gradient(90deg, rgba(${c[0]},.2) 1px, transparent 1px)`,
-            backgroundSize: "90px 90px", backgroundPosition: `0 ${(f * 3) % 90}px`,
-            maskImage: "linear-gradient(to top, black, transparent 80%)", WebkitMaskImage: "linear-gradient(to top, black, transparent 80%)",
-          }} />
-        </AbsoluteFill>
-      )}
-      <Particles count={36} color={`rgba(${c[0]},1)`} />
-      {children}
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.6) 100%)", pointerEvents: "none" }} />
-      <Grain />
-    </AbsoluteFill>
-  );
+/** Scene backdrop: "The Ledger" paper (hue/grid/pulse kept for compatibility; each hue adds a faint wash). */
+export const Stage: React.FC<{ hue?: "blue" | "teal" | "violet" | "magenta"; grid?: boolean; pulse?: boolean; children?: React.ReactNode }> = ({ hue = "blue", children }) => {
+  const wash = { blue: "rgba(31,94,255,.035)", teal: "rgba(15,157,116,.04)", violet: "rgba(120,90,220,.04)", magenta: "rgba(217,58,53,.05)" }[hue];
+  return <Paper tint={wash}>{children}</Paper>;
 };
 
 /** Floating bokeh dust that drifts with Perlin noise. */
@@ -121,32 +88,18 @@ export const Glitch: React.FC<{ at: number; length?: number; children: React.Rea
   );
 };
 
-/** Glass card with an animated glowing gradient border and a shine sweep. */
+/** App panel resting on the paper: dark like the app, hairline border, soft real shadow. */
 export const GlowCard: React.FC<{
   w: number; h?: number; x?: number; y?: number; appear?: number; children?: React.ReactNode; style?: React.CSSProperties;
   accent?: string; shineAt?: number; radius?: number; padding?: number;
-}> = ({ w, h, x = 0, y = 0, appear = 1, children, style, accent = colors.accent, shineAt, radius = 26, padding = 28 }) => {
-  const f = useCurrentFrame();
-  const angle = (f * 2.2) % 360;
-  const shine = shineAt === undefined ? -1 : interpolate(f, [shineAt, shineAt + 24], [-40, 140], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  return (
-    <div style={{
-      position: "absolute", left: x, top: y, width: w, height: h, borderRadius: radius, padding: 1.5,
-      background: `conic-gradient(from ${angle}deg, ${accent}cc, rgba(255,255,255,.08) 25%, rgba(57,214,170,.6) 50%, rgba(255,255,255,.08) 75%, ${accent}cc)`,
-      boxShadow: `0 40px 90px rgba(0,0,0,.55), 0 0 50px ${accent}33`,
-      opacity: appear, transform: `translateY(${(1 - appear) * 60}px) scale(${0.92 + 0.08 * appear})`, ...style,
-    }}>
-      <div style={{
-        position: "relative", width: "100%", height: "100%", borderRadius: radius - 1.5, overflow: "hidden", boxSizing: "border-box", padding,
-        background: "linear-gradient(160deg, rgba(24,38,60,.97), rgba(11,18,30,.97))", color: colors.text,
-      }}>
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(255,255,255,.07), transparent 30%)", pointerEvents: "none" }} />
-        {children}
-        {shine > -40 && shine < 140 && (
-          <div style={{ position: "absolute", top: 0, bottom: 0, left: `${shine}%`, width: "30%", transform: "skewX(-20deg)",
-            background: "linear-gradient(100deg, transparent, rgba(255,255,255,.16), transparent)", pointerEvents: "none" }} />
-        )}
-      </div>
-    </div>
-  );
-};
+}> = ({ w, h, x = 0, y = 0, appear = 1, children, style, accent = colors.accent, radius = 24, padding = 28 }) => (
+  <div style={{
+    position: "absolute", left: x, top: y, width: w, height: h, borderRadius: radius, overflow: "hidden", boxSizing: "border-box", padding,
+    background: "linear-gradient(170deg, #182234, #0e1522)", color: colors.text, border: "1px solid rgba(255,255,255,.08)",
+    boxShadow: `0 2px 0 rgba(255,255,255,.04) inset, 0 30px 60px -20px rgba(40,30,10,.45), 0 12px 24px -12px rgba(40,30,10,.35)`,
+    opacity: appear, transform: `translateY(${(1 - appear) * 40}px) rotate(${(1 - appear) * -2}deg)`, ...style,
+  }}>
+    <div style={{ position: "absolute", left: 0, top: 0, right: 0, height: 3, background: accent, opacity: 0.9 }} />
+    {children}
+  </div>
+);

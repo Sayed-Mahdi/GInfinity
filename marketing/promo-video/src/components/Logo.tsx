@@ -25,7 +25,7 @@ export const InfinityMark: React.FC<{ size: number; delay?: number; drawFrames?:
 };
 
 /** Infinity mark + word mark, revealed letter by letter. */
-export const Logo: React.FC<{ size?: number; delay?: number; showWord?: boolean }> = ({ size = 140, delay = 0, showWord = true }) => {
+export const Logo: React.FC<{ size?: number; delay?: number; showWord?: boolean; color?: string }> = ({ size = 140, delay = 0, showWord = true, color = colors.text }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const word = "GInfinity";
@@ -33,7 +33,7 @@ export const Logo: React.FC<{ size?: number; delay?: number; showWord?: boolean 
     <div style={{ display: "flex", alignItems: "center", gap: size * 0.22 }}>
       <InfinityMark size={size} delay={delay} />
       {showWord && (
-        <div style={{ display: "flex", fontFamily: fonts.serif, fontSize: size * 0.62, color: colors.text, letterSpacing: -size * 0.012 }}>
+        <div style={{ display: "flex", fontFamily: fonts.serif, fontSize: size * 0.62, color, letterSpacing: -size * 0.012 }}>
           {word.split("").map((ch, i) => {
             const s = pop(frame, fps, delay + 18 + i * 2.2, 16);
             return (

@@ -1,24 +1,23 @@
 import { BEAT } from "./beat";
+import { DESK_STAMP_FRAMES, PROBLEM_FINAL_STAMP } from "./scenes/Opening";
 import { BANK_CLICK, BANK_ROWS_START, IMPORT_CLICK_F, IMPORT_DROP_F } from "./scenes/Chapters1";
 import { RECEIPT_SNAP_F, SPLIT_TAPS, SUBS_TAP, VAULT_AT } from "./scenes/Chapters2";
 import { GAI_TYPING_FRAMES } from "./scenes/Chapters3";
 import { STORY_SCENES, STORY_START as S } from "./timing";
 
 /** Story sound effects on exact frames. Files come from `python tools/make_sound.py --story`. */
-export type StorySound = "whoosh" | "pop" | "typing" | "counter" | "shimmer" | "riser" | "impact" | "notif" | "click" | "glitch" | "camera" | "hit" | "swoosh" | "success";
+export type StorySound = "whoosh" | "pop" | "typing" | "counter" | "shimmer" | "riser" | "impact" | "notif" | "click" | "glitch" | "camera" | "hit" | "swoosh" | "success" | "stamp" | "print";
 export type StoryCue = { sound: StorySound; frame: number; volume: number };
 const range = (n: number, fn: (i: number) => StoryCue) => Array.from({ length: n }, (_, i) => fn(i));
 
 export const STORY_CUES: StoryCue[] = [
   // no slide/whoosh sounds on scene changes (by request): only a hit on the two drops and the CTA
   { sound: "hit", frame: S.overview, volume: 0.7 }, { sound: "hit", frame: S.proof, volume: 0.7 }, { sound: "hit", frame: S.cta, volume: 0.6 },
-  // hook + problem
-  { sound: "glitch", frame: S.hook + 72, volume: 0.35 },
-  ...range(6, (i) => ({ sound: "notif", frame: S.problem + i * BEAT * 2, volume: 0.22 })),
-  { sound: "glitch", frame: S.problem + 168, volume: 0.45 },
-  { sound: "hit", frame: S.problem + 180, volume: 0.45 }, { sound: "hit", frame: S.problem + 210, volume: 0.5 },
-  // turn: rewind swell, the idea, riser into the drop
-  { sound: "riser", frame: S.turn + 10, volume: 0.35 }, { sound: "shimmer", frame: S.turn + 34, volume: 0.45 },
+  // hook: the receipt printer; problem: a rubber stamp on every item, then the big one; turn: the ink line
+  { sound: "print", frame: S.hook, volume: 0.3 },
+  ...DESK_STAMP_FRAMES.map((fr) => ({ sound: "stamp" as const, frame: S.problem + fr, volume: 0.55 })),
+  { sound: "stamp", frame: S.problem + PROBLEM_FINAL_STAMP, volume: 0.8 }, { sound: "hit", frame: S.problem + PROBLEM_FINAL_STAMP, volume: 0.35 },
+  { sound: "riser", frame: S.turn + 10, volume: 0.3 }, { sound: "shimmer", frame: S.turn + 64, volume: 0.45 },
   // 01 overview
   { sound: "shimmer", frame: S.overview + 2, volume: 0.4 },
   ...range(3, (i) => ({ sound: "pop", frame: S.overview + 60 + i * 15, volume: 0.2 })),
