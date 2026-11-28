@@ -31,7 +31,7 @@ export const Hook: React.FC = () => {
       <div style={{ position: "absolute", left: x - 30 * u, top: -10 * u, width: paperW + 60 * u, height: 46 * u, borderRadius: 14 * u, background: "#22262d",
         boxShadow: "0 12px 24px rgba(30,20,0,.35)" }} />
       <div style={{ position: "absolute", left: x, top: 20 * u, width: paperW, height: Math.min(feed + 220 * u, height * 1.2), background: "#fffdf8",
-        boxShadow: "0 30px 50px -10px rgba(40,30,10,.35)", fontFamily: "'Courier New', monospace", color: ink.ink, padding: `${28 * u}px ${34 * u}px`, boxSizing: "border-box",
+        boxShadow: "0 40px 80px -20px rgba(0,0,0,.9), 0 0 60px rgba(200,215,255,.08)", fontFamily: "'Courier New', monospace", color: ink.ink, padding: `${28 * u}px ${34 * u}px`, boxSizing: "border-box",
         clipPath: "polygon(0 0,100% 0,100% 100%,96% 99%,92% 100%,88% 99%,84% 100%,80% 99%,76% 100%,72% 99%,68% 100%,64% 99%,60% 100%,56% 99%,52% 100%,48% 99%,44% 100%,40% 99%,36% 100%,32% 99%,28% 100%,24% 99%,20% 100%,16% 99%,12% 100%,8% 99%,4% 100%,0 99%)" }}>
         <div style={{ textAlign: "center", fontWeight: 900, fontSize: 30 * u, letterSpacing: 4 * u }}>THIS MONTH</div>
         <div style={{ textAlign: "center", fontSize: 20 * u, marginBottom: 18 * u, color: ink.inkSoft }}>— everyday spending —</div>
@@ -46,7 +46,7 @@ export const Hook: React.FC = () => {
       </div>
       {textIn && (
         <AbsoluteFill style={{ alignItems: vertical ? "center" : "flex-end", justifyContent: vertical ? "flex-end" : "center", padding: vertical ? `0 ${60 * u}px ${260 * u}px` : `0 ${140 * u}px` }}>
-          <div style={{ width: (vertical ? 920 : 820) * u, padding: vertical ? `${30 * u}px` : 0, background: vertical ? "rgba(243,239,230,.92)" : undefined, borderRadius: 20 * u }}>
+          <div style={{ width: (vertical ? 920 : 820) * u, padding: vertical ? `${30 * u}px` : 0, background: vertical ? "rgba(0,0,0,.75)" : undefined, borderRadius: 20 * u }}>
             <Headline text="Where did your money *go this month?*" size={(vertical ? 84 : 96) * u} delay={30} align={vertical ? "center" : "left"} maxWidth={(vertical ? 900 : 820) * u} />
           </div>
         </AbsoluteFill>
@@ -112,7 +112,7 @@ const DeskItem: React.FC<{ item: Item; delay: number }> = ({ item, delay }) => {
   })();
   return (
     <div style={{ position: "absolute", left: item.x, top: item.y, width: w, opacity: s, transform: `translateY(${(1 - s) * -200}px) rotate(${item.r + (1 - s) * 20}deg)` }}>
-      <div style={{ boxShadow: "0 24px 40px -12px rgba(40,30,10,.45), 0 4px 10px rgba(40,30,10,.15)", borderRadius: kind === "phone" ? 36 : kind === "chat" ? 22 : 4 }}>{body}</div>
+      <div style={{ boxShadow: "0 30px 60px -20px rgba(0,0,0,.9), 0 0 40px rgba(200,215,255,.06)", borderRadius: kind === "phone" ? 36 : kind === "chat" ? 22 : 4 }}>{body}</div>
     </div>
   );
 };
@@ -140,7 +140,7 @@ export const Problem: React.FC = () => {
       {f >= PROBLEM_FINAL_STAMP && (
         <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
           <Stamp text="6 apps · 0 answers" at={PROBLEM_FINAL_STAMP} size={(vertical ? 64 : 110) * u} rotate={-6}
-            style={{ position: "relative", background: "rgba(243,239,230,.65)" }} />
+            style={{ position: "relative", background: "rgba(0,0,0,.7)" }} />
         </AbsoluteFill>
       )}
     </Paper>
@@ -158,7 +158,7 @@ export const Turn: React.FC = () => {
   return (
     <Paper>
       {/* the paper wipes clean left→right */}
-      <AbsoluteFill style={{ background: ink.paper, clipPath: `inset(0 ${100 - sweep * 100}% 0 0)` }} />
+      <AbsoluteFill style={{ background: "#000", clipPath: `inset(0 ${100 - sweep * 100}% 0 0)` }} />
       {/* a single ink line enters from the left margin and draws the ∞ */}
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 50 * u }}>
         <div style={{ position: "relative", width: markW, height: markW / 2 }}>

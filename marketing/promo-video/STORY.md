@@ -69,11 +69,11 @@ The result is `out/ginfinity-story-master.mp4`. Other outputs:
 | 1:50 | Montage | 8 cuts, one per beat, alternating laptop and phone | |
 | 1:54 | **CTA** | Logo, "Your money, **finally in one place.**", pulsing **Join the free beta** button with a light sweep, web address | Final chord + hit |
 
-**Look: "The Ledger".**
-- The film plays out on warm, ruled ledger paper with a red margin, in black ink with a blue italic serif for key words.
-- Key words get a highlighter swipe; problems are stamped in red rubber-stamp ink; one ink line becomes the ∞.
-- The app's dark screens, 3D laptop and phones sit on the paper like objects on a desk, with soft contact shadows.
-- Scenes change with clean slides and zoom-fades: no flashes, glows or particles.
+**Look: keynote black.**
+- Pure black stage with a soft spotlight from above, a faint reflective floor and a vignette.
+- Big, heavy white sans headlines with key words in electric blue.
+- Red stamps mark the problems; one line draws the ∞.
+- Scenes change with clean slides and zoom-fades: no flashes, glows, grids or particles.
 
 ## Change things
 
@@ -82,7 +82,7 @@ The result is `out/ginfinity-story-master.mp4`. Other outputs:
 | Change what the voice says, its timing or the voice | `voiceover/story.json`, then `bash tools/make_all.sh` |
 | Change scene lengths | `scenes` in `voiceover/story.json`. Keep each as `bars × 60 + 12` (the last one `bars × 60`) and the total at 60 bars; then `make_all.sh` |
 | Change a chapter | `src/story/scenes/Chapters1.tsx` (01–03), `Chapters2.tsx` (04–05), `Chapters3.tsx` (06–CTA), `Opening.tsx` (hook/problem/turn) |
-| Change the paper look, ink, stamps | `src/story/paper.tsx` |
+| Change the backdrop, colours, stamps | `src/story/paper.tsx` (`ink` palette and `Paper` stage) |
 | Change the effects | `src/story/fx.tsx`; transitions in `src/story/transitions.tsx`; text animation in `src/story/type.tsx`; devices in `src/story/devices.tsx` |
 | Change when sounds play | `src/story/sfx.ts` |
 | Change how the music sounds | `tools/make_sound.py`: `story_music`, `MAJOR`, `LEAD` |

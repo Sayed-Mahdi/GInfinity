@@ -10,7 +10,7 @@ import { Paper } from "./paper";
 
 /** Scene backdrop: "The Ledger" paper (hue/grid/pulse kept for compatibility; each hue adds a faint wash). */
 export const Stage: React.FC<{ hue?: "blue" | "teal" | "violet" | "magenta"; grid?: boolean; pulse?: boolean; children?: React.ReactNode }> = ({ hue = "blue", children }) => {
-  const wash = { blue: "rgba(31,94,255,.035)", teal: "rgba(15,157,116,.04)", violet: "rgba(120,90,220,.04)", magenta: "rgba(217,58,53,.05)" }[hue];
+  const wash = { blue: "radial-gradient(ellipse at 50% 110%, rgba(61,139,255,.10), transparent 60%)", teal: "radial-gradient(ellipse at 50% 110%, rgba(43,217,160,.08), transparent 60%)", violet: "radial-gradient(ellipse at 50% 110%, rgba(140,110,255,.10), transparent 60%)", magenta: "radial-gradient(ellipse at 50% 110%, rgba(255,77,79,.10), transparent 60%)" }[hue];
   return <Paper tint={wash}>{children}</Paper>;
 };
 
@@ -95,8 +95,8 @@ export const GlowCard: React.FC<{
 }> = ({ w, h, x = 0, y = 0, appear = 1, children, style, accent = colors.accent, radius = 24, padding = 28 }) => (
   <div style={{
     position: "absolute", left: x, top: y, width: w, height: h, borderRadius: radius, overflow: "hidden", boxSizing: "border-box", padding,
-    background: "linear-gradient(170deg, #182234, #0e1522)", color: colors.text, border: "1px solid rgba(255,255,255,.08)",
-    boxShadow: `0 2px 0 rgba(255,255,255,.04) inset, 0 30px 60px -20px rgba(40,30,10,.45), 0 12px 24px -12px rgba(40,30,10,.35)`,
+    background: "linear-gradient(170deg, #161b26, #0b0e15)", color: colors.text, border: "1px solid rgba(255,255,255,.10)",
+    boxShadow: `0 1px 0 rgba(255,255,255,.08) inset, 0 40px 80px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(0,0,0,.6)`,
     opacity: appear, transform: `translateY(${(1 - appear) * 40}px) rotate(${(1 - appear) * -2}deg)`, ...style,
   }}>
     <div style={{ position: "absolute", left: 0, top: 0, right: 0, height: 3, background: accent, opacity: 0.9 }} />

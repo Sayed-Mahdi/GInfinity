@@ -25,16 +25,13 @@ export const Headline: React.FC<{ text: string; size: number; delay?: number; st
   const words = parse(text);
   return (
     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: align === "center" ? "center" : "flex-start", columnGap: size * 0.24, rowGap: size * 0.02, maxWidth,
-      fontFamily: serif ? fonts.serif : fonts.sans, fontWeight: serif ? 400 : 800, fontSize: size, lineHeight: 1.06, letterSpacing: serif ? -size * 0.01 : -size * 0.035, color }}>
+      fontFamily: serif ? fonts.serif : fonts.sans, fontWeight: serif ? 400 : 900, fontSize: size, lineHeight: 1.02, letterSpacing: serif ? -size * 0.01 : -size * 0.045, color }}>
       {words.map(({ w, hi }, i) => {
         const s = spring({ frame: f, fps, delay: delay + i * stagger, config: { damping: 16, stiffness: 140, mass: 0.6 } });
-        const bar = interpolate(f, [delay + i * stagger + 6, delay + i * stagger + 16], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
         return (
           <span key={i} style={{ position: "relative", display: "inline-block", overflow: "hidden", paddingBottom: size * 0.1, marginBottom: -size * 0.06 }}>
-            {hi && <span style={{ position: "absolute", left: -size * 0.08, right: -size * 0.08, bottom: size * 0.14, height: size * 0.42, borderRadius: size * 0.08,
-              background: ink.marker, transform: `scaleX(${bar}) skewX(-8deg)`, transformOrigin: "left" }} />}
             <span style={{ position: "relative", display: "inline-block", transform: `translateY(${(1 - s) * 110}%)`,
-              ...(hi ? { fontFamily: fonts.serif, fontStyle: "italic", fontWeight: 400, color: ink.blue, letterSpacing: -size * 0.01, fontSize: size * 1.08 } : {}) }}>{w}</span>
+              ...(hi ? { color: ink.blue } : {}) }}>{w}</span>
           </span>
         );
       })}
@@ -69,8 +66,8 @@ export const ChapterTag: React.FC<{ n: number; label: string; size?: number; del
   const t = interpolate(f, [delay, delay + 16], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
   return (
     <div style={{ display: "flex", alignItems: "center", gap: size * 0.7, fontFamily: fonts.sans, fontWeight: 800, letterSpacing: size * 0.25, fontSize: size, color: ink.blue, opacity: t }}>
-      <span style={{ fontFamily: fonts.serif, fontStyle: "italic", fontWeight: 400, letterSpacing: 0, fontSize: size * 2.2, color: ink.ink, lineHeight: 0.8 }}>{String(n).padStart(2, "0")}</span>
-      <span style={{ width: size * 3 * t, height: 2, background: ink.ink }} />
+      <span style={{ fontWeight: 900, letterSpacing: -size * 0.05, fontSize: size * 1.8, color: ink.ink, lineHeight: 0.9, fontVariantNumeric: "tabular-nums" }}>{String(n).padStart(2, "0")}</span>
+      <span style={{ width: size * 3 * t, height: 3, borderRadius: 2, background: ink.blue }} />
       <span style={{ transform: `translateX(${(1 - t) * 20}px)` }}>{label.toUpperCase()}</span>
     </div>
   );

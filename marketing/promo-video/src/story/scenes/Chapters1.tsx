@@ -63,7 +63,7 @@ export const OverviewCh: React.FC = () => {
       </ChapterScene>
       {/* logo slam on the drop, then it hands over to the product */}
       {logoOut > 0 && (
-        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", background: `rgba(243,239,230,${0.95 * logoOut})`, opacity: logoOut }}>
+        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", background: `rgba(0,0,0,${0.95 * logoOut})`, opacity: logoOut }}>
           <div style={{ transform: `scale(${1.15 - logoOut * 0.15})` }}><Logo size={200 * u} delay={-30} color={ink.ink} /></div>
         </AbsoluteFill>
       )}
