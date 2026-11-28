@@ -81,15 +81,17 @@ export const LightLeak: React.FC<{ from: number; to: number; color?: string }> =
   if (t <= 0 || t >= 1) return null;
   const a = Math.sin(t * Math.PI);
   return (
-    <AbsoluteFill style={{ mixBlendMode: "screen", pointerEvents: "none", opacity: a,
+    <AbsoluteFill style={{ mixBlendMode: "screen", pointerEvents: "none", opacity: a * 0.45,
       background: `radial-gradient(ellipse 60% 90% at ${-20 + t * 140}% 40%, rgba(${color},.55), transparent 60%), radial-gradient(ellipse 40% 60% at ${110 - t * 120}% 80%, rgba(61,151,255,.35), transparent 60%)` }} />
   );
 };
 
 /** White (or tinted) flash that decays, e.g. on a drop or a cut. */
-export const Flash: React.FC<{ at: number; length?: number; color?: string; strength?: number }> = ({ at, length = 10, color = "#fff", strength = 0.8 }) => {
+/** Soft accent glow on a hit. Capped low and tinted blue so it never glares (no white flashes). */
+export const Flash: React.FC<{ at: number; length?: number; color?: string; strength?: number }> = ({ at, length = 10, color = "rgba(61,151,255,1)", strength = 0.8 }) => {
   const f = useCurrentFrame();
-  const o = interpolate(f, [at, at + 1, at + length], [0, strength, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const peak = Math.min(strength, 1) * 0.14;
+  const o = interpolate(f, [at, at + 4, at + length + 8], [0, peak, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return o > 0 ? <AbsoluteFill style={{ background: color, opacity: o, pointerEvents: "none" }} /> : null;
 };
 
@@ -99,7 +101,7 @@ export const SpeedLines: React.FC<{ at: number; length?: number }> = ({ at, leng
   const t = interpolate(f, [at, at + length], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   if (t <= 0 || t >= 1) return null;
   return (
-    <AbsoluteFill style={{ pointerEvents: "none", opacity: Math.sin(t * Math.PI) * 0.6,
+    <AbsoluteFill style={{ pointerEvents: "none", opacity: Math.sin(t * Math.PI) * 0.18,
       background: "repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.22) 0deg 1.2deg, transparent 1.2deg 9deg)",
       maskImage: "radial-gradient(circle, transparent 25%, black 70%)", WebkitMaskImage: "radial-gradient(circle, transparent 25%, black 70%)" }} />
   );
@@ -110,10 +112,10 @@ export const Glitch: React.FC<{ at: number; length?: number; children: React.Rea
   const f = useCurrentFrame();
   const on = f >= at && f < at + length;
   if (!on) return <>{children}</>;
-  const k = noise2D("gl", f, 0) * 28;
+  const k = noise2D("gl", f, 0) * 8;  // mild jitter, no strobe
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{ transform: `translateX(${k}px)`, filter: "drop-shadow(-6px 0 0 rgba(255,0,90,.8)) drop-shadow(6px 0 0 rgba(0,220,255,.8))" }}>{children}</AbsoluteFill>
+      <AbsoluteFill style={{ transform: `translateX(${k}px)`, filter: "drop-shadow(-2px 0 0 rgba(255,0,90,.3)) drop-shadow(2px 0 0 rgba(0,220,255,.3))" }}>{children}</AbsoluteFill>
       <AbsoluteFill style={{ background: "repeating-linear-gradient(0deg, rgba(255,255,255,.08) 0 2px, transparent 2px 5px)", mixBlendMode: "overlay" }} />
     </AbsoluteFill>
   );

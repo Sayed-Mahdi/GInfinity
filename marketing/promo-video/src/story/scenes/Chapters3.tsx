@@ -250,7 +250,6 @@ export const Montage: React.FC = () => {
             : <Phone3D height={820 * u} pose={{ ry: dir * 16 * (1 - local), rx: 4 }}><ScreenShot src={src} /></Phone3D>}
         </div>
       </AbsoluteFill>
-      <AbsoluteFill style={{ background: "#fff", opacity: interpolate(f % BEAT, [0, 3], [0.22, 0], { extrapolateRight: "clamp" }), pointerEvents: "none" }} />
     </Stage>
   );
 };

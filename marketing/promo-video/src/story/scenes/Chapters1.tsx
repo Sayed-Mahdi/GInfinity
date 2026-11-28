@@ -74,8 +74,10 @@ export const OverviewCh: React.FC = () => {
 
 // ------------------------------------------------------------------ 02 Sync automatically
 // Click targets inside the laptop screen (1280×800 design px), shared by the UI and the cursor.
-const BANKS = [{ n: "Chase", x: 330, y: 300 }, { n: "Bank of America", x: 640, y: 300 }, { n: "Wells Fargo", x: 950, y: 300 }, { n: "Capital One", x: 330, y: 430 }, { n: "Citi", x: 640, y: 430 }, { n: "Discover", x: 950, y: 430 }];
-const TILE_W = 280, TILE_H = 104;
+// Tile centres sit inside the content area (x 230–1280, right of the 210px sidebar): 3 columns of 300px with 30px gaps.
+const TILE_W = 300, TILE_H = 104;
+const COLS = [250 + TILE_W / 2, 250 + TILE_W * 1.5 + 30, 250 + TILE_W * 2.5 + 60];
+const BANKS = [{ n: "Chase", x: COLS[0], y: 300 }, { n: "Bank of America", x: COLS[1], y: 300 }, { n: "Wells Fargo", x: COLS[2], y: 300 }, { n: "Capital One", x: COLS[0], y: 430 }, { n: "Citi", x: COLS[1], y: 430 }, { n: "Discover", x: COLS[2], y: 430 }];
 export const BANK_CLICK = 56;
 export const BANK_ROWS_START = 138;
 export const BankSync: React.FC = () => {
@@ -98,7 +100,7 @@ export const BankSync: React.FC = () => {
           <AppChrome active={list > 0.5 ? "Transactions" : "Accounts"} title={list > 0.5 ? "Transactions" : "Connect a bank"}>
             {/* step 1: bank picker */}
             <div style={{ position: "absolute", inset: 0, opacity: pick }}>
-              <div style={{ position: "absolute", left: 230, top: 100, width: 520, height: 52, borderRadius: 14, background: "rgba(130,170,230,.08)", display: "flex", alignItems: "center", gap: 12, padding: "0 18px", fontSize: 18, color: colors.muted }}>
+              <div style={{ position: "absolute", left: 250, top: 100, width: 520, height: 52, borderRadius: 14, background: "rgba(130,170,230,.08)", display: "flex", alignItems: "center", gap: 12, padding: "0 18px", fontSize: 18, color: colors.muted }}>
                 <Search size={20} />{typed("Chase", f, 10, 0.4) || "Search 12,000+ banks"}
               </div>
               <div style={{ position: "absolute", left: 790, top: 112 }}><Badge text="Secured by Plaid · read-only" tone="green" /></div>
@@ -144,7 +146,7 @@ export const BankSync: React.FC = () => {
                 );
               })}
             </div>
-            <Cursor keys={[{ f: 14, x: 1100, y: 700 }, { f: BANK_CLICK, x: chase.x - 40, y: chase.y - 10, click: true }, { f: BANK_CLICK + 30, x: 900, y: 650 }]} />
+            <Cursor keys={[{ f: 14, x: 1100, y: 700 }, { f: BANK_CLICK, x: chase.x + 20, y: chase.y - 6, click: true }, { f: BANK_CLICK + 30, x: 900, y: 650 }]} />
           </AppChrome>
         </Laptop3D>
       </div>
