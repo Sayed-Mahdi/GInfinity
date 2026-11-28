@@ -11,7 +11,9 @@ use anywhere. It's timed to the scenes in src/timing.ts:
 Needs numpy + soundfile (pip install numpy soundfile) and ffmpeg for MP3:
     python tools/make_sound.py
 Writes public/audio/music.mp3 and public/audio/sfx/*.mp3.
+    python tools/make_sound.py --story      # also the 2-minute story score (public/audio/story-music.mp3)
 """
+import json
 import shutil
 import subprocess
 from pathlib import Path
@@ -300,7 +302,119 @@ def write_mp3(path: Path, audio: np.ndarray) -> None:
         print("ffmpeg not found; wrote", wav, "(set the .wav names in src/sfx.ts / config.ts)")
 
 
+# ---------------------------------------------------------------- story extras
+def story_sfx() -> dict[str, np.ndarray]:
+    fx = {}
+    # notification "ding": two soft bell partials
+    t = t_axis(0.6)
+    ding = (np.sin(2 * np.pi * 1318.5 * t) + 0.5 * np.sin(2 * np.pi * 1975.5 * t)) * np.exp(-t * 9)
+    fx["notif"] = ding * adsr(len(t), 0.003, 0.05, 1, 0.05) * 0.5
+    # mouse click: tiny filtered tick + low thump
+    t = t_axis(0.08)
+    fx["click"] = (lp_fast(rng.standard_normal(len(t)), 5000) * np.exp(-t * 300) + np.sin(2 * np.pi * 180 * t) * np.exp(-t * 80) * 0.6) * 0.7
+    # glitch: bit-crushed noise bursts with stutter
+    t = t_axis(0.6)
+    g = rng.standard_normal(len(t)) * (np.sin(2 * np.pi * 22 * t) > 0) * np.exp(-t * 4)
+    g = np.round(g * 4) / 4 + np.sign(np.sin(2 * np.pi * 110 * t)) * 0.3 * np.exp(-t * 6)
+    fx["glitch"] = pan(lp_fast(g, 6000), 0) * 0.8
+    # camera shutter: two clicks + air
+    t = t_axis(0.25)
+    shut = lp_fast(rng.standard_normal(len(t)), 7000) * (np.exp(-t * 120) + 0.7 * np.exp(-np.maximum(0, t - 0.09) * 140) * (t > 0.09))
+    fx["camera"] = shut * 0.8
+    return {k: v / np.max(np.abs(v)) * 0.89 for k, v in fx.items()}
+
+
+DARK = [[45, 52, 57, 60, 64], [41, 48, 53, 57, 64], [38, 45, 50, 53, 57], [40, 47, 52, 56, 59]]   # Am(add9) F Dm E
+DARK_ROOTS = [33, 29, 26, 28]
+
+
+def story_music(plan_path: str) -> np.ndarray:
+    """2-minute score that follows voiceover/story.json scene timing."""
+    plan = json.loads(Path(plan_path).read_text(encoding="utf-8"))
+    fps, tr = plan["fps"], plan["transition"]
+    starts, frame = {}, 0
+    for name, length in plan["scenes"]:
+        starts[name] = frame / fps
+        frame += length - tr
+    length = frame / fps + tr / fps
+    reveal, overview, gai, themes, whyus, montage, outro = (starts[k] for k in ("reveal", "overview", "gai", "themes", "whyUs", "montage", "outro"))
+    track = np.zeros((int((length + 3) * SR), 2))
+    side = np.ones(len(track))
+
+    def beat_bar(start, dur, ci, energy=1.0, hats16=False):
+        for beat in range(4):
+            at_ = start + beat * BEAT
+            if at_ >= start + dur:
+                break
+            if beat in (0, 2) or (beat == 3 and int(start / BAR) % 2):
+                place(track, kick(), at_, energy)
+                i = int(at_ * SR)
+                duck = 1 - 0.45 * np.exp(-np.arange(int(0.3 * SR)) / (0.08 * SR))
+                side[i:i + len(duck)] = np.minimum(side[i:i + len(duck)], duck)
+            if beat == 2:
+                place(track, snare(), at_, 0.9 * energy)
+            for k in range(4 if hats16 else 2):
+                place(track, pan(hat(), 0.3), at_ + k * BEAT / (4 if hats16 else 2), (0.8 if k % 2 else 0.45) * energy)
+
+    # Act 1: tension. Low drone in A minor, clock-like ticks speeding up, then silence before the reveal.
+    t = 0.0
+    k = 0
+    while t < reveal - 0.4:
+        dur = min(BAR, reveal - 0.4 - t)
+        place(track, pad_chord(DARK[k % 4], dur + 0.6, 0.45) * 0.9, t)
+        place(track, sub(DARK_ROOTS[k % 4] + 12, dur), t, 0.7)
+        t += BAR
+        k += 1
+    tick_t, gap = 0.6, 0.5
+    while tick_t < reveal - 0.6:
+        place(track, pan(hat(), 0.5 if int(tick_t * 4) % 2 else -0.5), tick_t, 0.9)
+        tick_t += gap
+        gap = max(0.12, gap * 0.95)
+
+    # Act 2: hope. Bright progression, arp, beat from the overview, breakdown under G AI.
+    t, b = reveal, 0
+    while t < outro:
+        ci = b % 4
+        dur = min(BAR, outro - t)
+        in_break = gai <= t < themes
+        bright = 1.0 if t >= overview else 0.6
+        place(track, pad_chord(CHORDS[ci], dur + 0.7, 0.55 if in_break else bright), t)
+        if t >= reveal + 2:
+            for j in range(8):
+                at_ = t + j * BEAT / 2
+                if at_ < outro:
+                    place(track, pan(bell(CHORDS[ci][ARP[j]] + 12), 0.35 * np.sin(j)), at_, 0.5 if in_break else 0.75)
+        if t >= overview and not in_break:
+            place(track, sub(ROOTS[ci], dur), t)
+            beat_bar(t, dur, ci, 1.1 if t >= montage else 1.0, hats16=t >= whyus)
+        elif in_break:
+            for j in range(8):
+                place(track, pan(hat(), -0.3), t + j * BEAT / 2, 0.3)
+        t += BAR
+        b += 1
+    for j in range(16):                                  # snare roll into the finale
+        place(track, snare(), outro - 2.0 + j * 0.125, 0.15 + 0.5 * j / 16)
+    place(track, pad_chord([41, 53, 57, 60, 64, 67, 72], 6.5, 1.3) * 1.4, outro)
+    for j, n in enumerate([72, 76, 79, 84]):
+        place(track, pan(bell(n, 2.5), [-0.5, 0.5, -0.2, 0.3][j]), outro + j * 0.09, 0.9)
+    place(track, sub(29, 5.0), outro, 1.3)
+
+    track *= side[:, None] ** 0.8
+    track = reverb(track, 2.4, 0.3)[: int(length * SR)]
+    fade = np.ones(len(track))
+    fade[-int(2 * SR):] = np.linspace(1, 0, int(2 * SR))
+    fade[: int(0.05 * SR)] = np.linspace(0, 1, int(0.05 * SR))
+    track *= fade[:, None]
+    return track / np.max(np.abs(track)) * 0.89
+
+
 if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--story", nargs="?", const="voiceover/story.json", help="also make the 2-minute story score from this plan")
+    args = ap.parse_args()
     write_mp3(OUT / "music.mp3", music())
-    for name, audio in sfx().items():
+    for name, audio in {**sfx(), **story_sfx()}.items():
         write_mp3(OUT / "sfx" / f"{name}.mp3", audio)
+    if args.story:
+        write_mp3(OUT / "story-music.mp3", story_music(args.story))

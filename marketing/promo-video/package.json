@@ -8,12 +8,24 @@
     "render": "remotion render GInfinityPromo out/ginfinity-promo.mp4",
     "render:vertical": "remotion render GInfinityPromoVertical out/ginfinity-promo-vertical.mp4",
     "still": "remotion still GInfinityPromo out/poster.png --frame=1700",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "story": "remotion studio",
+    "render:story": "remotion render GInfinityStory out/ginfinity-story.mp4",
+    "render:story:vertical": "remotion render GInfinityStoryVertical out/ginfinity-story-vertical.mp4",
+    "render:story:4k": "remotion render GInfinityStory4K out/ginfinity-story-4k.mp4",
+    "render:story:prores": "remotion render GInfinityStory out/ginfinity-story.mov --codec=prores --prores-profile=4444",
+    "still:story": "remotion still GInfinityStory out/story-poster.png --frame=3450",
+    "audio": "python3 tools/make_sound.py --story",
+    "master": "bash tools/master.sh out/ginfinity-story.mp4",
+    "capture": "node tools/capture-screens.mjs"
   },
   "dependencies": {
     "@remotion/captions": "4.0.543",
     "@remotion/cli": "4.0.543",
     "@remotion/fonts": "4.0.543",
+    "@remotion/motion-blur": "4.0.543",
+    "@remotion/noise": "4.0.543",
+    "@remotion/paths": "4.0.543",
     "@remotion/transitions": "4.0.543",
     "lucide-react": "0.468.0",
     "react": "19.1.1",
@@ -22,6 +34,7 @@
   },
   "devDependencies": {
     "@types/react": "19.1.12",
+    "playwright": "1.49.1",
     "typescript": "5.8.3"
   }
 }

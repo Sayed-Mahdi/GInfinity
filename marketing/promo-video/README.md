@@ -1,4 +1,10 @@
-# GInfinity: 60-second product video
+# GInfinity: product videos
+
+> **New: the 2-minute story** (problem, every feature in action, why GInfinity, call to action).
+> See **[STORY.md](STORY.md)** for the storyboard and one-command workflow, and **[PROMPTS.md](PROMPTS.md)** for
+> ready prompts to customise it with Claude Code. One-time setup of every free tool: `bash tools/setup.sh`.
+
+## The 60-second promo
 
 A motion-graphics video of the GInfinity app, built with **[Remotion](https://www.remotion.dev)**:
 the video is React code, so every animation is exact, repeatable and easy to change.

@@ -1,0 +1,37 @@
+{
+  "_readme": "Single source of truth for the 2-minute story. Scene lengths are frames at 30 fps; scenes overlap by `transition` frames. Total must be 3600 (2:00). Each line = [scene, seconds after the scene starts, text]. Regenerate voice after editing: python tools/make_voiceover.py ~/kokoro --plan voiceover/story.json",
+  "fps": 30,
+  "transition": 15,
+  "scenes": [
+    ["coldOpen", 150], ["chaos", 240], ["reveal", 150], ["overview", 210], ["connectBank", 270],
+    ["importStatement", 195], ["budgetsGoals", 210], ["subscriptions", 210], ["splitBills", 270], ["receipts", 225],
+    ["reimbursements", 165], ["vault", 150], ["investments", 165], ["analytics", 150], ["gai", 240],
+    ["themes", 180], ["privacy", 150], ["whyUs", 240], ["montage", 135], ["outro", 180]
+  ],
+  "voice": "af_heart",
+  "speed": 1.0,
+  "out": "public/audio/story-voiceover.wav",
+  "captions": "public/story-captions.json",
+  "segments": "src/story/voiceSegments.ts",
+  "lines": [
+    ["coldOpen", 0.5, "Your money is everywhere."],
+    ["chaos", 0.4, "A bank app here. A spreadsheet there. Receipts in a drawer, subscriptions you forgot, and a group chat asking who paid for dinner."],
+    ["reveal", 0.9, "Meet GInfinity. All your money, in one clear view."],
+    ["overview", 0.5, "Every account, balance and transaction, together on one dashboard."],
+    ["connectBank", 0.4, "Connect your bank once. Transactions arrive on their own. Refunds lower your spending, and transfers are never counted twice."],
+    ["importStatement", 0.4, "Prefer statements? Drop in a CSV or PDF, and duplicates are caught for you."],
+    ["budgetsGoals", 0.4, "Set budgets that warn you before you overspend, and watch your goals fill up."],
+    ["subscriptions", 0.4, "GInfinity finds every subscription you pay for, and shows what it really costs each year."],
+    ["splitBills", 0.4, "Splitting a trip or a dinner? Add the bill, split it fairly, and see exactly who owes who."],
+    ["receipts", 0.4, "Snap a receipt. GInfinity reads the store, the date and the total, and links it to the right transaction."],
+    ["reimbursements", 0.3, "Track what work owes you, from claim to paid."],
+    ["vault", 0.3, "Keep warranties and documents safe, and find them in seconds."],
+    ["investments", 0.3, "Follow your investments, and your real profit, in one place."],
+    ["analytics", 0.3, "See where your money goes, month after month."],
+    ["gai", 0.4, "Got a question? Just ask G. Answers come straight from your own numbers."],
+    ["themes", 0.4, "Make it yours, on your laptop and your phone."],
+    ["privacy", 0.3, "Private by design. Export or delete your data anytime."],
+    ["whyUs", 0.4, "Most money apps do one thing. GInfinity brings budgets, bills, receipts, investments and AI together, in one app."],
+    ["outro", 0.6, "GInfinity. Your money, finally in one place. Join the free beta today."]
+  ]
+}
