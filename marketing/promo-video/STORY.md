@@ -1,110 +1,111 @@
 # GInfinity Story: the 2-minute video
 
-**Problem → solution → every feature in action → why GInfinity → call to action.**
-Compositions: `GInfinityStory` (16:9), `GInfinityStoryVertical` (9:16), `GInfinityStory4K` (3840×2160).
+**Hook → problem → turn → 8 chapters, each showing a feature working → proof → call to action.**
+Built on a **120 BPM grid**: 1 beat = 15 frames, 1 bar = 60 frames, and every scene starts on a downbeat.
+Compositions: `GInfinityStory` (16:9), `GInfinityStoryVertical` (9:16), `GInfinityStory4K`.
 
-## Quick start (all in VS Code's terminal, from `marketing/promo-video`)
+## Quick start (VS Code terminal, from `marketing/promo-video`)
 
-One-time setup: installs ffmpeg, the Node packages, Playwright, the Kokoro AI voice and the audio libraries. About 10 minutes.
+One-time setup of every free tool (ffmpeg, Node packages, Playwright, Kokoro voice, audio libraries):
 
 ```bash
 bash tools/setup.sh
 ```
 
-Optional: fresh screenshots from your own running app. It opens a browser; sign in, then press Enter in the terminal.
+Optional: sharp screenshots of your own app. Desktop pages are captured at 2×, phones at 3×.
 
 ```bash
 npm run capture
 ```
 
-Generate the voice, captions, music and sound effects for both videos:
+Generate the voice, captions, the energetic music and all sound effects:
 
 ```bash
 source ~/ginfinity-video-venv/bin/activate && bash tools/make_all.sh
 ```
 
-Preview and edit live. Open http://localhost:3000 and choose **GInfinityStory**:
+Preview at http://localhost:3000/GInfinityStory. The preview is low resolution on purpose; the export is sharp.
 
 ```bash
 npm run studio
 ```
 
-Render the 2-minute MP4 to `out/ginfinity-story.mp4`, then master the loudness for YouTube and Instagram (`out/ginfinity-story-master.mp4`):
+Final export at maximum quality (lossless frames, CRF 12, slow encode), then loudness mastering:
 
 ```bash
-npm run render:story && npm run master
+npm run render:story:max && npm run master
 ```
 
-Other outputs:
+The result is `out/ginfinity-story-master.mp4`. Other outputs:
 
 | Command | You get |
 |---|---|
-| `npm run render:story:vertical` | 9:16 for Reels, TikTok, Shorts |
-| `npm run render:story:4k` | 4K master for YouTube |
-| `npm run render:story:prores` | ProRes 4444 `.mov` for DaVinci Resolve or Premiere |
-| `npm run still:story` | Thumbnail or poster image |
+| `npm run render:story` | A faster everyday render |
+| `npm run render:story:vertical:max` | 9:16 for Reels, TikTok and Shorts |
+| `npm run render:story:4k` | 3840×2160 for YouTube |
+| `npm run render:story:prores` | ProRes 4444 for DaVinci Resolve |
 
-**For the final export**, set `story.motionBlur: true` in `src/config.ts`. This adds cinematic motion blur, and rendering is about 6 times slower.
+**Optional:** set `story.motionBlur: true` in `src/config.ts` for cinematic motion blur. Rendering is about 6 times slower.
 
-## Storyboard (2:00 at 30 fps)
+## Storyboard (2:00)
 
-| Time | Scene | What happens on screen | Voice |
+| Time | Scene | On screen | Music |
 |---|---|---|---|
-| 0:00 | Cold open | "Your money is *everywhere.*" | Your money is everywhere. |
-| 0:04 | Chaos | 14 notifications pile up (renewals, "who paid for dinner??", lost warranty, overspent). The camera shakes, then glitch, then black. | A bank app here… who paid for dinner. |
-| 0:12 | Reveal | Light rings, the ∞ draws, logo and tagline | Meet GInfinity… |
-| 0:16 | Overview | Dashboard swings in; balance cards count up | Every account, balance and transaction… |
-| 0:23 | Connect bank | Cursor searches "Chase" and clicks, a secure connect spinner, transactions drop in with **Refund**, **Not counted · transfer** and **Pending** tags | Connect your bank once… |
-| 0:31 | Import statement | A CSV is dragged and dropped, rows preview, 2 flagged as **duplicates**, then "Import 3 new rows" | Prefer statements?… |
-| 0:37 | Budgets & goals | Bars fill, Dining turns red with "Over by $30", goal rings fill | Set budgets that warn you… |
-| 0:44 | Subscriptions | Monthly charge dots line up into a pattern, three subscriptions detected, $353.64 a year, cancel steps | GInfinity finds every subscription… |
-| 0:50 | **Split bills** | "Dinner at Luigi's" $120 split 3 ways, Sam and Priya each owe $40, Sam settles up | Splitting a trip or a dinner?… |
-| 0:59 | **Smart receipts** | Phone camera scans a paper receipt (flash, scan line), store, date, total and category are read, then matched to the transaction | Snap a receipt… |
-| 1:06 | Reimbursements | Claim stepper goes from Submitted to Paid; amount owed counts down to $0 | Track what work owes you… |
-| 1:11 | Vault | 6 documents; typing "warranty" filters to the laptop warranty ("Expires in 214 days") | Keep warranties and documents safe… |
-| 1:15 | Investments | NVDA line chart draws, $720, +$119.40 (+19.88%), trades | Follow your investments… |
-| 1:20 | Analytics | Spending donut and monthly bars | See where your money goes… |
-| 1:25 | G AI | Two questions typed; G thinks, then answers with your numbers | Got a question? Just ask G… |
-| 1:32 | Themes | Cover-flow through the 4 designs | Make it yours… |
-| 1:38 | Privacy | Shield and three promises | Private by design… |
-| 1:42 | Why GInfinity | 9 tools tick in, then merge into "9 tools → 1 app" | Most money apps do one thing… |
-| 1:50 | Montage | 9 screens cut on the beat (120 BPM = a cut every 15 frames) | (music) |
-| 1:54 | Call to action | Logo, "Your money, finally in one place", **Join the free beta**, web address | GInfinity. Your money, finally in one place… |
+| 0:00 | **Hook** | A balance spins like a slot machine and freezes on "$ ? ? ?"; "Where did your money **go this month?**" | Filtered pulsing chords, soft kick |
+| 0:04 | **Problem** | 6 panels slam in on the beat: bank app, broken spreadsheet (#REF!), receipt pile, renewals, group chat "who paid??", card alert. Then a glitch and "6 APPS." / "0 ANSWERS." | Driving minor groove |
+| 0:12 | **Turn** | VHS rewind pulls the chaos into a point of light; ∞ draws; "What if it all lived in **one place?**" | Breakdown, riser, snare roll, one beat of silence |
+| 0:16 | **01 See everything** | **DROP**: flash, logo slam, 3D laptop with the dashboard, glowing stat cards counting up | **Drop 1**: full energy |
+| 0:24 | **02 Sync automatically** | Inside the laptop: search "Chase", the cursor clicks the tile, a secure-connect ring, then 6 transactions land on the beat (Refund / Not counted / Pending tags) | |
+| 0:34 | 02 Or import | A CSV is dragged onto the drop zone, 2 duplicates are struck out, click "Import", it turns green: "3 imported" | |
+| 0:40 | **03 Plan ahead** | Budget bars fill (Dining turns red), 3 goal rings, a warning toast slams in | |
+| 0:48 | **04 Find hidden costs** | **3D phone**: yearly total counts up, 4 subscriptions with logos, tap Netflix and a cancel sheet slides up; price chips orbit | |
+| 0:56 | **05 Share & split** | **Two phones**: tap "Add expense", type "Dinner at Luigi's" $120, split 3 ways. Sam's phone gets the notification; tap "Settle up", confetti, "All settled" | |
+| 1:06 | 05 Capture everything | **Phone camera**: brackets lock onto a receipt, shutter flash, scan beam, fields fly into a card, "Matched". Then the **laptop vault**: type "warranty", it filters and glows | |
+| 1:16 | **06 Track everything** | The camera pans across 3 cards: reimbursement steps to $0 owed, NVDA chart draws (+19.88%), spending donut and bars | |
+| 1:24 | **07 Just ask** | **Phone chat with G**: two questions typed, the thinking dots, answers with highlighted numbers | Breakdown (no drums) |
+| 1:32 | **08 Yours, everywhere** | Laptop switches through 4 designs every 2 beats, phone alongside | Groove returns |
+| 1:38 | Privacy | Pulsing shield, 3 promises on the beat | Build |
+| 1:42 | **Proof** | **DROP 2**: "NINE TOOLS." / "ONE APP." / "ZERO CHAOS.", 9 feature tiles fly in, merge into "∞ = GInfinity" | **Drop 2**: biggest |
+| 1:50 | Montage | 8 cuts, one per beat, alternating laptop and phone | |
+| 1:54 | **CTA** | Logo, "Your money, **finally in one place.**", pulsing **Join the free beta** button with a light sweep, web address | Final chord + hit |
 
-**Music** (`make_sound.py --story`) follows the story:
-1. Under the chaos: a tense A-minor drone and a ticking clock that speeds up.
-2. Silence, then a bloom at the reveal.
-3. The groove starts at the Overview.
-4. It breaks down under G AI.
-5. The beat returns at Themes, faster hi-hats come in at Why GInfinity, then a snare roll leads into the final chord.
-
-The music dips automatically under every voice line. All sound effects are tied to exact frames in `src/story/sfx.ts`.
+**Effects used:**
+- aurora backgrounds that pulse with the kick;
+- perspective grid, floating bokeh particles and film grain;
+- light leaks and flashes;
+- whip, zoom-punch and glitch transitions;
+- speed lines;
+- glass cards with animated glowing borders and shine sweeps;
+- 3D laptop and phones;
+- masked word reveals with highlight swipes, and beat slams;
+- confetti.
 
 ## Change things
 
 | You want to… | Edit |
 |---|---|
 | Change what the voice says, its timing or the voice | `voiceover/story.json`, then `bash tools/make_all.sh` |
-| Make a scene longer or shorter | the `scenes` lengths in `voiceover/story.json` (they must add up so the total is 3600 frames), then `make_all.sh` |
-| Change a feature demo | `src/story/scenes/Features1.tsx` or `Features2.tsx` |
-| Change the problem or the ending | `src/story/scenes/Act1.tsx` or `Act3.tsx` |
-| Change the mock UI style (cards, cursor, charts) | `src/story/ui.tsx` |
-| Change transitions | `INTO` in `src/story/StoryVideo.tsx` |
-| Change the sound effects or their timing | `src/story/sfx.ts` (when) and `tools/make_sound.py` (how they sound) |
-| Change text, web address, the button, volumes | `src/config.ts` |
+| Change scene lengths | `scenes` in `voiceover/story.json`. Keep each as `bars × 60 + 12` (the last one `bars × 60`) and the total at 60 bars; then `make_all.sh` |
+| Change a chapter | `src/story/scenes/Chapters1.tsx` (01–03), `Chapters2.tsx` (04–05), `Chapters3.tsx` (06–CTA), `Opening.tsx` (hook/problem/turn) |
+| Change the effects | `src/story/fx.tsx`; transitions in `src/story/transitions.tsx`; text animation in `src/story/type.tsx`; devices in `src/story/devices.tsx` |
+| Change when sounds play | `src/story/sfx.ts` |
+| Change how the music sounds | `tools/make_sound.py`: `story_music`, `MAJOR`, `LEAD` |
+| Use a licensed track instead | Save it as `public/audio/story-music.mp3` (pick one at **120 BPM** so the cuts land on its beat) |
+| Change volumes, text, captions, web address | `src/config.ts` |
 
-## Free pro tools to push it further (optional)
+**Coordinates:** every click and tap target is a named constant (for example `BANKS`, `IMPORT_BTN`, `ADD_BTN`) used by both the button and the cursor. Move a button by changing the constant, and the cursor follows.
+
+## Free pro tools (optional)
 
 | Tool | Use it for |
 |---|---|
-| **DaVinci Resolve** (free) | Colour grade the ProRes export, add film grain, final edit |
-| **Audacity** (free) | Record your own voiceover, then use Noise Reduction and Compressor |
-| **Pixabay Music / Sound Effects**, **Mixkit** | Free licensed tracks and SFX if you prefer a real recording; drop them in `public/audio/` |
-| **YouTube Audio Library** | Music cleared for YouTube |
-| **LottieFiles** (free) | Animated icons; add `@remotion/lottie` and use `<Lottie>` |
-| **WhisperX** (`bash tools/setup.sh --whisperx`) | Exact word timing for captions from any voice recording (see `tools/README.md`) |
+| **DaVinci Resolve** (free) | Grade the ProRes export, add film grain, final edit |
+| **Audacity** (free) | Record your own voiceover |
+| **Pixabay Music / YouTube Audio Library** | A licensed 120 BPM track if you prefer one |
+| **Mixkit / Pixabay SFX** | Extra sound effects; drop them in `public/audio/sfx/` with the same names |
+| **WhisperX** (`bash tools/setup.sh --whisperx`) | Exact word timing for captions from a human recording |
 
-## Honesty check before publishing
-- The data on screen is the test account plus illustrative demo values (for example, Sam and Priya, the receipt). That's normal for a product video, but don't present it as real customers.
-- During the free beta, real bank linking is limited (Plaid Trial, 10 connections). Avoid promising more than that in captions or posts.
+## Before publishing
+- Some on-screen data is demo data: Sam, Priya, the Trader Joe's receipt, the goals. Don't present them as real customers.
+- During the free beta, real bank linking is limited (Plaid Trial, 10 connections).
 - Remotion is free for individuals and companies with up to 3 employees: https://www.remotion.dev/license

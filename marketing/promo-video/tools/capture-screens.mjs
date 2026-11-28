@@ -50,9 +50,16 @@ for (const [style, mode] of THEMES) {
 await theme(page, "midnight-blue", "dark");
 
 console.log("Phone views:");
-const phone = await ctx.newPage();
-await phone.setViewportSize({ width: 390, height: 844 });
-for (const [name, path] of Object.entries(PHONE)) await shoot(phone, path, `phone-${name}`);
+// phones get their own context at 3× pixel density, so they stay sharp inside the 3D phone mockups
+const phoneCtx = await chromium.launchPersistentContext(".capture-profile-phone", { headless: false, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+const phonePage = phoneCtx.pages()[0] ?? (await phoneCtx.newPage());
+await phonePage.goto(APP);
+const rl2 = readline.createInterface({ input: process.stdin, output: process.stdout });
+await rl2.question("Sign in in the phone-sized window too if asked, then press Enter… ");
+rl2.close();
+await theme(phonePage, "midnight-blue", "dark");
+for (const [name, path] of Object.entries(PHONE)) await shoot(phonePage, path, `phone-${name}`);
 
+await phoneCtx.close();
 await ctx.close();
 console.log("\nDone. Restart `npm run studio` to see the new screenshots in the videos.");

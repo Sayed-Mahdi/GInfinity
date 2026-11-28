@@ -302,109 +302,193 @@ def write_mp3(path: Path, audio: np.ndarray) -> None:
         print("ffmpeg not found; wrote", wav, "(set the .wav names in src/sfx.ts / config.ts)")
 
 
-# ---------------------------------------------------------------- story extras
+# ---------------------------------------------------------------- story: energetic 120 BPM electronic pop
 def story_sfx() -> dict[str, np.ndarray]:
     fx = {}
-    # notification "ding": two soft bell partials
-    t = t_axis(0.6)
+    t = t_axis(0.6)   # notification "ding"
     ding = (np.sin(2 * np.pi * 1318.5 * t) + 0.5 * np.sin(2 * np.pi * 1975.5 * t)) * np.exp(-t * 9)
     fx["notif"] = ding * adsr(len(t), 0.003, 0.05, 1, 0.05) * 0.5
-    # mouse click: tiny filtered tick + low thump
-    t = t_axis(0.08)
-    fx["click"] = (lp_fast(rng.standard_normal(len(t)), 5000) * np.exp(-t * 300) + np.sin(2 * np.pi * 180 * t) * np.exp(-t * 80) * 0.6) * 0.7
-    # glitch: bit-crushed noise bursts with stutter
-    t = t_axis(0.6)
-    g = rng.standard_normal(len(t)) * (np.sin(2 * np.pi * 22 * t) > 0) * np.exp(-t * 4)
+    t = t_axis(0.08)  # mouse click / tap
+    fx["click"] = (lp_fast(rng.standard_normal(len(t)), 6000) * np.exp(-t * 300) + np.sin(2 * np.pi * 220 * t) * np.exp(-t * 80) * 0.6) * 0.7
+    t = t_axis(0.5)   # glitch stutter
+    g = rng.standard_normal(len(t)) * (np.sin(2 * np.pi * 24 * t) > 0) * np.exp(-t * 4)
     g = np.round(g * 4) / 4 + np.sign(np.sin(2 * np.pi * 110 * t)) * 0.3 * np.exp(-t * 6)
-    fx["glitch"] = pan(lp_fast(g, 6000), 0) * 0.8
-    # camera shutter: two clicks + air
-    t = t_axis(0.25)
-    shut = lp_fast(rng.standard_normal(len(t)), 7000) * (np.exp(-t * 120) + 0.7 * np.exp(-np.maximum(0, t - 0.09) * 140) * (t > 0.09))
-    fx["camera"] = shut * 0.8
+    fx["glitch"] = pan(lp_fast(g, 7000), 0) * 0.8
+    t = t_axis(0.25)  # camera shutter
+    fx["camera"] = lp_fast(rng.standard_normal(len(t)), 7000) * (np.exp(-t * 120) + 0.7 * np.exp(-np.maximum(0, t - 0.09) * 140) * (t > 0.09)) * 0.8
+    t = t_axis(1.4)   # hit: punchy kick + clap + bright crash, for drops
+    body = np.sin(2 * np.pi * np.cumsum(48 + 140 * np.exp(-t * 30)) / SR) * np.exp(-t * 5)
+    crash = hp_fast(rng.standard_normal(len(t)), 5000) * np.exp(-t * 3.5) * 0.35
+    layer = np.zeros(len(t))
+    cl = clap()
+    layer[: len(cl)] = cl
+    fx["hit"] = reverb(pan(np.tanh((body + crash) * 2.2) + layer * 0.8, 0), 1.2, 0.15)
+    t = t_axis(0.42)  # swoosh: fast bright transition whoosh
+    sweep = 800 + 7000 * np.sin(np.pi * t / 0.42) ** 2
+    w = lowpass(hp_fast(rng.standard_normal(len(t)), 400), sweep) * np.sin(np.pi * t / 0.42) ** 1.5
+    p = np.linspace(-0.9, 0.9, len(t))
+    fx["swoosh"] = np.stack([w * np.cos((p + 1) * np.pi / 4), w * np.sin((p + 1) * np.pi / 4)], axis=1)
+    succ = np.zeros((int(1.2 * SR), 2))  # success chime: quick C-E-G-C arpeggio
+    for k, n in enumerate([72, 76, 79, 84]):
+        place(succ, pan(bell(n, 0.9), [-0.4, 0.4, -0.2, 0.2][k]), k * 0.06, 1.0)
+    fx["success"] = reverb(succ, 1.0, 0.2)
     return {k: v / np.max(np.abs(v)) * 0.89 for k, v in fx.items()}
 
 
-DARK = [[45, 52, 57, 60, 64], [41, 48, 53, 57, 64], [38, 45, 50, 53, 57], [40, 47, 52, 56, 59]]   # Am(add9) F Dm E
-DARK_ROOTS = [33, 29, 26, 28]
+def clap() -> np.ndarray:
+    """Layered clap: three quick noise bursts, band-passed, with a short tail."""
+    t = t_axis(0.4)
+    env = sum(np.exp(-np.maximum(0, t - d) * 180) * (t >= d) for d in (0, 0.011, 0.022)) + np.exp(-t * 18) * 0.6
+    return lp_fast(hp_fast(rng.standard_normal(len(t)), 900), 4000) * env * 0.42
+
+
+def punch_kick() -> np.ndarray:
+    t = t_axis(0.5)
+    body = np.sin(2 * np.pi * np.cumsum(50 + 110 * np.exp(-t * 35)) / SR) * np.exp(-t * 6.5)
+    click = hp_fast(rng.standard_normal(len(t)), 3000) * np.exp(-t * 400) * 0.25
+    return np.tanh((body + click) * 2.4) * 0.6
+
+
+_saw_cache: dict = {}
+def supersaw(notes, dur: float, cutoff: float = 7000) -> np.ndarray:
+    """Wide, bright detuned-saw chord (cached: chords repeat)."""
+    key = (tuple(notes), round(dur, 3), cutoff)
+    if key in _saw_cache:
+        return _saw_cache[key]
+    t = t_axis(dur)
+    out = np.zeros((len(t), 2))
+    for n in notes:
+        for j, det in enumerate((-0.14, -0.07, 0.0, 0.07, 0.14)):
+            out += pan(saw(midi(n + det), t, harmonics=16), (j - 2) / 2.2)
+    out *= adsr(len(t), 0.008, 0.15, 0.8, 0.08)[:, None]
+    out = lp_fast(out, cutoff) * 0.05
+    _saw_cache[key] = out
+    return out
+
+
+def pluck(n: int, dur: float = 0.35) -> np.ndarray:
+    t = t_axis(dur)
+    x = saw(midi(n), t, harmonics=12) + 0.4 * np.sign(np.sin(2 * np.pi * midi(n) * t))
+    return lp_fast(x * np.exp(-t * 9), 5200) * adsr(len(t), 0.002, 0.05, 1, 0.04) * 0.2
+
+
+def bass_note(n: int, dur: float) -> np.ndarray:
+    t = t_axis(dur)
+    x = np.sin(2 * np.pi * midi(n) * t) + 0.35 * saw(midi(n + 12), t, harmonics=6)
+    return np.tanh(lp_fast(x, 900) * 1.6) * adsr(len(t), 0.004, 0.08, 0.7, 0.03) * 0.3
+
+
+MAJOR = [[60, 64, 67, 72], [59, 62, 67, 71], [57, 60, 64, 69], [57, 60, 65, 69]]   # C  G  Am F
+MAJOR_ROOTS = [36, 31, 33, 29]
+MINOR = [[57, 60, 64, 69], [57, 60, 65, 69], [57, 62, 65, 69], [56, 59, 64, 68]]   # Am F  Dm E
+MINOR_ROOTS = [33, 29, 26, 28]
+LEAD = [[76, 79, 81, 79, 76, 74, 72, 74], [74, 79, 83, 79, 74, 71, 74, 79], [76, 81, 84, 81, 76, 72, 76, 81], [77, 81, 84, 81, 77, 72, 77, 81]]
+LEAD_MASK = [1, 0, 1, 1, 0, 1, 1, 0]
 
 
 def story_music(plan_path: str) -> np.ndarray:
-    """2-minute score that follows voiceover/story.json scene timing."""
+    """2-minute energetic score that follows voiceover/story.json (scenes start on bar lines)."""
     plan = json.loads(Path(plan_path).read_text(encoding="utf-8"))
     fps, tr = plan["fps"], plan["transition"]
     starts, frame = {}, 0
     for name, length in plan["scenes"]:
         starts[name] = frame / fps
         frame += length - tr
-    length = frame / fps + tr / fps
-    reveal, overview, gai, themes, whyus, montage, outro = (starts[k] for k in ("reveal", "overview", "gai", "themes", "whyUs", "montage", "outro"))
-    track = np.zeros((int((length + 3) * SR), 2))
+    total = frame / fps + tr / fps
+    T = {k: starts[k] for k in starts}
+    track = np.zeros((int((total + 3) * SR), 2))
     side = np.ones(len(track))
 
-    def beat_bar(start, dur, ci, energy=1.0, hats16=False):
-        for beat in range(4):
-            at_ = start + beat * BEAT
-            if at_ >= start + dur:
-                break
-            if beat in (0, 2) or (beat == 3 and int(start / BAR) % 2):
-                place(track, kick(), at_, energy)
-                i = int(at_ * SR)
-                duck = 1 - 0.45 * np.exp(-np.arange(int(0.3 * SR)) / (0.08 * SR))
-                side[i:i + len(duck)] = np.minimum(side[i:i + len(duck)], duck)
-            if beat == 2:
-                place(track, snare(), at_, 0.9 * energy)
+    def kick_at(at_, gain=1.0):
+        place(track, punch_kick(), at_, gain)
+        i = int(at_ * SR)
+        duck = 1 - 0.62 * np.exp(-np.arange(int(0.36 * SR)) / (0.09 * SR))
+        side[i:i + len(duck)] = np.minimum(side[i:i + len(duck)], duck)
+
+    def drums(a, b, kick=True, clap_on=True, hats16=True, open_hats=True, gain=1.0):
+        t = a
+        while t < b - 1e-6:
+            if kick: kick_at(t, gain)
+            beat = int(round((t - a) / BEAT)) % 4
+            if clap_on and beat in (1, 3): place(track, pan(clap(), 0), t, 0.9 * gain)
+            if open_hats: place(track, pan(hat(open_=True), 0.25), t + BEAT / 2, 0.7 * gain)
             for k in range(4 if hats16 else 2):
-                place(track, pan(hat(), 0.3), at_ + k * BEAT / (4 if hats16 else 2), (0.8 if k % 2 else 0.45) * energy)
+                place(track, pan(hat(), -0.3 if k % 2 else 0.3), t + k * BEAT / (4 if hats16 else 2), (0.55 if k % 2 else 0.35) * gain)
+            t += BEAT
 
-    # Act 1: tension. Low drone in A minor, clock-like ticks speeding up, then silence before the reveal.
-    t = 0.0
-    k = 0
-    while t < reveal - 0.4:
-        dur = min(BAR, reveal - 0.4 - t)
-        place(track, pad_chord(DARK[k % 4], dur + 0.6, 0.45) * 0.9, t)
-        place(track, sub(DARK_ROOTS[k % 4] + 12, dur), t, 0.7)
-        t += BAR
-        k += 1
-    tick_t, gap = 0.6, 0.5
-    while tick_t < reveal - 0.6:
-        place(track, pan(hat(), 0.5 if int(tick_t * 4) % 2 else -0.5), tick_t, 0.9)
-        tick_t += gap
-        gap = max(0.12, gap * 0.95)
+    def harmony(a, b, chords, roots, cutoff=7000, bass=True, lead=False, lead_up=0, stab_gain=1.0):
+        t, bar = a, 0
+        while t < b - 1e-6:
+            ci = bar % 4
+            dur = min(BAR, b - t)
+            place(track, supersaw(chords[ci], round(dur, 3), cutoff), t, stab_gain)
+            if bass:
+                for k in range(8):                      # offbeat 8th bass = drive
+                    at_ = t + k * BEAT / 2
+                    if at_ < b and k % 2 == 1:
+                        place(track, bass_note(roots[ci] + 12, BEAT / 2 * 0.9), at_)
+                place(track, bass_note(roots[ci], BEAT * 0.9), t, 0.9)
+            if lead:
+                for k in range(8):
+                    at_ = t + k * BEAT / 2
+                    if at_ < b and LEAD_MASK[k]:
+                        place(track, pan(pluck(LEAD[ci][k] + lead_up), 0.2 * np.sin(k)), at_, 1.0)
+            t += BAR
+            bar += 1
 
-    # Act 2: hope. Bright progression, arp, beat from the overview, breakdown under G AI.
-    t, b = reveal, 0
-    while t < outro:
-        ci = b % 4
-        dur = min(BAR, outro - t)
-        in_break = gai <= t < themes
-        bright = 1.0 if t >= overview else 0.6
-        place(track, pad_chord(CHORDS[ci], dur + 0.7, 0.55 if in_break else bright), t)
-        if t >= reveal + 2:
-            for j in range(8):
-                at_ = t + j * BEAT / 2
-                if at_ < outro:
-                    place(track, pan(bell(CHORDS[ci][ARP[j]] + 12), 0.35 * np.sin(j)), at_, 0.5 if in_break else 0.75)
-        if t >= overview and not in_break:
-            place(track, sub(ROOTS[ci], dur), t)
-            beat_bar(t, dur, ci, 1.1 if t >= montage else 1.0, hats16=t >= whyus)
-        elif in_break:
-            for j in range(8):
-                place(track, pan(hat(), -0.3), t + j * BEAT / 2, 0.3)
-        t += BAR
-        b += 1
-    for j in range(16):                                  # snare roll into the finale
-        place(track, snare(), outro - 2.0 + j * 0.125, 0.15 + 0.5 * j / 16)
-    place(track, pad_chord([41, 53, 57, 60, 64, 67, 72], 6.5, 1.3) * 1.4, outro)
-    for j, n in enumerate([72, 76, 79, 84]):
-        place(track, pan(bell(n, 2.5), [-0.5, 0.5, -0.2, 0.3][j]), outro + j * 0.09, 0.9)
-    place(track, sub(29, 5.0), outro, 1.3)
+    def riser(a, b, gain=0.5):
+        n = int((b - a) * SR)
+        t = np.arange(n) / SR
+        prog = t / (b - a)
+        noise = lowpass(rng.standard_normal(n), 400 + 9000 * prog ** 2)
+        tone = np.sin(2 * np.pi * np.cumsum(200 + 1400 * prog ** 2) / SR) * 0.2
+        place(track, pan((noise + tone) * prog ** 2, 0), a, gain)
 
-    track *= side[:, None] ** 0.8
-    track = reverb(track, 2.4, 0.3)[: int(length * SR)]
+    def snare_roll(a, b):
+        steps = int((b - a) / (BEAT / 4))
+        for k in range(steps):
+            place(track, pan(clap(), 0), a + k * BEAT / 4, 0.12 + 0.6 * k / steps)
+
+    # 0:00 hook: filtered pulsing chords, light kick, riser
+    harmony(0, T["problem"], MINOR, MINOR_ROOTS, cutoff=1400, bass=False, stab_gain=0.9)
+    for k in range(int(T["problem"] / BEAT)):
+        kick_at(k * BEAT, 0.55)
+    riser(T["problem"] - 2, T["problem"], 0.35)
+    # 0:04 problem: driving minor groove
+    harmony(T["problem"], T["turn"], MINOR, MINOR_ROOTS, cutoff=3200)
+    drums(T["problem"], T["turn"] - BEAT, hats16=True, open_hats=False)
+    # 0:12 turn: breakdown, bright chords swell, roll + riser, one beat of silence before the drop
+    harmony(T["turn"], T["overview"] - BEAT, MAJOR, MAJOR_ROOTS, cutoff=2500, bass=False)
+    riser(T["turn"], T["overview"] - BEAT, 0.55)
+    snare_roll(T["overview"] - BAR, T["overview"] - BEAT)
+    # 0:16 DROP 1: full energy until the G AI breakdown
+    harmony(T["overview"], T["gai"], MAJOR, MAJOR_ROOTS, lead=True)
+    drums(T["overview"], T["gai"])
+    # 1:24 breakdown under G AI: chords + plucks, no drums
+    harmony(T["gai"], T["everywhere"], MAJOR, MAJOR_ROOTS, cutoff=2200, bass=False, lead=True, stab_gain=0.8)
+    riser(T["everywhere"] - 2, T["everywhere"], 0.4)
+    # 1:32 groove back (no lead) through privacy, building into drop 2
+    harmony(T["everywhere"], T["proof"], MAJOR, MAJOR_ROOTS)
+    drums(T["everywhere"], T["proof"] - BAR, open_hats=True)
+    snare_roll(T["proof"] - BAR, T["proof"] - BEAT)
+    riser(T["proof"] - BAR, T["proof"] - BEAT, 0.55)
+    # 1:42 DROP 2: everything + lead an octave up, through the montage
+    harmony(T["proof"], T["cta"], MAJOR, MAJOR_ROOTS, lead=True, lead_up=12)
+    drums(T["proof"], T["cta"], gain=1.08)
+    # 1:54 CTA: final chord + hit, ring out
+    place(track, supersaw([48, 60, 64, 67, 72, 76], 5.5, 6500) * 1.6, T["cta"])
+    place(track, bass_note(24, 3.0), T["cta"], 1.2)
+    kick_at(T["cta"], 1.2)
+    place(track, pan(clap(), 0), T["cta"], 1.0)
+    for j, n in enumerate([72, 76, 79, 84, 88]):
+        place(track, pan(bell(n, 2.4), [-0.5, 0.5, -0.2, 0.3, 0][j]), T["cta"] + j * 0.06, 0.8)
+
+    track *= side[:, None]
+    track = reverb(track, 1.2, 0.12)[: int(total * SR)]
     fade = np.ones(len(track))
-    fade[-int(2 * SR):] = np.linspace(1, 0, int(2 * SR))
-    fade[: int(0.05 * SR)] = np.linspace(0, 1, int(0.05 * SR))
+    fade[-int(2.5 * SR):] = np.linspace(1, 0, int(2.5 * SR))
     track *= fade[:, None]
+    track = np.tanh(track / np.max(np.abs(track)) * 1.6)   # glue + loudness
     return track / np.max(np.abs(track)) * 0.89
 
 

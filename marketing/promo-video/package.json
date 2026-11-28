@@ -17,7 +17,9 @@
     "still:story": "remotion still GInfinityStory out/story-poster.png --frame=3450",
     "audio": "python3 tools/make_sound.py --story",
     "master": "bash tools/master.sh out/ginfinity-story.mp4",
-    "capture": "node tools/capture-screens.mjs"
+    "capture": "node tools/capture-screens.mjs",
+    "render:story:max": "remotion render GInfinityStory out/ginfinity-story.mp4 --image-format=png --crf=12 --x264-preset=slow",
+    "render:story:vertical:max": "remotion render GInfinityStoryVertical out/ginfinity-story-vertical.mp4 --image-format=png --crf=12 --x264-preset=slow"
   },
   "dependencies": {
     "@remotion/captions": "4.0.543",

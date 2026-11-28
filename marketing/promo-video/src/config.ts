@@ -19,6 +19,8 @@ export const config = {
     music: "audio/story-music.mp3" as string | null,         // python tools/make_sound.py --story
     voiceover: "audio/story-voiceover.wav" as string | null, // python tools/make_voiceover.py ~/kokoro --plan voiceover/story.json
     captions: "story-captions.json" as string | null,        // written by the same command
+    captionsOn: true,                                        // word-by-word captions (great for muted autoplay on social)
+    musicVolume: 0.5,                                        // the story track is loud and bright; it still ducks under the voice
     motionBlur: false,                                       // true = cinematic motion blur (about 6× slower render; use for the final export)
   },
 

@@ -16,16 +16,16 @@ Then run `source ~/ginfinity-video-venv/bin/activate && bash tools/make_all.sh`.
 > Rewrite the `lines` in `voiceover/story.json` to sound more [premium / friendly / energetic]. Keep the same scenes and offsets, keep each line short enough to fit its scene at about 2.6 words per second, and keep the claims accurate to the app. Edit only that file.
 
 ### Make a scene longer and keep 2:00
-> In `voiceover/story.json`, make `splitBills` 60 frames longer and take 60 frames from `analytics`, so the total stays 3600. Edit only that file.
+> In `voiceover/story.json`, make `splitBills` one bar (60 frames) longer and `trackEverything` one bar shorter, so the total stays 3600 and every scene still starts on a bar line. Edit only that file.
 
 ### Polish one feature demo
-> In `src/story/scenes/Features2.tsx`, improve the `SplitBills` scene: [describe what you want, e.g. "show the group list first, then open Weekend trip"]. Keep the same duration (270 frames), reuse components from `src/story/ui.tsx`, and keep `SPLIT_CLICKS` matching the cursor clicks. Don't run renders.
+> In `src/story/scenes/Chapters2.tsx`, improve the `SplitBills` scene: [describe what you want]. Keep its length, use the named coordinate constants (`ADD_BTN`, `SAVE_BTN`, `SETTLE_BTN`) for both buttons and taps, keep `SPLIT_TAPS` in sync with the taps, and reuse `devices.tsx`, `mobile.tsx` and `fx.tsx`. Don't run renders.
 
 ### Add a new feature scene
-> Add a new story scene called `goals` (180 frames) after `budgetsGoals`: [describe it]. Create it in `src/story/scenes/Features1.tsx` using `StoryScene` and the `ui.tsx` components. Register it in `SCENE_COMPONENTS` in `src/story/StoryVideo.tsx`, add it to `scenes` in `voiceover/story.json` with a voice line, and shorten other scenes so the total stays 3600 frames. Don't run renders.
+> Add a new chapter scene called `goalsDeepDive` (2 bars = 132 frames) after `budgetsGoals`: [describe it]. Build it in `src/story/scenes/Chapters1.tsx` with `ChapterScene`, `GlowCard` and the 3D devices. Register it in `SCENE_COMPONENTS` and `INTO` in `src/story/StoryVideo.tsx`, add it plus a voice line to `voiceover/story.json`, and remove 2 bars elsewhere so the total stays 3600. Don't run renders.
 
 ### Change music mood
-> In `tools/make_sound.py`, make the story score [warmer / more cinematic / more upbeat]: [e.g. "use a slower 100 BPM feel and longer pad releases"]. Keep the section timing from `voiceover/story.json`. Edit only that file.
+> In `tools/make_sound.py`, change the story track (`story_music`): [e.g. "brighter lead melody", "heavier drop", "add a vocal-chop style pluck"]. Keep 120 BPM and the section timing from `voiceover/story.json`. Edit only that file.
 
 Then run `python tools/make_sound.py --story`.
 
