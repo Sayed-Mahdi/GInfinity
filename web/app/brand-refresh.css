@@ -102,3 +102,16 @@ body { font-family: var(--font-sans); font-feature-settings: "cv11", "ss01"; -we
 /* Low specificity on purpose: the other designs' own sizing still wins where it exists. */
 .dashboard-brand-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 37px; width: 37px; height: 37px; border-radius: 12px; overflow: hidden; background: var(--surface-soft); border: 1px solid var(--border); }
 .dashboard-brand-icon img { display: block; width: 74%; height: 74%; object-fit: contain; }
+
+/* ---------- Fix: Classic Silver overview metric cards ----------
+   The sparkline was never positioned for Classic Silver, so it sat in the flex row at 193px
+   and squeezed the figures to 0px. Give it the same placement the other designs use. */
+:root:root[data-appearance="classic-silver"] .silver-metric { position: relative; min-width: 0; overflow: hidden; }
+:root:root[data-appearance="classic-silver"] .silver-metric > svg,
+:root:root[data-appearance="classic-silver"] .midnight-mini-spark-v21 {
+  position: absolute; top: 12px; right: 10px; width: 108px; height: 48px; max-width: 34%;
+  overflow: visible; pointer-events: none; color: var(--positive);
+}
+:root:root[data-appearance="classic-silver"] .midnight-mini-spark-v21 .sparkline-stroke { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+:root:root[data-appearance="classic-silver"] .midnight-metric-content { flex: 1 1 auto; min-width: 0; }
+:root:root[data-appearance="classic-silver"] .silver-metric strong { white-space: nowrap; word-break: normal; overflow-wrap: normal; font-variant-numeric: tabular-nums; }

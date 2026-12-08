@@ -1,5 +1,5 @@
 /* StalkMoney V2.14 — clean Overview; preserve data and internal scrolling.
-   Desktop compact presentation is isolated to Midnight Blue appearance.
+   Desktop compact presentation applies to every appearance (was Midnight Blue only), so all designs share one Overview layout.
    Short/narrow windows retain ordinary page scrolling for accessibility. */
 .app-shell.gi-overview-page .gi-overview-topbar {
   height:54px;
@@ -15,139 +15,139 @@
   }
 }
 @media (min-width:1100px) and (min-height:730px) {
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-overview {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-overview {
     gap:clamp(8px,1.05vh,12px);
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-overview-heading {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-overview-heading {
     min-height:clamp(53px,7.4vh,69px);
     margin:0;
     row-gap:6px;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-overview-heading h1 {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-overview-heading h1 {
     font-size:clamp(30px,2.55vw,40px);
     line-height:1.06;
     margin:0 0 4px;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-overview-heading p {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-overview-heading p {
     font-size:12px;
     line-height:1.3;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-metrics {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-metrics {
     gap:11px;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-metric {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-metric {
     min-height:clamp(100px,14.3vh,129px);
     padding:clamp(10px,1.45vh,14px) 13px;
     gap:11px;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-metric .metric-icon {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-metric .metric-icon {
     width:36px;height:36px;flex-basis:36px;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-metric .metric-caption {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-metric .metric-caption {
     margin:0 0 5px;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-metric strong {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-metric strong {
     font-size:clamp(19px,1.65vw,25px);
     margin:0 0 3px;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-metric .midnight-trend-badge,
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .midnight-cash-status {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-metric .midnight-trend-badge,
+  :root:is([data-appearance]) .app-shell.gi-overview-page .midnight-cash-status {
     margin-top:6px;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-primary-grid,
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-secondary-grid {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-primary-grid,
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-secondary-grid {
     gap:12px;
     min-height:0;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-primary-grid {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-primary-grid {
     height:clamp(235px,33vh,298px);
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-secondary-grid {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-secondary-grid {
     height:clamp(165px,22.5vh,215px);
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-primary-grid .panel,
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-secondary-grid .panel {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-primary-grid .panel,
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-secondary-grid .panel {
     padding:clamp(10px,1.4vh,15px) 16px;
     min-height:0;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-primary-grid .panel-header,
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-secondary-grid .panel-header {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-primary-grid .panel-header,
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-secondary-grid .panel-header {
     margin-bottom:7px;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-trend-panel {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-trend-panel {
     min-height:0;
     overflow:hidden;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .spending-main-value {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .spending-main-value {
     padding:0 0 3px;
     gap:9px;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .spending-main-value strong {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .spending-main-value strong {
     font-size:clamp(20px,2vw,25px);
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .spending-svg {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .spending-svg {
     height:clamp(127px,21vh,204px);
     max-height:none;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-insights-panel {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-insights-panel {
     min-height:0;
     overflow-y:auto;
     overscroll-behavior:contain;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .overview-insight-item {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .overview-insight-item {
     padding:6px 7px;
     gap:8px;
     margin-bottom:4px;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .overview-insight-icon {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .overview-insight-icon {
     width:32px;height:32px;flex-basis:32px;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .overview-insight-item strong {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .overview-insight-item strong {
     font-size:11px;
     line-height:1.25;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .overview-insight-item p {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .overview-insight-item p {
     margin:2px 0 0;
     line-height:1.25;
     font-size:10px;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .insight-chips {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .insight-chips {
     margin-top:4px;
     gap:3px;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .insight-chip {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .insight-chip {
     padding:2px 6px;
     font-size:9px;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .insight-disclaimer {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .insight-disclaimer {
     margin:4px 0 0;
     padding:0;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-transactions-panel,
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-accounts-panel {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-transactions-panel,
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-accounts-panel {
     min-height:0;
     display:flex;
     flex-direction:column;
     overflow:hidden;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-recent-list,
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-account-list {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-recent-list,
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-account-list {
     min-height:0;
     flex:1 1 auto;
     overflow-y:auto;
     overscroll-behavior:contain;
     scrollbar-width:thin;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-recent-list .recent-row,
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-account-list .account-mini {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-recent-list .recent-row,
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-account-list .account-mini {
     min-height:42px;
     padding:5px 6px;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .account-note {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .account-note {
     margin:6px 0 0;
     font-size:10px;
   }
-  :root[data-appearance="midnight-blue"] .app-shell.gi-overview-page .silver-bottom-link {
+  :root:is([data-appearance]) .app-shell.gi-overview-page .silver-bottom-link {
     padding:6px 0 0;
     font-size:11px;
     gap:6px;
