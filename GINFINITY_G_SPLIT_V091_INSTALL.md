@@ -1,4 +1,4 @@
-# GInfinity v0.9.1 — G Split (Split Bills)
+# StalkMoney v0.9.1 — G Split (Split Bills)
 
 **Base:** v0.9.0 Intelligent Finance AI, after installing and testing the previous ZIP. This is an **overlay ZIP**, not a complete standalone repository. It preserves your G Voice Mode, AI receipt engine and black/silver layout, and adds a compact sidebar shortcut for Split Bills. G Couples is **not** included.
 
@@ -10,7 +10,7 @@
 - **Settle up:** suggests member-to-member repayments from net group balances. Record **Mark paid only if payment really happened**, or undo a recorded repayment. Overpayments are rejected on the backend.
 - **Saved Smart Receipts:** select a previously saved receipt when adding a group expense, or click **Split** next to one in the receipt list. An expense linked to a receipt must match that receipt's total; a second use of the same receipt within one group is prevented. If following a Split link with no groups yet, create a group first and then select the receipt in the expense form.
 - **Editing/removal:** delete incorrect split expenses when no repayments are recorded. Repayments must be removed first if any exist. Empty groups can be deleted.
-- **Separate ledger:** G Split is its own bookkeeping tool. It does **not** create or change a bank transaction, make payments, message/invite participants, or access their GInfinity accounts.
+- **Separate ledger:** G Split is its own bookkeeping tool. It does **not** create or change a bank transaction, make payments, message/invite participants, or access their StalkMoney accounts.
 - **Privacy:** all G Split API operations are scoped to the signed-in user's own groups; receiving/sending money is only a record of payment you mark manually.
 
 ## One-time setup (WSL / VS Code)
@@ -110,4 +110,4 @@ Use Git to commit only the actual update files, and tag it `ginfinity-g-split-v0
 
 ## Important limitations
 
-This is a local-development GInfinity prototype and not a production-ready payment platform. It **does not** send requests to friends, link two accounts, automatically move money, split line-items from the receipt, or import Split entries into the main transaction ledger. Shared-member names live inside the group owner's private account. Multi-device sync and real user invitations are deliberately deferred. Do not confuse recorded repayments with actual transfers.
+This is a local-development StalkMoney prototype and not a production-ready payment platform. It **does not** send requests to friends, link two accounts, automatically move money, split line-items from the receipt, or import Split entries into the main transaction ledger. Shared-member names live inside the group owner's private account. Multi-device sync and real user invitations are deliberately deferred. Do not confuse recorded repayments with actual transfers.

@@ -1,4 +1,4 @@
-# GInfinity v0.10.7 — Import Statements Quick Actions
+# StalkMoney v0.10.7 — Import Statements Quick Actions
 
 Frontend-only UI update. Keeps the existing `/imports` route, account selection, CSV parsing backend, signed amount choice, preview verification, duplicate and suspect-transfer protection, category edits, explicit selection, and commit endpoint.
 

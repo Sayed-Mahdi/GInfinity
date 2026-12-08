@@ -1,4 +1,4 @@
-# GInfinity v0.11.5 — Goals Compact Redesign
+# StalkMoney v0.11.5 — Goals Compact Redesign
 
 Frontend-only replacement of the Goals page. Reuses the existing authenticated Goals endpoints and PostgreSQL tables. **No migrations, backend changes or bank transfers.** Does not replace G Split, Budgets, Accounts, Investments, Subscriptions, G AI, or the global stylesheet.
 

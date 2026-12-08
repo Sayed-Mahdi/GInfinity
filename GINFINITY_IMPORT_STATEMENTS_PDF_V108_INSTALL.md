@@ -1,4 +1,4 @@
-# GInfinity v0.10.8 - Centered Import Statements + PDF support
+# StalkMoney v0.10.8 - Centered Import Statements + PDF support
 
 ## Changes
 
@@ -27,7 +27,7 @@ cp web/app/imports/page.tsx "$BACKUP/page.tsx"
 cp web/app/imports/imports.module.css "$BACKUP/imports.module.css"
 ```
 
-2. Install the PDF text-processing dependency in your **GInfinity virtual environment** (PyMuPDF; no external network requests for statement contents):
+2. Install the PDF text-processing dependency in your **StalkMoney virtual environment** (PyMuPDF; no external network requests for statement contents):
 
 ```bash
 source .venv/bin/activate

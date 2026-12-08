@@ -1,4 +1,4 @@
-"""GInfinity Accounts v0.10.3 offline integration tests; isolated SQLite, no live database."""
+"""StalkMoney Accounts v0.10.3 offline integration tests; isolated SQLite, no live database."""
 from datetime import date
 from decimal import Decimal
 from pathlib import Path

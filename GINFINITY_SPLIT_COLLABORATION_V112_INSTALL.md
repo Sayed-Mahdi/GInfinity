@@ -1,6 +1,6 @@
-# GInfinity v0.11.2 — G Split Collaboration
+# StalkMoney v0.11.2 — G Split Collaboration
 
-**Requires** the G Split v0.10.9 update and database revision `20261022_0015` (Subscriptions v0.11.0), as well as the existing GInfinity multi-user authentication.
+**Requires** the G Split v0.10.9 update and database revision `20261022_0015` (Subscriptions v0.11.0), as well as the existing StalkMoney multi-user authentication.
 
 ## What's included
 - **Fixed Groups list** with internal scrolling and optional search. Choosing a group updates the People list below it.
@@ -58,7 +58,7 @@ python scripts/test_split_compact_v109.py
 ```
 
 ## 4. Browser smoke test
-Check existing servers before launching duplicates. Open `http://localhost:3000/g-suite/split`; confirm Groups and People scroll *independently*. Click a member to see details; switching groups updates the People list. In Inbox, send a **fictional test message** with an invited second GInfinity account; verify receipt and the unread badge, then try access from a third uninvited account (must be denied). Check the existing expense/receipt/edit/settle/activity controls. Do not record real settlements unless money changed hands.
+Check existing servers before launching duplicates. Open `http://localhost:3000/g-suite/split`; confirm Groups and People scroll *independently*. Click a member to see details; switching groups updates the People list. In Inbox, send a **fictional test message** with an invited second StalkMoney account; verify receipt and the unread badge, then try access from a third uninvited account (must be denied). Check the existing expense/receipt/edit/settle/activity controls. Do not record real settlements unless money changed hands.
 
 **Limitations:** Messages are text-only; no attachments, typing indicator, live WebSocket transport, email/push alerts or encryption end-to-end. Notifications are in-app through polling. Before using real private conversations in a public deployment, review production authorization, abuse protection, data retention, backups and encryption policies. The previously reported v0.10.5 Transactions runtime error is outside this patch and should be validated separately.
 

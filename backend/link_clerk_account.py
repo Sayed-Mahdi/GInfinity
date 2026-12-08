@@ -32,13 +32,13 @@ def main():
             raise SystemExit('Local user is already linked to Clerk; no changes made.')
         if db.scalar(select(User.id).where(User.clerk_user_id == clerk_id)):
             raise SystemExit('That Clerk ID is already linked to another user; no changes made.')
-        print(f'Link Clerk identity {clerk_id} to EXISTING local GInfinity user #{user.id} ({user.email})?')
+        print(f'Link Clerk identity {clerk_id} to EXISTING local StalkMoney user #{user.id} ({user.email})?')
         print('The financial data remains with its existing owner; no other data is moved.')
         if input('Type LINK to confirm: ').strip() != 'LINK':
             raise SystemExit('Cancelled.')
         user.clerk_user_id = clerk_id
         db.commit()
-        print('Linked. Refresh the GInfinity browser tab.')
+        print('Linked. Refresh the StalkMoney browser tab.')
 
 
 if __name__ == '__main__':

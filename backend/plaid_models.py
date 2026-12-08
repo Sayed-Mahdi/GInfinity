@@ -1,9 +1,9 @@
-"""Sandbox-only Plaid data is isolated from GInfinity's manual ledger."""
+"""Sandbox-only Plaid data is isolated from StalkMoney's manual ledger."""
 from datetime import datetime, timezone
 from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, Numeric, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
-# Reuse GInfinity V2's SQLAlchemy metadata so users.id can be resolved.
+# Reuse StalkMoney V2's SQLAlchemy metadata so users.id can be resolved.
 from backend.models import Base as PlaidBase
 
 class PlaidItem(PlaidBase):

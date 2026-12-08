@@ -1,4 +1,4 @@
-# GInfinity v0.9.1 — G Split navigation fix
+# StalkMoney v0.9.1 — G Split navigation fix
 
 This **two-file overlay** fixes G Split's integration with the existing G Suite home page. It does not change any database tables, APIs, G AI, Voice Mode, or the black-and-silver layout.
 

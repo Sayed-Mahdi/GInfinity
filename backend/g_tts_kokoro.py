@@ -1,4 +1,4 @@
-"""Optional authenticated local neural speech endpoint for GInfinity.
+"""Optional authenticated local neural speech endpoint for StalkMoney.
 
 Requires explicitly enabled Kokoro-ONNX with local model files. The feature
 is disabled by default, and does not use a cloud TTS endpoint.

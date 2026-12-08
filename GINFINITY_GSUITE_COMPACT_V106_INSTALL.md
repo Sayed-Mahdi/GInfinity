@@ -1,4 +1,4 @@
-# GInfinity v0.10.6 — Compact G Suite
+# StalkMoney v0.10.6 — Compact G Suite
 
 This is a small, frontend-only visual update to the **G Suite hub**, using the approved compact black-and-silver design. It does not change G Suite modules, finances, authentication, backend APIs, PostgreSQL, G AI, or Voice Mode.
 

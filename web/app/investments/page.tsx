@@ -292,7 +292,7 @@ export default function InvestmentsPage() {
       </section>
     </div>
 
-    <p className={s.disclaimer}><ShieldCheck size={15}/> Holdings and trades are manually recorded. When enabled, market quotes update portfolio valuations without overwriting saved manual prices. Quote freshness depends on the provider. GInfinity never places brokerage orders or moves money.</p>
+    <p className={s.disclaimer}><ShieldCheck size={15}/> Holdings and trades are manually recorded. When enabled, market quotes update portfolio valuations without overwriting saved manual prices. Quote freshness depends on the provider. StalkMoney never places brokerage orders or moves money.</p>
 
     {dialog && <div className={s.overlay} onMouseDown={e => { if (e.target === e.currentTarget) closeDialog(); }}>
       <div className={s.modal} role="dialog" aria-modal="true" aria-label={dialog === "asset" ? "Add asset" : dialog === "trade" ? "Record trade" : dialog === "price" ? "Update price" : "Connect brokerage"}>
@@ -300,7 +300,7 @@ export default function InvestmentsPage() {
         {error && <div role="alert" className={s.error}>{error}</div>}
         {dialog === "connect" ? <div className={s.connectInfo}>
           <Landmark size={25}/><strong>Brokerage linking is coming later</strong>
-          <p>GInfinity currently supports manual holdings and buy/sell records. The separate market-prices integration can update valuations, but it does not connect a brokerage, import trades, or place orders.</p>
+          <p>StalkMoney currently supports manual holdings and buy/sell records. The separate market-prices integration can update valuations, but it does not connect a brokerage, import trades, or place orders.</p>
           <button className={s.primaryButton} type="button" onClick={() => { setDialog("asset"); setError(""); }}><Plus size={15}/> Add Asset Manually</button>
         </div>
         : dialog === "asset" ? <form className={s.form} onSubmit={createAsset}>

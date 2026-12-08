@@ -1,4 +1,4 @@
-# GInfinity v0.8.1 — local voice speed fix
+# StalkMoney v0.8.1 — local voice speed fix
 
 Your voice endpoint currently defaults to Whisper Large V3 Turbo **on CPU**. Even though the model is installed, transcription can take a long time.
 

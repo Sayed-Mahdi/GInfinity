@@ -227,7 +227,7 @@
 @media(max-width:450px){.left{display:flex}.groupList{height:170px;max-height:170px}.peopleScroll{height:150px}.chatTitle{flex-wrap:wrap}.chatBubble{max-width:92%}}
 
 
-/* GInfinity V2.25 — separate personal alerts from immutable group activity. */
+/* StalkMoney V2.25 — separate personal alerts from immutable group activity. */
 .activityNotificationScroll{height:clamp(155px,25vh,235px);max-height:235px;min-height:155px;overflow-y:auto;padding-right:3px}
 .activityCaughtUp{flex:1;min-height:144px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:var(--muted);font-size:11px;padding:16px}
 .activityCaughtUp strong{font-size:13px;color:var(--text)}
@@ -242,7 +242,7 @@
 @media(max-width:580px){.activityAuditDetails summary>span{display:none}.activityNotificationScroll{height:195px}}
 
 
-/* GInfinity V2.25.1 — dismissible notices in a single Activity workspace. */
+/* StalkMoney V2.25.1 — dismissible notices in a single Activity workspace. */
 .successMessage{flex:1;min-width:0}
 .successClose{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;margin-left:auto;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;transition:background .15s ease,color .15s ease}
 .successClose:hover{background:var(--surface-soft);color:var(--text)}

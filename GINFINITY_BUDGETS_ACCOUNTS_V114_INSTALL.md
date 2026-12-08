@@ -1,9 +1,9 @@
-# GInfinity Budgets v0.11.4 — Spending Accounts
+# StalkMoney Budgets v0.11.4 — Spending Accounts
 
 ## What changes
 
 - Compact Spending Accounts chips, Add Account and Manage dialogs replace the large Bank Connect banner.
-- Add Account: include an existing GInfinity account, create a real manual checking/savings/cash account, or see the honest bank-linking status.
+- Add Account: include an existing StalkMoney account, create a real manual checking/savings/cash account, or see the honest bank-linking status.
 - Manage: include all or choose specific accounts, include/exclude unassigned transactions, and set 70/80/90% warning level.
 - Account selection and warning settings are saved **per authenticated user in PostgreSQL** and used by the **backend** to recalculate monthly budget totals. The default (`all`) keeps existing totals unchanged, including unassigned transactions, until preferences are changed.
 - Existing category budgets and financial ledger are not rewritten. The summary label is now **Monthly Budget** rather than Total Allocated.

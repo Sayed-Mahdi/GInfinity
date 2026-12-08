@@ -1,5 +1,5 @@
 /* GINFINITY_NEW_THEME_LAYOUT_COMPAT_V1 */
-/* GInfinity 2.0 / Midnight Blue. All overrides are opt-in via data-appearance.
+/* StalkMoney 2.0 / Midnight Blue. All overrides are opt-in via data-appearance.
    Classic Silver continues to use the original, unmodified globals.css. */
 :root:is([data-appearance="midnight-blue"],[data-appearance="carbon-signal"],[data-appearance="cobalt-pop"])[data-theme="dark"] {
   --bg: #070b12;
@@ -327,7 +327,7 @@
 }
 
 
-/* GInfinity V2.1 — realistic, smooth electric sparklines; never invented data points. */
+/* StalkMoney V2.1 — realistic, smooth electric sparklines; never invented data points. */
 :root:is([data-appearance="midnight-blue"],[data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .midnight-mini-spark-v21 {
   position:absolute; top:12px;right:10px;width:108px;height:48px;max-width:34%;
   overflow:visible;color:var(--positive); opacity:1;pointer-events:none;
@@ -386,7 +386,7 @@
 }
 
 
-/* GInfinity V2.2 — PULSE: a high-definition activity trace from saved records. */
+/* StalkMoney V2.2 — PULSE: a high-definition activity trace from saved records. */
 :root:is([data-appearance="midnight-blue"],[data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .midnight-mini-spark-v22 {
   display:block; position:absolute; right:12px; top:8px; z-index:0;
   width:clamp(122px,10vw,168px);height:80px;max-width:43%;
@@ -474,7 +474,7 @@
   :root:is([data-appearance="midnight-blue"],[data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .financial-identity--pictogram {transition:none;}
 }
 
-/* GInfinity V2.3 — Option 1: Subtle Curve (Clean).
+/* StalkMoney V2.3 — Option 1: Subtle Curve (Clean).
    Restrained, decorative accents placed strictly in the upper-right margin.
    These shapes are intentionally not represented as measured financial trends. */
 :root:is([data-appearance="midnight-blue"],[data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .midnight-mini-spark-v23 {
@@ -576,7 +576,7 @@
   :root:is([data-appearance="midnight-blue"],[data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .financial-identity--illustrative {transition:none;}
 }
 
-/* GInfinity V2.5 — MINIMALIST EDITION.
+/* StalkMoney V2.5 — MINIMALIST EDITION.
    No 3D stickers, illustrated category PNGs, glowing icon plates, or candy tones.
    Preserves authentic merchant/bank logos, V2.3 curves and Classic Silver. */
 :root:is([data-appearance="midnight-blue"],[data-appearance="carbon-signal"],[data-appearance="cobalt-pop"]) .silver-metric .metric-icon,

@@ -1,4 +1,4 @@
-# GInfinity v0.9.5 — G Reimbursements
+# StalkMoney v0.9.5 — G Reimbursements
 
 **Base:** v0.9.4 (`ginfinity-receipt-vault-v094-20261020`, commit `e726e21`)
 

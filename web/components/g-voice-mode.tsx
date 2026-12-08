@@ -6,7 +6,7 @@ import { request } from "@/lib/api";
 
 // Local turn-by-turn voice conversation. Browser VAD controls short recordings;
 // audio is sent to the authenticated, local FastAPI Whisper endpoint and is not
-// persisted by GInfinity. Responses use the browser's built-in speech synthesis.
+// persisted by StalkMoney. Responses use the browser's built-in speech synthesis.
 type VoicePhase = "permission" | "listening" | "hearing" | "transcribing" | "thinking" | "speaking" | "muted" | "error";
 type VoiceProps = {
   onClose: () => void;

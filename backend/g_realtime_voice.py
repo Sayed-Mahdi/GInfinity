@@ -1,4 +1,4 @@
-"""GInfinity v0.12.1: authenticated, opt-in OpenAI Realtime WebRTC SDP broker.
+"""StalkMoney v0.12.1: authenticated, opt-in OpenAI Realtime WebRTC SDP broker.
 
 Provider API keys stay server-side. This module never reads financial tables or
 stores microphone audio; financial lookups go through the existing authenticated
@@ -56,7 +56,7 @@ def _session_config() -> dict:
         "model": _model(),
         "output_modalities": ["audio"],
         "instructions": (
-            "You are G, GInfinity's friendly personal finance assistant. Speak naturally, like a helpful, "
+            "You are G, StalkMoney's friendly personal finance assistant. Speak naturally, like a helpful, "
             "attentive person, not an automated menu. Usually answer in 1-3 short sentences. "
             "Let the person finish and respond gracefully to interruptions. "
             "For ANY question about this user's balances, accounts, budgets, spending, subscriptions, "
@@ -84,7 +84,7 @@ def _session_config() -> dict:
             "type": "function",
             "name": "ask_g_finances",
             "description": (
-                "Read the signed-in user's GInfinity financial records via the existing G AI engine. "
+                "Read the signed-in user's StalkMoney financial records via the existing G AI engine. "
                 "Use for every account-specific or financial-history query. Read-only."
             ),
             "parameters": {
@@ -123,7 +123,7 @@ def realtime_voice_status(user: CurrentUser):
         "model": _model() if _configured() else None,
         "provider": "OpenAI" if _configured() else "local",
         "note": (
-            "Cloud voice sends microphone audio to OpenAI. Account questions send the GInfinity AI answer "
+            "Cloud voice sends microphone audio to OpenAI. Account questions send the StalkMoney AI answer "
             "to the voice service. Choose Start Cloud Voice to consent."
             if _configured() else
             "Cloud voice is not configured. Local Whisper conversation remains available."

@@ -85,4 +85,4 @@ def production_problems() -> list[str]:
 def check_production_ready() -> None:
     problems = production_problems()
     if problems:
-        raise RuntimeError('GInfinity production configuration is incomplete:\n  - ' + '\n  - '.join(problems))
+        raise RuntimeError('StalkMoney production configuration is incomplete:\n  - ' + '\n  - '.join(problems))

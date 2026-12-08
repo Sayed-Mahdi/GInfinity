@@ -1,4 +1,4 @@
-# GInfinity v0.11.0 — Subscriptions redesign
+# StalkMoney v0.11.0 — Subscriptions redesign
 
 ## Scope
 - Compact subscription table and summary cards.

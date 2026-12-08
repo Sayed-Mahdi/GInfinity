@@ -349,15 +349,15 @@ export default function BudgetsPage() {
       <div className={styles.dialogInner}>
         <div className={styles.dialogHeader}>
           <div><h2>{accountStep==="choose"?"Add Account":accountStep==="existing"?"Select Existing Account":accountStep==="manual"?"Add Manually":"Connect a Bank"}</h2>
-            <p>{accountStep==="choose"?"How would you like to track spending?":"GInfinity · Budget spending accounts"}</p></div>
+            <p>{accountStep==="choose"?"How would you like to track spending?":"StalkMoney · Budget spending accounts"}</p></div>
           <button type="button" className={styles.iconButton} disabled={accountBusy} onClick={()=>accountDialog.current?.close()} aria-label="Close Add Account"><X size={18}/></button>
         </div>
         {accountStep==="choose" ? <div className={styles.accountChoices}>
-          <button type="button" className={styles.choice} onClick={()=>setAccountStep("existing")}><Wallet size={20}/><span><strong>Select Existing Account</strong><small>Use an account already added to GInfinity</small></span><ArrowRight size={16}/></button>
+          <button type="button" className={styles.choice} onClick={()=>setAccountStep("existing")}><Wallet size={20}/><span><strong>Select Existing Account</strong><small>Use an account already added to StalkMoney</small></span><ArrowRight size={16}/></button>
           <button type="button" className={styles.choice} onClick={()=>setAccountStep("bank")}><Landmark size={20}/><span><strong>Connect a Bank</strong><small>Real banks not available yet · Sandbox test banks are a preview on Accounts</small></span><ArrowRight size={16}/></button>
           <button type="button" className={styles.choice} onClick={()=>setAccountStep("manual")}><Plus size={20}/><span><strong>Add Manually</strong><small>Create checking, savings, or cash account</small></span><ArrowRight size={16}/></button>
         </div> : accountStep==="existing" ? <div className={styles.accountChoices}>
-          {excludedAccounts.length===0 ? <p className={styles.dialogCopy}>Every existing account is already included. You can create a manual account instead.</p> : excludedAccounts.map(a=><button key={a.id} type="button" className={styles.choice} disabled={accountBusy} onClick={()=>void includeAccount(a.id)}><Wallet size={19}/><span><strong>{a.name}</strong><small>{a.account_type} · Existing GInfinity account</small></span><Plus size={16}/></button>)}
+          {excludedAccounts.length===0 ? <p className={styles.dialogCopy}>Every existing account is already included. You can create a manual account instead.</p> : excludedAccounts.map(a=><button key={a.id} type="button" className={styles.choice} disabled={accountBusy} onClick={()=>void includeAccount(a.id)}><Wallet size={19}/><span><strong>{a.name}</strong><small>{a.account_type} · Existing StalkMoney account</small></span><Plus size={16}/></button>)}
         </div> : accountStep==="manual" ? <form className={styles.form} onSubmit={addManualAccount}>
           <label>Account name<input autoFocus required maxLength={100} value={manualName} onChange={e=>setManualName(e.target.value)} placeholder="e.g. My Cash Wallet"/></label>
           <label>Account type<select value={manualType} onChange={e=>setManualType(e.target.value as AccountType)}><option value="checking">Checking</option><option value="savings">Savings</option><option value="cash">Cash</option></select></label>
@@ -398,7 +398,7 @@ export default function BudgetsPage() {
 
     <dialog ref={guideDialog} className={styles.dialog} aria-label="Budget guide">
       <div className={styles.dialogInner}>
-        <div className={styles.dialogHeader}><div><h2>Budget guide</h2><p>How GInfinity calculates your spending.</p></div>
+        <div className={styles.dialogHeader}><div><h2>Budget guide</h2><p>How StalkMoney calculates your spending.</p></div>
           <button type="button" className={styles.iconButton} aria-label="Close budget guide" onClick={() => guideDialog.current?.close()}><X size={18}/></button></div>
         <div className={styles.guideContent}>
           <p><CheckCircle2 size={16}/> Only recorded <strong>expense transactions</strong> count toward budgets.</p>

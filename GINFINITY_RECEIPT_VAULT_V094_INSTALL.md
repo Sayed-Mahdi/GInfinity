@@ -1,4 +1,4 @@
-# GInfinity v0.9.4 — G Receipt Vault
+# StalkMoney v0.9.4 — G Receipt Vault
 
 This is an additive update on your **committed v0.9.3** version. It keeps the existing G Suite home layout, Smart Receipts, G Split, G AI and voice UI. The Receipt Vault opens from the existing G Suite card; do not add a second sidebar navigation item.
 

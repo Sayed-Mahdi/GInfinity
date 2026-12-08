@@ -1,5 +1,5 @@
-"""Small regression/scope check for the GInfinity v0.10.6 G Suite UI patch.
-Run from the GInfinity repository root: python scripts/test_gsuite_compact_v106.py
+"""Small regression/scope check for the StalkMoney v0.10.6 G Suite UI patch.
+Run from the StalkMoney repository root: python scripts/test_gsuite_compact_v106.py
 """
 from pathlib import Path
 import re

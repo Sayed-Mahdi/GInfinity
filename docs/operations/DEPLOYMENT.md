@@ -1,4 +1,4 @@
-# Deploying GInfinity
+# Deploying StalkMoney
 
 What the app needs to run as a public service. Local development needs none of this; the defaults
 below keep working on your machine.

@@ -54,7 +54,7 @@
 .emptyState {padding:18px 0 24px;min-height:180px}
 .softWarning {border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:9px;margin:0;padding:10px 12px;font-size:11px}
 .softWarning button {margin-left:8px;text-decoration:underline;color:var(--text);border:0;background:transparent;cursor:pointer}
-/* Modal preserves the established GInfinity transaction entry layout. */
+/* Modal preserves the established StalkMoney transaction entry layout. */
 .dialog {position:fixed;inset:0;width:min(560px,calc(100vw - 30px));max-width:none;max-height:min(90dvh,780px);overflow-y:auto;margin:auto;border:1px solid var(--border);border-radius:17px;padding:0;background:var(--surface);color:var(--text);box-shadow:0 28px 85px rgba(0,0,0,.5)}
 .dialog::backdrop {background:rgba(0,0,0,.75);backdrop-filter:blur(4px)}
 .dialogContent {padding:23px}
@@ -78,7 +78,7 @@
 /* V2.21.1: separate scoped styles preserve the current customized CSS. */
 
 
-/* GINFINITY TRANSACTIONS STABILITY V2
+/* STALKMONEY TRANSACTIONS STABILITY V2
    Scope: this CSS module only; works in all four appearances.
    The old global transaction-layout-fix.css targets legacy class names and
    does not match this page's hashed CSS-module classes. */

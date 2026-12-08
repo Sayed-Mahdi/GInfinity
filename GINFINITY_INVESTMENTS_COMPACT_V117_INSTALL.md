@@ -1,4 +1,4 @@
-# GInfinity Investments v0.11.7 — Streamlined Two-Panel Portfolio
+# StalkMoney Investments v0.11.7 — Streamlined Two-Panel Portfolio
 
 A frontend-only patch to v0.11.6 / v0.11.6.1 Investments. No database migration, backend changes, live market data or brokerage sync.
 
@@ -12,9 +12,9 @@ A frontend-only patch to v0.11.6 / v0.11.6.1 Investments. No database migration,
 - Both columns stack on smaller viewports. No duplicate Portfolio Value/Cost Basis dashboard inside the left panel.
 - Existing Add Asset, Record Trade, Update Price, and guarded Delete remain connected to the previous Investments API.
 
-## Install in a WSL terminal, from the GInfinity root
+## Install in a WSL terminal, from the StalkMoney root
 
-**Prerequisite:** GInfinity Investments v0.11.6 has already been installed. Do not install onto the older v0.10 Investments page.
+**Prerequisite:** StalkMoney Investments v0.11.6 has already been installed. Do not install onto the older v0.10 Investments page.
 
 ```bash
 cd ~/projects/ginfinity

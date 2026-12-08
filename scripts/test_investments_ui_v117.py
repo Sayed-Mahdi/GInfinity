@@ -1,4 +1,4 @@
-"""Run from GInfinity project root after installing v0.11.7."""
+"""Run from StalkMoney project root after installing v0.11.7."""
 from pathlib import Path
 
 page = Path('web/app/investments/page.tsx').read_text(encoding='utf-8')

@@ -1,4 +1,4 @@
-/* GInfinity V2.11 Analytics. Icons intentionally match Overview's Lucide line style. */
+/* StalkMoney V2.11 Analytics. Icons intentionally match Overview's Lucide line style. */
 .analyticsPage {display:flex;flex-direction:column;gap:14px;width:100%;min-width:0;position:relative;--analytics-accent:#5797f5;--analytics-income:#518dec;--analytics-expense:#d16b8f;}
 .analyticsPage[data-width="contained"]{max-width:1360px;margin-inline:auto;}
 /* Same restrained heading height/typography as Import Statements and Split Bills. */

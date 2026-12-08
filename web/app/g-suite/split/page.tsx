@@ -399,7 +399,7 @@ export default function GSplitPage() {
   }
 
   async function disconnectMember(memberId:number, name:string) {
-    if (!group || busy || !window.confirm(`Disconnect ${name}'s GInfinity account from this group? Their recorded shares will remain.`)) return;
+    if (!group || busy || !window.confirm(`Disconnect ${name}'s StalkMoney account from this group? Their recorded shares will remain.`)) return;
     setBusy(true);setError('');setSuccess('');
     try {setGroup(await api.disconnectSplitMember(group.id,memberId));setSuccess(`${name}'s account disconnected; their existing expense shares remain.`)}
     catch(err){setError((err as Error).message)}finally{setBusy(false)}
@@ -579,7 +579,7 @@ export default function GSplitPage() {
       <label>Have an invite link or code?<input aria-label="Invitation link or code" placeholder="Paste the invite link or code" value={inviteCode} onChange={e=>{const raw=e.target.value.trim();try{const u=new URL(raw);setInviteCode(u.searchParams.get('invite')||raw);}catch{setInviteCode(raw);}}}/></label>
       <button className={s.primary} disabled={!inviteCode.trim()||busy} type="submit"><UserPlus size={15}/> Join group</button>
     </form>}
-    {inviteCode && <div className={s.joinBanner}><div><strong>You've been invited to a G Split group</strong><span>Sign in with your own GInfinity account to claim your member slot. Invite links work once and expire after 7 days.</span></div><button className={s.primary} disabled={busy} onClick={()=>void joinGroup()}><UsersRound size={15}/> Join group</button><button className={s.iconButton} aria-label="Dismiss invitation" onClick={()=>{setInviteCode('');window.history.replaceState({},'', '/g-suite/split');}}><X size={15}/></button></div>}
+    {inviteCode && <div className={s.joinBanner}><div><strong>You've been invited to a G Split group</strong><span>Sign in with your own StalkMoney account to claim your member slot. Invite links work once and expire after 7 days.</span></div><button className={s.primary} disabled={busy} onClick={()=>void joinGroup()}><UsersRound size={15}/> Join group</button><button className={s.iconButton} aria-label="Dismiss invitation" onClick={()=>{setInviteCode('');window.history.replaceState({},'', '/g-suite/split');}}><X size={15}/></button></div>}
     {error && <div className={s.error} role="alert"><X size={16}/><span>{error}</span><button type="button" onClick={()=>setError("")} aria-label="Dismiss error"><X size={15}/></button></div>}
     {success && <div className={s.success} role="status"><CheckCircle2 size={17}/><span className={s.successMessage}>{success}</span><button type="button" className={s.successClose} aria-label="Dismiss notification" title="Dismiss notification" onClick={()=>setSuccess("")}><X size={15}/></button></div>}
     {shareLink && <div className={s.shareBanner}><Link2 size={16}/><input readOnly aria-label="Invite link" value={shareLink} onFocus={e=>e.target.select()}/><button type="button" className={s.secondary} onClick={()=>void navigator.clipboard?.writeText(shareLink)}><Copy size={14}/> Copy</button><button type="button" aria-label="Dismiss link" className={s.iconButton} onClick={()=>setShareLink('')}><X size={14}/></button></div>}
@@ -728,7 +728,7 @@ export default function GSplitPage() {
                 <strong>{money(item.amount)}</strong><button type="button" className={s.secondary} disabled={busy} onClick={()=>void settle(item)}><Check size={14}/> Mark paid</button>
               </div>)}</div>}
               {group.settlements.length>0 && <div className={s.paidHistory}><h3>Payment history</h3>{group.settlements.map(payment=><div className={s.paymentRow} key={payment.id}><div><strong>{nameOf(payment.from_member_id)} paid {nameOf(payment.to_member_id)}</strong><span>{payment.settled_on} · {money(payment.amount)}</span></div><button title="Undo or correct repayment" aria-label="Undo or correct repayment" type="button" disabled={busy} onClick={()=>void undoSettlement(payment.id)}><X size={15}/></button></div>)}</div>}
-              <p className={s.footnote}><ShieldCheck size={13}/> Mark paid only after money changes hands. GInfinity tracks repayments; it does not transfer money.</p>
+              <p className={s.footnote}><ShieldCheck size={13}/> Mark paid only after money changes hands. StalkMoney tracks repayments; it does not transfer money.</p>
             </section>}
             {activeTab==='expenses' && <div className={s.bottomActions}><Link href="/g-suite/receipts"><Receipt size={15}/> Open Smart Receipts <ArrowRight size={14}/></Link></div>}
             {activeTab==='inbox' && <section className={s.panel}>
@@ -746,7 +746,7 @@ export default function GSplitPage() {
                 <input aria-label="Message your group" value={chatDraft} onChange={e=>setChatDraft(e.target.value)} maxLength={1500} placeholder="Message your group…" disabled={chatSending}/>
                 <button className={s.compactPrimary} type="submit" disabled={!chatDraft.trim() || chatSending} aria-label="Send message"><Send size={17}/></button>
               </form>
-              <p className={s.chatHint}>Messages stay inside this group. Only linked GInfinity members can participate; the chat does not move money.</p>
+              <p className={s.chatHint}>Messages stay inside this group. Only linked StalkMoney members can participate; the chat does not move money.</p>
             </section>}
             {activeTab==='activity' && <section className={s.panel}>
               <div className={s.chatTitle}>
@@ -777,7 +777,7 @@ export default function GSplitPage() {
     </>}
     {group && selectedMemberId!==null && (()=>{const member=group.members.find(m=>m.id===selectedMemberId);return member ? <div className={s.modalBackdrop} role="presentation"><div role="dialog" aria-modal="true" aria-labelledby="split-profile-title" className={s.compactModal}>
       <div className={s.modalHeading}><h2 id="split-profile-title">Member details</h2><button type="button" className={s.iconButton} onClick={()=>setSelectedMemberId(null)} aria-label="Close member details"><X size={18}/></button></div>
-      <div className={s.profileHeading}><div className={s.personSymbol}>{member.name.slice(0,1).toUpperCase()}</div><div><strong>{member.name}</strong><p>{member.is_self?'You':member.is_linked?'Connected GInfinity member':'Not yet linked to a GInfinity account'}</p></div></div>
+      <div className={s.profileHeading}><div className={s.personSymbol}>{member.name.slice(0,1).toUpperCase()}</div><div><strong>{member.name}</strong><p>{member.is_self?'You':member.is_linked?'Connected StalkMoney member':'Not yet linked to a StalkMoney account'}</p></div></div>
       <div className={s.profileBalance}><span>Group balance</span><strong>{money(member.balance)}</strong></div>
       <p className={s.modalHelp}>A positive balance means this member is owed money; a negative balance means they owe. Chat access requires a linked account.</p>
       {group.is_owner && !member.is_linked && <button type="button" className={s.secondary} disabled={busy} onClick={()=>{setSelectedMemberId(null);void inviteMember(member.id);}}><Link2 size={15}/> Create invite link</button>}
@@ -794,7 +794,7 @@ export default function GSplitPage() {
           </div>)}
         </div>
         {group.is_owner && <form onSubmit={addPerson} className={s.addMember}><input value={newPerson} onChange={e=>setNewPerson(e.target.value)} placeholder="Member name" maxLength={80} required aria-label="Member name"/><button type="submit" disabled={busy || group.members.length>=25} aria-label="Add member"><Plus size={18}/></button></form>}
-        <p className={s.modalHelp}>Choose Invite link beside an unlinked member to create a private, single-use seven-day invitation. Everyone must use this GInfinity server.</p>
+        <p className={s.modalHelp}>Choose Invite link beside an unlinked member to create a private, single-use seven-day invitation. Everyone must use this StalkMoney server.</p>
         {shareLink && <div className={s.modalLink}><input readOnly value={shareLink} aria-label="Shareable invitation"/><button type="button" className={s.secondary} onClick={()=>void navigator.clipboard?.writeText(shareLink)}><Copy size={14}/> Copy</button></div>}
       </div>
     </div>}

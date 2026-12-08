@@ -1,4 +1,4 @@
-# GInfinity Investments v0.11.6.1 — Branded Logos + Two-Column Details
+# StalkMoney Investments v0.11.6.1 — Branded Logos + Two-Column Details
 
 Target: v0.11.6 Investments Portfolio already installed. This is a **frontend-only patch**: no API, database migration, live prices, or brokerage changes.
 

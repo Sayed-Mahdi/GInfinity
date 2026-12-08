@@ -6,7 +6,7 @@ from pathlib import Path
 
 shell = Path('web/components/app-shell.tsx')
 if not shell.exists():
-    raise SystemExit('ERROR: Run this from the GInfinity repository root.')
+    raise SystemExit('ERROR: Run this from the StalkMoney repository root.')
 text = shell.read_text(encoding='utf-8')
 old = 'pathname !== "/accounts" && pathname !== "/transactions" && pathname !== "/g-suite"'
 new = 'pathname !== "/accounts" && pathname !== "/transactions" && pathname !== "/g-suite" && pathname !== "/budgets"'

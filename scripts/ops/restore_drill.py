@@ -1,4 +1,4 @@
-"""Backup + restore drill for GInfinity's PostgreSQL database (ADM-07).
+"""Backup + restore drill for StalkMoney's PostgreSQL database (ADM-07).
 
 Takes a backup of SOURCE with pg_dump, restores it into a NEW scratch database, and proves the
 copy is complete: identical row count and content checksum for every table, same migration

@@ -1,4 +1,4 @@
-# GInfinity v0.10.4 — Accounts delete + header adjustment
+# StalkMoney v0.10.4 — Accounts delete + header adjustment
 
 This update builds directly on **v0.10.3**. No migrations.
 
@@ -22,7 +22,7 @@ This update builds directly on **v0.10.3**. No migrations.
    ```bash
    cd ~/projects/ginfinity
    git add backend/accounts_api.py web/app/accounts/page.tsx web/app/accounts/accounts.module.css web/lib/api.ts web/lib/types.ts scripts/test_accounts_edit_v103.py GINFINITY_ACCOUNTS_COMPACT_EDIT_V103_INSTALL.md
-   git diff --cached --check && git commit -m "GInfinity v0.10.3: Compact accounts and editing" && git tag ginfinity-accounts-v103-20261020
+   git diff --cached --check && git commit -m "StalkMoney v0.10.3: Compact accounts and editing" && git tag ginfinity-accounts-v103-20261020
    ```
 
 2. Before testing deletion, back up the current PostgreSQL database; the prior backup may not reflect recently edited balances:

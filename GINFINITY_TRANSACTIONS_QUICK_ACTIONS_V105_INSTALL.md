@@ -1,4 +1,4 @@
-# GInfinity v0.10.5 — Compact Transactions + Quick Add/Edit
+# StalkMoney v0.10.5 — Compact Transactions + Quick Add/Edit
 
 Scope: visual / workflow changes to Transactions only. **No new backend endpoints, no database migration, no data changes.**
 

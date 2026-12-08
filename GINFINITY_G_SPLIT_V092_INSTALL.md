@@ -1,9 +1,9 @@
-# GInfinity G Split v0.9.2 — Compact, Editable, Collaborative
+# StalkMoney G Split v0.9.2 — Compact, Editable, Collaborative
 
 ## Requirements
-- Start from working GInfinity v0.9.1 and PostgreSQL migration `20261020_0008`.
+- Start from working StalkMoney v0.9.1 and PostgreSQL migration `20261020_0008`.
 - Git checkpoint of your v0.9.1 files is recommended before installing. ZIP archives shouldn't be committed.
-- This is a locally developed MVP; inviting another account requires that both accounts reach the same GInfinity FastAPI/PostgreSQL service. A local `127.0.0.1:3000` URL is **not reachable from a friend's device**. Do not publish the development server directly to the internet; production requires HTTPS, secure hosting, Clerk configuration, backups, rate limiting and a security review.
+- This is a locally developed MVP; inviting another account requires that both accounts reach the same StalkMoney FastAPI/PostgreSQL service. A local `127.0.0.1:3000` URL is **not reachable from a friend's device**. Do not publish the development server directly to the internet; production requires HTTPS, secure hosting, Clerk configuration, backups, rate limiting and a security review.
 
 ## Files changed
 - `backend/split_models.py` — linked members, invitation and append-only activity models, revision tracking.
@@ -42,7 +42,7 @@ Existing FastAPI `--reload` should automatically load the new code. If your fron
 - The desktop view uses tighter spacing and independent vertical scrolling for longer group and expense lists, keeping the overall dashboard within a typical desktop viewport. Mobile/tablet layouts continue to scroll normally.
 - Edit a saved expense using the pencil next to it, then **Save changes**. The entry shows **Edited · [member]**; open **Group activity** to see the previous and new fields. Old percentage splits open as exact custom amounts for edits because the prior database stored cents, not the original percentage inputs.
 - When settlements exist, balance-changing edits are blocked until repayments are reversed; text/date-only edits are allowed.
-- A group owner creates a *named* member (if not already present), clicks **Invite** beside the unlinked member and shares the single-use link privately. It expires after 7 days. The other person signs in with their own GInfinity account on the **same deployed service** and clicks **Join group**. The account is linked to that exact member's existing split shares.
+- A group owner creates a *named* member (if not already present), clicks **Invite** beside the unlinked member and shares the single-use link privately. It expires after 7 days. The other person signs in with their own StalkMoney account on the **same deployed service** and clicks **Join group**. The account is linked to that exact member's existing split shares.
 - The owner can **Disconnect** another linked account without erasing its historic shares or activity. An invited account can view and change shared group expenses/settlements; activity records the member name and time. Changes auto-refresh every ~20s if the page isn't in an edit form; **Refresh** is also available.
 - This feature **does not move money**, publish groups publicly, or invite somebody whose separate installation uses a different database.
 

@@ -1,6 +1,6 @@
 # Backup and restore
 
-Everything GInfinity stores (financial records, receipt images, vault documents, audit log) lives
+Everything StalkMoney stores (financial records, receipt images, vault documents, audit log) lives
 in one PostgreSQL database, so a database backup covers all customer data.
 
 ## Backups

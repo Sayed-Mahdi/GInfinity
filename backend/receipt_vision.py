@@ -1,4 +1,4 @@
-"""Local-only, review-first Ollama recognition for GInfinity receipts.
+"""Local-only, review-first Ollama recognition for StalkMoney receipts.
 
 This module never saves files or updates financial records. Values returned by an AI
 model are unverified suggestions. The receipts API applies additional validation.

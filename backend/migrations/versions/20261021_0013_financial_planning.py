@@ -1,4 +1,4 @@
-"""GInfinity v0.10.0: monthly budgets, savings goals, and manual investment records.
+"""StalkMoney v0.10.0: monthly budgets, savings goals, and manual investment records.
 
 Revision ID: 20261021_0013
 Revises: 20261021_0012

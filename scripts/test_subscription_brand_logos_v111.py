@@ -1,4 +1,4 @@
-"""GInfinity v0.11.1: smoke tests for automatic brand logos.
+"""StalkMoney v0.11.1: smoke tests for automatic brand logos.
 
 Tests all URL/alias behavior without network access. Does not touch the database.
 """

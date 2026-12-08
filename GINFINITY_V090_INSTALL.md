@@ -1,4 +1,4 @@
-# GInfinity v0.9.0 — Intelligent Finance AI
+# StalkMoney v0.9.0 — Intelligent Finance AI
 
 **Base:** the committed `ginfinity-voice-mode-v082-20261020` checkpoint (`50fa916`).
 The ZIP contains only new/updated files, not a copy of the whole app. Overlay it onto your existing `~/projects/ginfinity` folder. It preserves the v0.8.2 black/silver UI and conversational voice mode.
@@ -11,7 +11,7 @@ The ZIP contains only new/updated files, not a copy of the whole app. Overlay it
 - **Prevent likely double-entry** when adding an expense from a receipt. A same-amount expense within one day requires explicit confirmation. You can also select Receipt Only and match the existing transaction.
 - **G AI historical receipt retrieval**, e.g., "When did I buy my TV?" and "What did I purchase at Walmart?", if the saved records contain those names.
 - **Verified spending insights**: compares the current month and previous month from **recorded transactions only**, with a compact expandable panel in G AI. It never adds receipt totals to ledger spending.
-- **GInfinity backend version 0.9.0**. The existing voice experience is deliberately untouched.
+- **StalkMoney backend version 0.9.0**. The existing voice experience is deliberately untouched.
 
 These additions are *not* a guarantee of perfect recognition on damaged/blurry receipts. The local Qwen3.5 and GLM-OCR models still need to be installed and running for AI re-scanning.
 

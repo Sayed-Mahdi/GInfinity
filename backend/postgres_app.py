@@ -1,4 +1,4 @@
-"""GInfinity local multiuser FastAPI application.
+"""StalkMoney local multiuser FastAPI application.
 
 Prototype: localhost only. All financial endpoints require a valid session.
 """
@@ -43,7 +43,7 @@ from backend.control_request_metrics import observe_request
 
 check_production_ready()  # GINFINITY_ENV=production refuses to start with unsafe settings (SEC-06)
 _docs = api_docs_enabled()  # SEC-05: no public API docs in production
-app = FastAPI(title="GInfinity Financial API", version="0.10.0",
+app = FastAPI(title="StalkMoney Financial API", version="0.10.0",
               docs_url="/docs" if _docs else None, redoc_url="/redoc" if _docs else None,
               openapi_url="/openapi.json" if _docs else None)
 
@@ -132,7 +132,7 @@ def period_filters(month: str | None):
 
 @app.get("/")
 def home():
-    return {"application": "GInfinity", "status": "local prototype", "version": "0.10.0"}
+    return {"application": "StalkMoney", "status": "local prototype", "version": "0.10.0"}
 
 
 @app.post("/api/transactions", response_model=TransactionResponse, status_code=201)
@@ -237,4 +237,4 @@ def monthly_analytics(db: DB, user: CurrentUser, year: int = 2026):
 @app.get("/transactions-ui", include_in_schema=False)
 def old_html_dashboard_disabled():
     # Legacy standalone HTML never had an authentication flow. Do not serve it.
-    raise HTTPException(status_code=410, detail="This legacy page has been retired. Use the GInfinity web app.")
+    raise HTTPException(status_code=410, detail="This legacy page has been retired. Use the StalkMoney web app.")

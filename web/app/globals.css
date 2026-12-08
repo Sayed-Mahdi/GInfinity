@@ -254,7 +254,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
 @media(max-width:680px){.main-content{padding:22px 16px 45px;}.topbar{height:65px;padding:0 16px;}.breadcrumb{display:none;}.global-search{width:calc(100vw - 175px);}.global-search kbd{display:none;}.avatar{display:none;}.page-heading{flex-direction:column;align-items:flex-start;gap:15px;}.page-heading h1{font-size:34px;}.hero-strip{padding:26px 23px;min-height:160px;}.hero-art{opacity:.3;width:100%;}.metric-grid,.metric-grid.metric-three{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}.metric-card {padding:17px 15px;min-height:124px;}.metric-card strong{font-size:23px;}.metric-top{font-size:11px;}.panel{padding:18px;}.donut-layout{flex-direction:column;align-items:stretch;}.donut{margin:5px auto;}.panel-grid{grid-template-columns:1fr;}.account-card-grid{grid-template-columns:1fr;}.transaction-form{grid-template-columns:repeat(2,minmax(0,1fr));}.transaction-form .wide-field,.transaction-submit{grid-column:span 2;}.app-footer{flex-direction:column;padding:18px 16px;}.insight-strip{align-items:flex-start;}}
 @media(max-width:420px){.metric-grid,.metric-grid.metric-three{grid-template-columns:1fr;}.transaction-form{grid-template-columns:1fr;}.transaction-form .wide-field,.transaction-submit{grid-column:span 1;}.form-two{grid-template-columns:1fr;}.hero-copy strong{font-size:25px;}.period-control input{width:153px;}}
 
-/* GInfinity v0.3.1 — Faithful black-and-silver dashboard design */
+/* StalkMoney v0.3.1 — Faithful black-and-silver dashboard design */
 :root[data-theme="dark"] {
   --bg:#090a0c;
   --side:#101113;
@@ -420,7 +420,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
 .auth-clerk-card { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
 .auth-clerk-card .auth-disclaimer { text-align: center; }
 
-/* GInfinity v0.4.1 — compact authentication contrast fix, no split screen. */
+/* StalkMoney v0.4.1 — compact authentication contrast fix, no split screen. */
 .auth-screen .auth-frame {width:min(440px,100%);}
 .auth-screen .auth-clerk-card {display:flex;flex-direction:column;align-items:center;gap:16px;min-width:0;}
 .auth-screen .cl-rootBox,.auth-screen .cl-cardBox {max-width:100%;}
@@ -475,7 +475,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
   color:#606977!important;
 }
 
-/* GInfinity interactive Clerk profile menu v0.4.1. */
+/* StalkMoney interactive Clerk profile menu v0.4.1. */
 .gi-profile-control {display:flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;}
 .gi-profile-control .cl-userButtonTrigger {display:flex;align-items:center;justify-content:center;border-radius:999px;padding:1px;outline-offset:3px;border:1px solid var(--border);transition:border-color .16s ease,box-shadow .16s ease;}
 .gi-profile-control .cl-userButtonTrigger:hover {border-color:var(--muted);box-shadow:0 0 0 3px var(--surface-soft);}
@@ -485,7 +485,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
 /* Show the real profile button on compact screens, too. */
 @media (max-width:680px){.top-actions .gi-profile-control {display:flex;}}
 
-/* GInfinity v0.5: statement importing only; original dashboard styles unchanged. */
+/* StalkMoney v0.5: statement importing only; original dashboard styles unchanged. */
 .import-top-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
 .import-steps {display:flex;flex-direction:column;gap:22px;padding:4px 0 10px;}
 .import-steps>div {display:flex;gap:14px;align-items:flex-start;color:var(--accent);}
@@ -514,7 +514,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
 @media(max-width:1000px){.import-top-grid{grid-template-columns:1fr;}.import-stats{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:550px){.import-footer{flex-direction:column;align-items:stretch;}.import-stats{grid-template-columns:repeat(2,minmax(0,1fr));}}
 
-/* GInfinity v0.6 Subscription Intelligence — scoped additions, original dashboard untouched. */
+/* StalkMoney v0.6 Subscription Intelligence — scoped additions, original dashboard untouched. */
 .subs-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .subs-stat{min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px 21px;display:flex;flex-direction:column;gap:8px}
 .subs-stat>span{font-size:12px;color:var(--muted)}
@@ -631,7 +631,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
 @keyframes g-ai-pulse{0%,70%,100%{opacity:.25;transform:translateY(0)}35%{opacity:1;transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){.g-ai-working-dots i{animation:none;opacity:.6}}
 
-/* GInfinity v0.7.3 — focused Financial Intelligence UI */
+/* StalkMoney v0.7.3 — focused Financial Intelligence UI */
 /* These changes are scoped to /g-ai; all other pages retain their current layout. */
 .app-shell.is-financial-intelligence .main-content {
   max-width: none;
@@ -703,7 +703,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
   .g-ai-page .g-ai-empty h2 { margin-bottom: 12px; }
 }
 
-/* GInfinity v0.7.4 — approved silver Financial Intelligence layout. */
+/* StalkMoney v0.7.4 — approved silver Financial Intelligence layout. */
 /* Scoped to /g-ai. Other pages keep their existing topbar, avatar and theme switcher. */
 .app-shell.is-financial-intelligence .topbar { display: none; }
 .app-shell.is-financial-intelligence .main-content {
@@ -843,13 +843,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
 :root[data-theme="light"] .gi-voice-status { color: #4b5361; }
 @media (prefers-reduced-motion: reduce) { .gi-v074-page .g-ai-compose .gi-voice-mic-active { animation: none; } }
 
-/* GInfinity v0.9: saved receipt search */
+/* StalkMoney v0.9: saved receipt search */
 .gi-v090-searchbar{display:flex;align-items:center;gap:10px;margin:14px 0 12px;padding:12px 15px;border:1px solid rgba(165,177,193,.25);border-radius:12px;}
 .gi-v090-searchbar input{border:none;outline:none;min-width:0;flex:1;background:transparent;color:inherit;font:inherit;}
 .gi-v090-searchbar input::placeholder{opacity:.6;}
 .gi-v090-searchcount{font-size:12px;opacity:.7;margin-bottom:12px;}
 
-/* GInfinity 2.7: discreet header toggle instead of the bottom Collapse row.
+/* StalkMoney 2.7: discreet header toggle instead of the bottom Collapse row.
    The icon rail remains available across all desktop pages, including G AI. */
 .brand-row {gap:4px;padding-left:0;padding-right:0;}
 .brand-row .brand {min-width:0;}
@@ -878,7 +878,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
 }
 
 
-/* GInfinity V2.8 — a single, consistent return link for all six G Suite tools. */
+/* StalkMoney V2.8 — a single, consistent return link for all six G Suite tools. */
 .gi-suite-return {
   display: flex;
   align-items: center;
@@ -911,3 +911,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
   .gi-suite-return { margin: -3px 0 12px; }
   .gi-suite-return-link { padding: 7px 9px; font-size: 12px; }
 }
+
+/* ---- StalkMoney logo (components/brand-logo.tsx): show the colourway that suits the theme ---- */
+.brand-piece {display:inline-flex;align-items:center;line-height:0;}
+.brand-piece img {display:block;max-width:100%;user-select:none;}
+:root[data-theme="light"] .brand-piece .brand-on-dark {display:none;}
+:root:not([data-theme="light"]) .brand-piece .brand-on-light {display:none;}
+.brand-symbol .brand-piece, .brand-name .brand-piece {vertical-align:middle;}
+.auth-brand .brand-piece img {max-width:min(340px, 80vw);height:auto !important;}

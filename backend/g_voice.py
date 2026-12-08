@@ -77,6 +77,6 @@ async def transcribe_speech(file: Annotated[UploadFile, File(...)], user: Curren
         raise HTTPException(422, 'No speech detected. Try speaking clearly and recording again.')
     return {'text': text, 'engine': 'local-whisper'}
 
-# GInfinity v0.12.9 optional local Kokoro speech
+# StalkMoney v0.12.9 optional local Kokoro speech
 from backend.g_tts_kokoro import register_voice_tts
 register_voice_tts(router)

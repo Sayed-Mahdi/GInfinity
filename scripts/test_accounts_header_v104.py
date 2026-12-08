@@ -1,4 +1,4 @@
-"""GInfinity v0.10.4 Accounts-header hotfix smoke test (no database changes)."""
+"""StalkMoney v0.10.4 Accounts-header hotfix smoke test (no database changes)."""
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]

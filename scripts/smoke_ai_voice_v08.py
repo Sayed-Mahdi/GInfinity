@@ -23,4 +23,4 @@ assert extract_items('MILK 4.29\nBREAD 3.50\nSUBTOTAL 7.79\nTEND 8.29', '8.29') 
     {'name': 'BREAD', 'quantity': '1', 'price': '3.50'},
 ]
 print('PASS: item parser excludes tax/tender/total and retains merchandise')
-print('NOTE: live vision, model downloads, and microphone require testing in your GInfinity WSL installation')
+print('NOTE: live vision, model downloads, and microphone require testing in your StalkMoney WSL installation')

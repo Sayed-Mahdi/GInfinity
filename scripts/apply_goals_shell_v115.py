@@ -9,7 +9,7 @@ import re
 
 shell = Path('web/components/app-shell.tsx')
 if not shell.exists():
-    raise SystemExit('ERROR: Run from GInfinity repository root.')
+    raise SystemExit('ERROR: Run from StalkMoney repository root.')
 source = shell.read_text(encoding='utf-8')
 text = source
 

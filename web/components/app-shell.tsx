@@ -8,6 +8,7 @@ import {
   Repeat2, LayoutGrid,
 } from "lucide-react";
 import Link from "next/link";
+import { BrandPiece } from "./brand-logo";
 import { api, request, setSessionTokenGetter, type SignedInUser } from "@/lib/api";
 
 // Refresh linked banks once per app load. The backend only contacts the bank when a
@@ -171,7 +172,7 @@ function FinanceAppShell({ children }: { children: ReactNode }) {
   if (isAuthPage) {
     return <div className="auth-screen"><div className="auth-frame">
       <div className="auth-top-actions"><button type="button" className="theme-toggle" onClick={changeTheme} aria-label="Toggle light/dark mode">{theme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}</button></div>
-      <Link href="/login" className="auth-brand"><span className="auth-brand-symbol">∞</span> GInfinity</Link>
+      <Link href="/login" className="auth-brand" aria-label="StalkMoney"><BrandPiece piece="logo" height={46} /></Link>
       {children}
     </div></div>;
   }
@@ -192,8 +193,8 @@ function FinanceAppShell({ children }: { children: ReactNode }) {
       {mobileOpen && <button className="scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
       <aside className={`sidebar ${mobileOpen ? "mobile-open" : ""}`} aria-label="Main navigation">
         <div className="brand-row">
-          <Link href="/" className="brand" onClick={() => setMobileOpen(false)} aria-label="GInfinity Home">
-            <span className="brand-symbol">∞</span><span className="brand-name">GInfinity</span>
+          <Link href="/" className="brand" onClick={() => setMobileOpen(false)} aria-label="StalkMoney Home">
+            <span className="brand-symbol"><BrandPiece piece="icon" height={30} /></span><span className="brand-name"><BrandPiece piece="wordmark" height={21} /></span>
           </Link>
           <button
             type="button"
@@ -240,7 +241,7 @@ function FinanceAppShell({ children }: { children: ReactNode }) {
               <div className="gi-profile-control" aria-label="Your account menu">
                 <UserButton userProfileMode="modal">
                   <UserButton.MenuItems>
-                    <UserButton.Link href="/settings" label="GInfinity settings" labelIcon={<Settings size={16}/>} />
+                    <UserButton.Link href="/settings" label="StalkMoney settings" labelIcon={<Settings size={16}/>} />
                   </UserButton.MenuItems>
                 </UserButton>
               </div>
@@ -265,7 +266,7 @@ function FinanceAppShell({ children }: { children: ReactNode }) {
           )}
           {children}
         </main>
-        <footer className="app-footer"><span>GInfinity by GWealthWise</span><span>Local development only · USD prototype · Signed-in workspace</span></footer>
+        <footer className="app-footer"><span>StalkMoney by GWealthWise</span><span>Local development only · USD prototype · Signed-in workspace</span></footer>
       </div>
     </div>
   );

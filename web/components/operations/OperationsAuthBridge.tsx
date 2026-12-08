@@ -41,7 +41,7 @@ export function OperationsAuthBridge({ children }: { children: ReactNode }) {
     return (
       <main style={screenStyle}>
         <section style={panelStyle} aria-live="polite">
-          <p style={eyebrowStyle}>GINFINITY / STAFF OPERATIONS</p>
+          <p style={eyebrowStyle}>STALKMONEY / STAFF OPERATIONS</p>
           <h1 style={headingStyle}>Connecting securely</h1>
           <p>Verifying your sign-in before opening the internal console…</p>
         </section>
@@ -53,10 +53,10 @@ export function OperationsAuthBridge({ children }: { children: ReactNode }) {
     return (
       <main style={screenStyle}>
         <section style={panelStyle}>
-          <p style={eyebrowStyle}>GINFINITY / STAFF OPERATIONS</p>
+          <p style={eyebrowStyle}>STALKMONEY / STAFF OPERATIONS</p>
           <h1 style={headingStyle}>Sign-in required</h1>
-          <p>Sign in to GInfinity with your staff account to open the internal console.</p>
-          <p><a href="/" style={linkStyle}>Return to GInfinity sign-in</a></p>
+          <p>Sign in to StalkMoney with your staff account to open the internal console.</p>
+          <p><a href="/" style={linkStyle}>Return to StalkMoney sign-in</a></p>
         </section>
       </main>
     );

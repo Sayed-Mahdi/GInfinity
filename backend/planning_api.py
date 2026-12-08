@@ -1,4 +1,4 @@
-"""GInfinity v0.10.0 financial planning tools.
+"""StalkMoney v0.10.0 financial planning tools.
 
 Budgets READ existing posted expenses; goals and manually recorded investments
 never create/edit posted transactions, account balances, or market orders.

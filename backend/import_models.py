@@ -1,6 +1,6 @@
 """Import receipts make CSV imports idempotent per owner and USD account.
 
-Raw bank statement files are never stored by GInfinity v0.5.
+Raw bank statement files are never stored by StalkMoney v0.5.
 """
 from datetime import datetime, timezone
 from sqlalchemy import DateTime, ForeignKey, ForeignKeyConstraint, Integer, String, UniqueConstraint

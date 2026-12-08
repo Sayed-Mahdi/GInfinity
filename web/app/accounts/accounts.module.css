@@ -146,7 +146,7 @@
 }
 
 
-/* GInfinity V2.19 — same sizing and typographic rhythm as Budgets & other compact pages.
+/* StalkMoney V2.19 — same sizing and typographic rhythm as Budgets & other compact pages.
    Frontend-only. Account data source and existing form rules are unchanged. */
 .compactPage {display:flex;flex-direction:column;gap:12px!important;min-width:0;width:100%;color:var(--text)}
 .compactPage .toolbar {min-height:76px;padding:8px 0 18px;gap:12px;align-items:center}

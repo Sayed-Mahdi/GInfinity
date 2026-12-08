@@ -1,13 +1,13 @@
-# GInfinity v0.10.0 — Budgets + Goals + Investments
+# StalkMoney v0.10.0 — Budgets + Goals + Investments
 
-This update extends the **existing** `/budgets`, `/goals` and `/investments` sidebar pages. It does not replace the GInfinity theme, G Suite tools, Dashboard, G AI, or Voice Mode.
+This update extends the **existing** `/budgets`, `/goals` and `/investments` sidebar pages. It does not replace the StalkMoney theme, G Suite tools, Dashboard, G AI, or Voice Mode.
 
 ## Included features
 
 - **Budgets:** create, edit, delete monthly category budgets; see posted expense totals by category (case-insensitive category matching), usage bars, overspending warnings at >=80%, and spending outside configured budgets. Calculations read *posted `transactions` expenses only*; neither G Split expenses, reimbursements, nor receipt uploads count a second time.
 - **Goals:** named savings targets, optional deadline, deposits and withdrawals, progress, dated activity, and approximate monthly contributions required to reach a deadline. These are **manual planning entries**, not cash transfers or bank balances.
 - **Investments:** create manual assets (stocks, ETFs, crypto, funds, other), record dated buys/sells and fees, undo the last trade, estimate holdings via a moving-average cost basis, realized and unrealized gains/losses, mark assets with **user-entered price snapshots**, and view portfolio valuation allocation bars. This app **does not connect to brokerages, place trades, fetch quotes, or claim live prices**. A single last-entered price is not a historical performance chart. Valuation excludes unpriced holdings. All values USD.
-- Each record belongs to the authenticated GInfinity user. All writes require the app's existing Clerk session and write-intent header.
+- Each record belongs to the authenticated StalkMoney user. All writes require the app's existing Clerk session and write-intent header.
 - New persistent tables; existing transaction/account/receipt/split/Vault/reimbursement tables are unchanged. The new endpoint prefix is `/api/planning`.
 
 ## 1. Protect the working version
@@ -46,7 +46,7 @@ cd ~/projects/ginfinity
 ZIP=$(find /mnt/c/Users/sayed/Downloads -maxdepth 1 -type f \
   -iname 'ginfinity-budgets-goals-investments-v100*.zip' -print -quit)
 if [ -n "$ZIP" ]; then
-  unzip -o "$ZIP" -d . && echo 'GINFINITY V0.10.0 FILES INSTALLED'
+  unzip -o "$ZIP" -d . && echo 'STALKMONEY V0.10.0 FILES INSTALLED'
 else
   echo 'ZIP NOT FOUND — download the ZIP first'
 fi
