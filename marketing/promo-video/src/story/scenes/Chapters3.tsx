@@ -1,7 +1,7 @@
 /** Chapters 06–08 + proof, montage and call to action. */
 import { Check, Lock, ShieldCheck, Sparkles } from "lucide-react";
 import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Counter } from "../../components/Callout";
 import { useLayout } from "../../components/layout";
 import { InfinityMark, Logo } from "../../components/Logo";
@@ -220,8 +220,7 @@ export const Proof: React.FC = () => {
       {merge > 0 && (
         <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", opacity: merge }}>
           <div style={{ display: "flex", alignItems: "center", gap: 34 * u, transform: `scale(${0.6 + 0.4 * merge})` }}>
-            <InfinityMark size={170 * u} drawFrames={1} />
-            <div style={{ fontFamily: fonts.sans, fontWeight: 900, letterSpacing: -4 * u, fontSize: 96 * u, color: ink.ink }}>= StalkMoney</div>
+            <Img src={staticFile("brand/logo-on-dark.png")} style={{ height: 120 * u, width: "auto" }} />
           </div>
         </AbsoluteFill>
       )}
@@ -269,7 +268,7 @@ export const CTA: React.FC<{ durationInFrames: number }> = ({ durationInFrames }
           <div style={{ transform: `scale(${1 + beatPulse(f) * 0.03})` }}><Logo size={(vertical ? 160 : 180) * u} delay={0} color={ink.ink} /></div>
           <Headline text="Your money, *finally in one place.*" size={(vertical ? 66 : 72) * u} delay={BEAT * 1.5} align="center" maxWidth={(vertical ? 950 : 1600) * u} />
           <div style={{ position: "relative", overflow: "hidden", padding: `${30 * u}px ${76 * u}px`, borderRadius: 99, background: ink.blue, fontFamily: fonts.sans,
-            fontSize: (vertical ? 52 : 48) * u, fontWeight: 900, color: "#fff", boxShadow: `0 ${24 * u}px ${50 * u}px -${14 * u}px rgba(31,94,255,.6)`,
+            fontSize: (vertical ? 52 : 48) * u, fontWeight: 900, color: "#0B0F14", boxShadow: `0 ${24 * u}px ${50 * u}px -${14 * u}px rgba(178,250,28,.45)`,
             opacity: btn, transform: `scale(${(0.6 + 0.4 * btn) * (1 + beatPulse(f) * 0.03)})` }}>
             {config.cta}
             <div style={{ position: "absolute", top: 0, bottom: 0, left: `${sweep}%`, width: "40%", background: "linear-gradient(100deg, transparent, rgba(255,255,255,.7), transparent)", transform: "skewX(-20deg)" }} />

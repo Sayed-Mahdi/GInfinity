@@ -3,6 +3,7 @@ import { Bell, MessageCircle } from "lucide-react";
 import React from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { useLayout } from "../../components/layout";
+import { InfinityMark } from "../../components/Logo";
 import { ease } from "../../components/motion";
 import { fonts } from "../../theme";
 import { BEAT } from "../beat";
@@ -152,8 +153,6 @@ export const Problem: React.FC = () => {
 };
 
 // ------------------------------------------------------------------ 3. Turn: the desk clears, one ink line becomes ∞ (0:12–0:16)
-// Lemniscate as one continuous stroke, in a 1000×500 box.
-const LEMNISCATE = "M 500 250 C 600 100, 880 80, 880 250 C 880 420, 600 400, 500 250 C 400 100, 120 80, 120 250 C 120 420, 400 400, 500 250";
 export const Turn: React.FC = () => {
   const f = useCurrentFrame();
   const { u, vertical } = useLayout();
@@ -164,11 +163,12 @@ export const Turn: React.FC = () => {
       {/* the paper wipes clean left→right */}
       <AbsoluteFill style={{ background: "#000", clipPath: `inset(0 ${100 - sweep * 100}% 0 0)` }} />
       {/* a single ink line enters from the left margin and draws the ∞ */}
-      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 50 * u }}>
+      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 50 * u,
+        opacity: interpolate(f, [108, 120], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) /* clear the stage before the drop */ }}>
         <div style={{ position: "relative", width: markW, height: markW / 2 }}>
           <InkLine d={`M -600 250 L 500 250`} from={6} to={26} width={1000} height={500} stroke={9} color={ink.ink}
             style={{ width: markW, height: markW / 2, opacity: interpolate(f, [24, 30], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }} />
-          <InkLine d={LEMNISCATE} from={24} to={64} width={1000} height={500} stroke={14} color={ink.blue} style={{ width: markW, height: markW / 2 }} />
+          <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)" }}><InfinityMark size={markW * 0.46} delay={24} drawFrames={30} /></div>
         </div>
         <Headline text="What if it all lived in *one place?*" size={(vertical ? 78 : 88) * u} delay={60} align="center" maxWidth={(vertical ? 950 : 1600) * u} />
       </AbsoluteFill>

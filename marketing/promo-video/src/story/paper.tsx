@@ -14,7 +14,7 @@ export const ink = {
   inkSoft: "#9AA4B2",        // secondary text
   rule: "transparent",
   margin: "transparent",
-  blue: "#3D8BFF",           // electric blue accent
+  blue: "#B2FA1C",           // brand accent: StalkMoney lime (name kept so every scene follows)
   green: "#2BD9A0",
   red: "#FF4D4F",
   marker: "transparent",
