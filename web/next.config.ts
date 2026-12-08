@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const isProduction = process.env.NODE_ENV === "production";
 
 // SEC-02. Enforced everywhere: headers that cannot break the UI.
-//   frame-ancestors/X-Frame-Options stop other sites from framing GInfinity (clickjacking).
+//   frame-ancestors/X-Frame-Options stop other sites from framing StalkMoney (clickjacking).
 const securityHeaders = [
   { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
   { key: "X-Frame-Options", value: "DENY" },

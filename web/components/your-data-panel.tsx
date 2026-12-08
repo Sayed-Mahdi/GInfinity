@@ -66,7 +66,7 @@ export function YourDataPanel() {
     </div></div>
     <div className="settings-info"><Trash2 size={21}/><div>
       <strong>Delete your account</strong>
-      <p>Permanently erases your GInfinity data and sign-in. This cannot be undone, so download your data first if you want a copy.</p>
+      <p>Permanently erases your StalkMoney data and sign-in. This cannot be undone, so download your data first if you want a copy.</p>
       {!preview && <button type="button" className="secondary-button" disabled={busy !== ""} onClick={() => void startDeletion()}>
         <Trash2 size={15}/> {busy === "preview" ? "Checking…" : "Delete my account…"}
       </button>}

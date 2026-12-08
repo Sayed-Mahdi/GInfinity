@@ -1,6 +1,6 @@
 """Base v0.1 transactions table, so a fresh database can be built with `alembic upgrade head`.
 
-GInfinity's first ledger table predates Alembic, and 20261020_0001 alters it
+StalkMoney's first ledger table predates Alembic, and 20261020_0001 alters it
 without creating it. Existing databases already have the table (and are past this
 revision, so Alembic never runs it there); the table is only created when missing.
 Later revisions add account_id (0001) and user_id (0002).

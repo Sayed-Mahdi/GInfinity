@@ -1,4 +1,4 @@
-"""GInfinity v2.22 -- permission-checked, read-only control center.
+"""StalkMoney v2.22 -- permission-checked, read-only control center.
 
 Admin and developer roles are explicitly allowlisted by verified Clerk user IDs.
 All financial records retain their existing owners. No mutation endpoints exist.
@@ -18,11 +18,11 @@ from sqlalchemy import text
 
 from backend.auth import CurrentUser, DB
 
-# The normal GInfinity backend already uses the root .env. Also load it here so
+# The normal StalkMoney backend already uses the root .env. Also load it here so
 # allowlists work when this module is imported on its own during tests.
 load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
 
-router = APIRouter(prefix="/api/control", tags=["GInfinity Control Center"])
+router = APIRouter(prefix="/api/control", tags=["StalkMoney Control Center"])
 STARTED_AT = datetime.now(timezone.utc)
 
 

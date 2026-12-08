@@ -1,8 +1,8 @@
-# GInfinity G Split v0.9.3 — Private Smart Receipts checkbox hotfix
+# StalkMoney G Split v0.9.3 — Private Smart Receipts checkbox hotfix
 
 ## Fix
 
-When uploading a receipt directly to G Split and checking **Also save to my private Smart Receipts**, GInfinity must not treat an existing personal vault copy as though the user selected the same saved receipt for another group expense.
+When uploading a receipt directly to G Split and checking **Also save to my private Smart Receipts**, StalkMoney must not treat an existing personal vault copy as though the user selected the same saved receipt for another group expense.
 
 The group upload stores its own group-authorized attachment. The optional personal receipt-only copy is created or reused in the user's own Smart Receipts vault; it **does not create a bank transaction**. These are independent operations. The `receipt_id` relation remains available to the separate **Use saved receipt** workflow, including its existing duplicate-ID guard.
 
@@ -10,7 +10,7 @@ This update preserves existing split groups, edits, invitations, and receipt att
 
 ## Install
 
-From your GInfinity project root, unzip the package (`unzip -o ... -d .`). No database migration is required. The uvicorn backend should auto-reload if running with `--reload`. Run:
+From your StalkMoney project root, unzip the package (`unzip -o ... -d .`). No database migration is required. The uvicorn backend should auto-reload if running with `--reload`. Run:
 
 ```sh
 source .venv/bin/activate

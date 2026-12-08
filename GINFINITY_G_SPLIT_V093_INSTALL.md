@@ -1,4 +1,4 @@
-# GInfinity v0.9.3 — G Split receipts, sharing and editable totals
+# StalkMoney v0.9.3 — G Split receipts, sharing and editable totals
 
 This is a **patch to the currently working v0.9.2**, not a complete application.
 The original black/silver G Suite layout, v0.9.2 invitations and activity history,

@@ -1,10 +1,10 @@
-# GInfinity v0.3 — Apple-inspired Silver UI
+# StalkMoney v0.3 — Apple-inspired Silver UI
 
-A new **Next.js** frontend for your **existing** GInfinity v0.2 FastAPI + PostgreSQL app.
+A new **Next.js** frontend for your **existing** StalkMoney v0.2 FastAPI + PostgreSQL app.
 
 ## What changes
 
-- Adds a NEW `web/` folder to your GInfinity project. It does **not** overwrite `backend/`, `frontend/`, Docker, or PostgreSQL.
+- Adds a NEW `web/` folder to your StalkMoney project. It does **not** overwrite `backend/`, `frontend/`, Docker, or PostgreSQL.
 - New minimalist black/silver **dark mode** and light gray/white **light mode**.
 - Persistent toggle in top-right corner (also in Settings).
 - Fixed desktop sidebar + responsive mobile navigation.
@@ -85,4 +85,4 @@ npm run typecheck
 npm run build
 ```
 
-If the UI says it cannot connect to GInfinity, check that the FastAPI server is running on port 8002. If `npm` isn't found inside Ubuntu, install a supported Node.js version in Ubuntu and retry; don't run Node from Windows PowerShell against a WSL UNC path.
+If the UI says it cannot connect to StalkMoney, check that the FastAPI server is running on port 8002. If `npm` isn't found inside Ubuntu, install a supported Node.js version in Ubuntu and retry; don't run Node from Windows PowerShell against a WSL UNC path.

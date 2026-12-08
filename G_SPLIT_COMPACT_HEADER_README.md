@@ -1,4 +1,4 @@
-# GInfinity G Split — Compact Header Fix (v0.9.1)
+# StalkMoney G Split — Compact Header Fix (v0.9.1)
 
 This update **removes the oversized “Every bill, beautifully split” banner** and its decorative division glyph. It replaces them with a small **Split Bills** heading and the same working **New group** and **Add expense** actions, aligned in a compact row. No backend, database, API, app-shell, sidebar, G Suite home page, or voice files are touched.
 

@@ -73,10 +73,10 @@ export default function GVoiceSmart({ onClose, onAsk }: VoiceProps) {
             </button>
             <button type="button" className="gi-v121-secondary" onClick={() => setMode("local")}>Use original local voice</button>
             <p className="gi-v121-provider-note">Recommended Stable Local Voice separates listening (Whisper), reasoning (your existing G AI / Qwen and financial tools), and speech (Kokoro neural voice when configured, otherwise browser fallback). For reliability, use Interrupt while G speaks; hands-free listening resumes when it finishes. No OpenAI API needed.</p>
-            <p className="gi-v121-provider-note">Nemotron uses your local GPU and does not send microphone audio to OpenAI. GInfinity financial questions use your existing authenticated G AI backend. This localhost mode is for development, not public deployment.</p>
+            <p className="gi-v121-provider-note">Nemotron uses your local GPU and does not send microphone audio to OpenAI. StalkMoney financial questions use your existing authenticated G AI backend. This localhost mode is for development, not public deployment.</p>
             <p className="gi-v121-provider-note">
               {status?.available
-                ? "Cloud mode sends your microphone audio to OpenAI. Relevant GInfinity answers are sent for speaking; your API key stays on the server. By starting, you agree to this processing."
+                ? "Cloud mode sends your microphone audio to OpenAI. Relevant StalkMoney answers are sent for speaking; your API key stays on the server. By starting, you agree to this processing."
                 : lookupError || "Cloud voice is disabled until you configure the backend. Local mode uses Whisper and browser speech, with manual interruption."}
             </p>
           </>}
@@ -136,7 +136,7 @@ function GVoiceRealtime({ onClose, onAsk, onLocal }: VoiceProps & { onLocal: () 
         // The existing /api/g/chat endpoint authenticates with Clerk, scopes DB reads
         // to the signed-in user, and does not expose raw database credentials.
         const result = await onAskRef.current(question);
-        output = result ? result.slice(0, 9000) : "GInfinity's private data lookup was unavailable. Ask the user to try again.";
+        output = result ? result.slice(0, 9000) : "StalkMoney's private data lookup was unavailable. Ask the user to try again.";
         if (activeRef.current) setAnswered(output);
       }
     } catch {
@@ -297,7 +297,7 @@ function GVoiceRealtime({ onClose, onAsk, onLocal }: VoiceProps & { onLocal: () 
             </button>}
           <button type="button" className="gi-voice-end-action" onClick={() => { stop(); onClose(); }}><Square size={15} fill="currentColor"/> End</button>
         </div>
-        <p className="gi-voice-privacy"><Headphones size={14}/> Live cloud audio · Automatic interruptions · GInfinity read-only financial tools</p>
+        <p className="gi-voice-privacy"><Headphones size={14}/> Live cloud audio · Automatic interruptions · StalkMoney read-only financial tools</p>
         <audio ref={audioRef} autoPlay playsInline style={{ display: "none" }}/>
       </div>
     </div>

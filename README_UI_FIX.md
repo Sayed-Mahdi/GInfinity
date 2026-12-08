@@ -1,6 +1,6 @@
-# GInfinity v0.3.1 — Black & Silver Layout Correction
+# StalkMoney v0.3.1 — Black & Silver Layout Correction
 
-This ZIP is a frontend-only design patch for your installed **GInfinity v0.3 Silver UI**.
+This ZIP is a frontend-only design patch for your installed **StalkMoney v0.3 Silver UI**.
 It replaces only:
 
 - `web/app/page.tsx` — overview layout

@@ -1,4 +1,4 @@
-# GInfinity v0.10.2 — Accounts Quick Actions
+# StalkMoney v0.10.2 — Accounts Quick Actions
 
 This is an Accounts-page-only UI update. It does not change G Budgets,
 G Goals, G Investments, G Suite, G AI, Voice Mode, backend API, database,

@@ -91,7 +91,7 @@ export function setSessionTokenGetter(getter: (() => Promise<string | null>) | n
 export async function request<T>(path: string, options?: RequestInit): Promise<T> {
   if (!getSessionToken) throw new Error('Clerk is still initializing. Try again in a moment.');
   const token = await getSessionToken();
-  if (!token) throw new Error('Please sign in to GInfinity.');
+  if (!token) throw new Error('Please sign in to StalkMoney.');
   let response: Response;
   try {
     response = await fetch(path, {
@@ -106,7 +106,7 @@ export async function request<T>(path: string, options?: RequestInit): Promise<T
       },
     });
   } catch {
-    throw new Error('Cannot connect to GInfinity. Check FastAPI on port 8003 and Next.js on port 3001.');
+    throw new Error('Cannot connect to StalkMoney. Check FastAPI on port 8003 and Next.js on port 3001.');
   }
   if (!response.ok) {
     let reason = `Request failed (${response.status})`;
@@ -126,7 +126,7 @@ export async function request<T>(path: string, options?: RequestInit): Promise<T
 export async function fetchSmartReceiptFile(id: number): Promise<Blob> {
   if (!getSessionToken) throw new Error("Authentication is still initializing.");
   const token = await getSessionToken();
-  if (!token) throw new Error("Please sign in to GInfinity.");
+  if (!token) throw new Error("Please sign in to StalkMoney.");
 
   const response = await fetch(`/api/receipts/${id}/file`, {
     cache: "no-store",
@@ -146,9 +146,9 @@ export async function fetchSmartReceiptFile(id: number): Promise<Blob> {
 }
 
 export async function fetchGroupSplitReceipt(groupId:number, expenseId:number):Promise<Blob> {
-  if (!getSessionToken) throw new Error('GInfinity authentication is still initializing.');
+  if (!getSessionToken) throw new Error('StalkMoney authentication is still initializing.');
   const token = await getSessionToken();
-  if (!token) throw new Error('Please sign in to GInfinity.');
+  if (!token) throw new Error('Please sign in to StalkMoney.');
   const response = await fetch(`/api/split/groups/${groupId}/expenses/${expenseId}/receipt`,{
     cache:'no-store',credentials:'same-origin',headers:{Authorization:`Bearer ${token}`}
   });
@@ -239,7 +239,7 @@ export const vaultApi = {
 export async function fetchVaultDocumentFile(id: number): Promise<Blob> {
   if (!getSessionToken) throw new Error('Authentication is still initializing.');
   const token = await getSessionToken();
-  if (!token) throw new Error('Please sign in to GInfinity.');
+  if (!token) throw new Error('Please sign in to StalkMoney.');
   const response = await fetch(`/api/vault/documents/${id}/file`, {
     cache: 'no-store', credentials: 'same-origin', headers: {Authorization: `Bearer ${token}`},
   });
@@ -333,7 +333,7 @@ export type DeletionResult = { deleted: boolean; records_deleted: Record<string,
 export async function downloadMyData(): Promise<{ blob: Blob; filename: string }> {
   if (!getSessionToken) throw new Error('Authentication is still initializing.');
   const token = await getSessionToken();
-  if (!token) throw new Error('Please sign in to GInfinity.');
+  if (!token) throw new Error('Please sign in to StalkMoney.');
   const response = await fetch('/api/me/export', { cache: 'no-store', credentials: 'same-origin', headers: { Authorization: `Bearer ${token}` } });
   if (!response.ok) {
     let reason = `Export failed (${response.status})`;
@@ -341,7 +341,7 @@ export async function downloadMyData(): Promise<{ blob: Blob; filename: string }
     throw new Error(reason);
   }
   const match = /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') || '');
-  return { blob: await response.blob(), filename: match?.[1] || 'ginfinity-export.zip' };
+  return { blob: await response.blob(), filename: match?.[1] || 'stalkmoney-export.zip' };
 }
 
 export const privacyApi = {

@@ -1,4 +1,4 @@
-/* GInfinity v0.11.3 · Budgets, compact page only.
+/* StalkMoney v0.11.3 · Budgets, compact page only.
    No global overrides; Goals/Investments keep their existing planning styles. */
 .page{display:flex;flex-direction:column;gap:13px;min-width:0;width:100%;color:var(--text)}
 .header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;min-height:76px;padding:8px 0 18px;border-bottom:1px solid var(--border-light)}

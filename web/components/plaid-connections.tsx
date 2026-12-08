@@ -100,7 +100,7 @@ export function PlaidConnections({ onData, compact = false, refreshKey = 0 }: {o
     let active = true;
     const fetchData = async () => {
       try {
-        // This component loads only in the authenticated GInfinity shell.
+        // This component loads only in the authenticated StalkMoney shell.
         await reload();
       } catch (cause) {
         if (active) setError((cause as Error).message);

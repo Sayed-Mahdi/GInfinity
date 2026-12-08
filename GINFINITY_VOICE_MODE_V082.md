@@ -1,4 +1,4 @@
-# GInfinity Voice Mode v0.8.2
+# StalkMoney Voice Mode v0.8.2
 
 This is a **local, turn-by-turn voice conversation**, not a real-time full-duplex speech API. Your normal Financial Intelligence chat and existing G AI endpoint remain in place.
 
@@ -13,7 +13,7 @@ This is a **local, turn-by-turn voice conversation**, not a real-time full-duple
 
 ## Installation
 
-Requires prior working GInfinity v0.8.1 installation, with `faster-whisper` and working audio decoding (previously fixed by `pip install "av<19"`). No Python dependencies or database migration are added by this package.
+Requires prior working StalkMoney v0.8.1 installation, with `faster-whisper` and working audio decoding (previously fixed by `pip install "av<19"`). No Python dependencies or database migration are added by this package.
 
 1. Download `ginfinity-voice-mode-v082.zip` in ChatGPT.
 2. Open a WSL bash terminal in VS Code. The commands below locate your Windows Downloads folder.
@@ -50,4 +50,4 @@ This package changes only:
 - `web/components/g-voice-mode.tsx`
 - `web/app/g-ai/voice-mode.css`
 
-The database, files under `backend/`, and GInfinity's existing global CSS are unchanged.
+The database, files under `backend/`, and StalkMoney's existing global CSS are unchanged.

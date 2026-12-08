@@ -1,4 +1,4 @@
-# GInfinity receipt AI hotfix — compatible with G Split v0.9.3
+# StalkMoney receipt AI hotfix — compatible with G Split v0.9.3
 
 This **scanner-only hotfix** updates `backend/receipt_vision.py`, which is shared by G Split's receipt preview and personal Smart Receipts. It does not alter the G Suite UI, expense editor, voice mode, database tables, or existing data.
 
@@ -11,7 +11,7 @@ This **scanner-only hotfix** updates `backend/receipt_vision.py`, which is share
 
 ## Installation
 
-From WSL Bash, in the GInfinity project root:
+From WSL Bash, in the StalkMoney project root:
 
 ```bash
 ZIP=$(find /mnt/c/Users/sayed/Downloads -maxdepth 1 -type f -iname 'ginfinity-receipt-ai-hotfix-v093*.zip' -print -quit)

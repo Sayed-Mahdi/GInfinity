@@ -1,4 +1,4 @@
-# GInfinity v0.11.6 — Investments Portfolio List & Logos
+# StalkMoney v0.11.6 — Investments Portfolio List & Logos
 
 ## Scope
 
@@ -29,7 +29,7 @@ No actual brokerage connections, trade execution, live stock quotes, automatic
 portfolio repricing or paid market-data provider. These need provider contracts,
 permissions, backend integration and testing. Until then, displayed values are
 based on the **manual price snapshot** and **manual trading records** already
-in GInfinity. Portfolio Value may be a partial valuation when assets are unpriced.
+in StalkMoney. Portfolio Value may be a partial valuation when assets are unpriced.
 
 ## Install — use Ubuntu WSL terminal, not PowerShell
 
@@ -61,7 +61,7 @@ cd web && npx tsc --noEmit
 
 ## Logo architecture and privacy
 
-The new logo component reuses GInfinity's v0.11.1 Subscription brand resolver
+The new logo component reuses StalkMoney's v0.11.1 Subscription brand resolver
 for unfamiliar company names and adds an Investment ticker catalog for accurate
 symbol-based matching. No external logo is treated as proof of an asset identity.
 

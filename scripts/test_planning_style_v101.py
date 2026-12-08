@@ -1,4 +1,4 @@
-"""GInfinity planning-style integrity check (stdlib only).
+"""StalkMoney planning-style integrity check (stdlib only).
 
 Originally (v0.10.1) Budgets, Goals and Investments shared web/app/planning.module.css.
 Each page now imports its own CSS Module, so this checks that every class a page

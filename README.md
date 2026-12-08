@@ -1,4 +1,4 @@
-# GInfinity — local development MVP
+# StalkMoney — local development MVP
 
 A Google Drive–backed, single-user financial tracker prototype. Financial records are **only persisted in the configured Google Drive folder**. OAuth credentials (not financial data) are saved locally in `.auth/token.json` for development.
 

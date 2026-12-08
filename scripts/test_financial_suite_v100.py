@@ -1,4 +1,4 @@
-"""Offline integration tests; uses in-memory SQLite, never live GInfinity data."""
+"""Offline integration tests; uses in-memory SQLite, never live StalkMoney data."""
 import sys
 from datetime import date
 from decimal import Decimal

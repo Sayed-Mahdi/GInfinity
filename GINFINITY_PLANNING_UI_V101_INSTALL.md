@@ -1,4 +1,4 @@
-# GInfinity v0.10.1 — Budgets / Goals / Investments visual consistency
+# StalkMoney v0.10.1 — Budgets / Goals / Investments visual consistency
 
 Base: `ginfinity-financial-suite-v100-20261020` (commit `c38d852`).
 
@@ -6,14 +6,14 @@ Base: `ginfinity-financial-suite-v100-20261020` (commit `c38d852`).
 
 - Replaces **only** the complete `web/app/planning.module.css` stylesheet shared by Budgets, Goals, and Investments.
 - Adds one dependency-free check: `scripts/test_planning_style_v101.py`.
-- Matches the existing GInfinity black-and-silver tokens, typography hierarchy, modest 4-card metric strip, panel borders, buttons and inputs.
+- Matches the existing StalkMoney black-and-silver tokens, typography hierarchy, modest 4-card metric strip, panel borders, buttons and inputs.
 - Compact responsive list/form panels; selected Goal and Investment rows are **left-aligned** with a subtle silver inset indicator rather than oversized outlined centered content.
 - Improved light/dark input color schemes, scrollable dialogs, keyboard focus outlines, and narrow-window behavior.
 - No changes to routes, JSX, Python backends, auth, G AI, Voice Mode, calculations, data, or database schema.
 
 ## Install from Windows Downloads, using WSL terminal
 
-The GInfinity backend/frontend may remain running; Next dev automatically reloads CSS.
+The StalkMoney backend/frontend may remain running; Next dev automatically reloads CSS.
 
 ```bash
 cd ~/projects/ginfinity
@@ -46,7 +46,7 @@ Please check that current records are preserved, selected rows align left, dialo
 cd ~/projects/ginfinity
 git add web/app/planning.module.css scripts/test_planning_style_v101.py GINFINITY_PLANNING_UI_V101_INSTALL.md
 git diff --cached --check
-git commit -m "GInfinity v0.10.1: Unified planning UI"
+git commit -m "StalkMoney v0.10.1: Unified planning UI"
 git tag ginfinity-planning-ui-v101-20261020
 ```
 

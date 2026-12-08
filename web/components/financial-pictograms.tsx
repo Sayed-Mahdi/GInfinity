@@ -1,6 +1,6 @@
 "use client";
 
-/** GInfinity original, two-tone vector illustrations for common transaction categories.
+/** StalkMoney original, two-tone vector illustrations for common transaction categories.
  * These are category pictograms; they intentionally do not imitate corporate logos.
  */
 import type { ReactNode } from "react";

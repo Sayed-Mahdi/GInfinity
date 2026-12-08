@@ -1,4 +1,4 @@
-"""Read-only, authenticated market price overlay for GInfinity investments.
+"""Read-only, authenticated market price overlay for StalkMoney investments.
 
 No market quote is written to InvestmentAsset or InvestmentTrade. A manually
 recorded price is retained as the fallback. Uses Finnhub only with a server-side
@@ -43,7 +43,7 @@ def _iso(epoch: int | float) -> str:
 def _fetch_quote(symbol: str, api_key: str) -> dict:
     """Return one normalized observation; status never implies a successful trade."""
     endpoint = "https://finnhub.io/api/v1/quote?" + urlencode({"symbol": symbol})
-    request = Request(endpoint, headers={"Accept": "application/json", "User-Agent": "GInfinityPortfolio/0.11.8", "X-Finnhub-Token": api_key})
+    request = Request(endpoint, headers={"Accept": "application/json", "User-Agent": "StalkMoneyPortfolio/0.11.8", "X-Finnhub-Token": api_key})
     try:
         with urlopen(request, timeout=5) as response:
             raw = json.load(response)

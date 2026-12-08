@@ -1,6 +1,6 @@
-# GInfinity — AI Vision & Voice Update v0.8
+# StalkMoney — AI Vision & Voice Update v0.8
 
-**This is a replacement-file package for your existing GInfinity project.** It was prepared from the 13 source files you uploaded. It does not contain `.env`, database data, tokens, model weights, or private receipts. It does not require a database migration (your existing Alembic revision `20261020_0007` remains current).
+**This is a replacement-file package for your existing StalkMoney project.** It was prepared from the 13 source files you uploaded. It does not contain `.env`, database data, tokens, model weights, or private receipts. It does not require a database migration (your existing Alembic revision `20261020_0007` remains current).
 
 ## What's included
 
@@ -8,7 +8,7 @@
 - **Cleaner product extraction:** avoid saving subtotal/tax/tender/payment rows as items. Display recognition warnings and keep review editable.
 - **Correct saved items:** edit product names/prices inside a previously saved receipt, so G can answer with corrected names.
 - **Recover legacy receipt files:** reattach the **identical original file** to a receipt saved before image retention was enabled; SHA-256 must match. There is no way to recover a discarded file without a matching copy.
-- **Voice input:** a mic control in G AI records up to 20 seconds. An authenticated `/api/g/transcribe` endpoint transcribes locally with faster-whisper; text appears in the composer for you to approve and send. Audio is temporary and never saved as part of GInfinity.
+- **Voice input:** a mic control in G AI records up to 20 seconds. An authenticated `/api/g/transcribe` endpoint transcribes locally with faster-whisper; text appears in the composer for you to approve and send. Audio is temporary and never saved as part of StalkMoney.
 - **Spoken answers:** Listen/Stop button uses your **browser/operating system's speech synthesis**, not Kokoro. Depending on browser and selected voice, synthesis might use an online voice; it is *not guaranteed offline*. Local Whisper transcription remains local after initial model download.
 - **Better chat model:** defaults to Qwen3.5 9B (install below). Exact financial calculations remain generated from your database.
 

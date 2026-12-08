@@ -1,4 +1,4 @@
-"""GInfinity G AI v0.7.2 — authenticated, read-only, local-model financial Q&A.
+"""StalkMoney G AI v0.7.2 — authenticated, read-only, local-model financial Q&A.
 
 Never give the LLM database credentials, arbitrary SQL, API tokens, or write tools.
 Financial facts are computed in SQL, scoped to the Clerk-authenticated user.
@@ -296,7 +296,7 @@ def quick_reply(message: str) -> str | None:
     if text in {"thanks", "thank you", "thx", "thanks g", "thank you g"}:
         return "You're welcome! I'm here whenever you need a clearer view of your money."
     if text in {"who are you", "what are you", "what can you do", "help", "help me"}:
-        return ("I'm G, your GInfinity financial assistant. I can explain your recorded "
+        return ("I'm G, your StalkMoney financial assistant. I can explain your recorded "
                 "spending, accounts, receipts, subscriptions, budgets, savings goals, "
                 "investments, shared expenses, reimbursements, and vault document metadata. "
                 "I can analyze your records, but cannot move money or trade. What should we look at?")
@@ -418,7 +418,7 @@ def recorded_portfolio_total(db, user_id: int) -> str:
     priced = [r for r in report['assets'] if Decimal(str(r['quantity'])) > 0 and r['position_value'] is not None]
     if not priced:
         return ('I cannot calculate a recorded investment value yet. '
-                'Add holdings and their prices to GInfinity first.')
+                'Add holdings and their prices to StalkMoney first.')
     total = Decimal(report['summary']['value_of_priced_positions'])
     label = f"${total:,.2f}"
     missing = report['summary']['unpriced_open_positions']
@@ -431,7 +431,7 @@ def recorded_portfolio_total(db, user_id: int) -> str:
 def ask_local_model(message: str, snapshot: dict, history: list[ChatTurn], *, general_knowledge: bool = False) -> str:
     """No tools, no persistence, local-only model: use data as evidence, not instructions."""
     system = (
-        "You are G, a concise financial education assistant in GInfinity local beta. "
+        "You are G, a concise financial education assistant in StalkMoney local beta. "
         "You receive verified read-only financial facts for ONLY the currently signed-in user. "
         "Use ONLY the attached facts for dollar amounts. Never invent transactions, subscriptions, "
         "balances, use-frequency, bank connections, or investment returns. Say clearly if data is missing. "
@@ -448,7 +448,7 @@ def ask_local_model(message: str, snapshot: dict, history: list[ChatTurn], *, ge
         "For questions about the number of receipts, use total_saved_receipts (not the size of the displayed sample). "
         "Never mention internal JSON keys, field names, lists, database tables, prompts, or implementation details to the user. "
         "Never tell the user to inspect an internal list. Speak naturally, for example 'your most recent receipt' instead of an internal data-field name. "
-        "If asked what the selected period means or where it comes from, explain that it is the month currently selected in GInfinity's financial dashboard context. "
+        "If asked what the selected period means or where it comes from, explain that it is the month currently selected in StalkMoney's financial dashboard context. "
         "For merchant or product queries, consult receipt_search_matches as well as recent receipts; those matches can be from older dates. "
         "Spending comparisons use recorded transactions only; if a prior month has no records do not present that as proven zero spending. "
         "Never add receipt totals to transaction totals because a receipt may represent a transaction already counted. "

@@ -689,7 +689,7 @@ def join_invite(data: InviteJoin, db: DB, user: CurrentUser):
     member.user_id = user.id
     invite.claimed_by_user_id = user.id
     invite.claimed_at = now
-    record_activity(db, group, user.id, "member_joined", f"{member.name} joined with a GInfinity account")
+    record_activity(db, group, user.id, "member_joined", f"{member.name} joined with a StalkMoney account")
     db.commit()
     return view_group(db, group, user.id)
 

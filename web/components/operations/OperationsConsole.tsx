@@ -161,7 +161,7 @@ export function OperationsConsole({mode}:{mode:Mode}) {
   return <main className={styles.root} data-ginfinity-operations={mode}>
     <div className={styles.layout}>
       <aside className={styles.sidebar}>
-        <Link href="/staff" className={styles.logo}><span className={styles.logoMark}>G</span><span>GInfinity<small>STAFF OPERATIONS · V2.24</small></span></Link>
+        <Link href="/staff" className={styles.logo}><span className={styles.logoMark}>G</span><span>StalkMoney<small>STAFF OPERATIONS · V2.24</small></span></Link>
         {/* GINFINITY_V224_OPS */}
         <div className={styles.sideLabel}>WORKSPACE</div>
         {nav.map(item=>{const Icon=item.icon;return <button type="button" key={item.id} className={`${styles.navItem} ${screen===item.id?styles.navSelected:""}`} onClick={()=>change(item.id)}><Icon size={17}/>{item.name}</button>;})}
@@ -172,7 +172,7 @@ export function OperationsConsole({mode}:{mode:Mode}) {
       </aside>
       <section className={styles.content}>
         <header className={styles.topbar}>
-          <div><p className={styles.eyebrow}>GINFINITY / {mode.toUpperCase()} OPERATIONS</p><h1>{title[screen]}</h1><p className={styles.subheading}>Live operational data · actions are permission checked and audited</p></div>
+          <div><p className={styles.eyebrow}>STALKMONEY / {mode.toUpperCase()} OPERATIONS</p><h1>{title[screen]}</h1><p className={styles.subheading}>Live operational data · actions are permission checked and audited</p></div>
           <div className={styles.headerRight}><span className={styles.roleLabel}><ShieldCheck size={14}/>{roles.length?roles.join(" / "):"Restricted"}</span><button type="button" className={styles.primaryButton} onClick={()=>setRefresh(n=>n+1)} disabled={loading}><RefreshCcw size={15}/> Refresh</button></div>
         </header>
         {error&&<div className={styles.error} role="alert"><XCircle size={18}/><span>{error}</span><button onClick={()=>setError("")} aria-label="Dismiss error">×</button></div>}
@@ -214,9 +214,9 @@ export function OperationsConsole({mode}:{mode:Mode}) {
               {!can("admin") && <p>Only an authorized admin or platform owner can reveal the registered email.</p>}
             </div>
             <div className={styles.compactGrid}>{Object.entries(selectedUser.stats).filter(([key])=>!key.endsWith("at")).map(([k,v])=><div key={k}><span>{k.replaceAll("_"," ")}</span><strong>{v===null?"—":String(v)}</strong></div>)}</div>
-            {can("admin")&&<div className={styles.actionBlock}><h3>Workspace access restriction</h3><p>Suspension blocks this user's authenticated GInfinity API access. It does not revoke their Clerk session or disconnect bank providers.</p>
+            {can("admin")&&<div className={styles.actionBlock}><h3>Workspace access restriction</h3><p>Suspension blocks this user's authenticated StalkMoney API access. It does not revoke their Clerk session or disconnect bank providers.</p>
               <div className={styles.inputRow}><label>Reason (required)<textarea rows={2} value={reason} onChange={e=>setReason(e.target.value)} placeholder="Describe why this administrative change is necessary"/></label><label>Confirm with {selectedUser.stats.suspended?"RESTORE":"SUSPEND"}<input value={confirmation} onChange={e=>setConfirmation(e.target.value)}/></label></div>
-              <button disabled={loading||reason.trim().length<10||confirmation!==(selectedUser.stats.suspended?"RESTORE":"SUSPEND")} className={selectedUser.stats.suspended?styles.primaryButton:styles.dangerButton} onClick={()=>void action(async()=>{await post(`/users/${selectedUser.id}/${selectedUser.stats.suspended?"restore":"suspend"}`,{reason,confirmation});setSelectedUser(null);},"Workspace access updated; audit event recorded.")}>{selectedUser.stats.suspended?"Restore workspace":"Suspend GInfinity access"}</button>
+              <button disabled={loading||reason.trim().length<10||confirmation!==(selectedUser.stats.suspended?"RESTORE":"SUSPEND")} className={selectedUser.stats.suspended?styles.primaryButton:styles.dangerButton} onClick={()=>void action(async()=>{await post(`/users/${selectedUser.id}/${selectedUser.stats.suspended?"restore":"suspend"}`,{reason,confirmation});setSelectedUser(null);},"Workspace access updated; audit event recorded.")}>{selectedUser.stats.suspended?"Restore workspace":"Suspend StalkMoney access"}</button>
             </div>}
           </section>}
         </>}
@@ -280,7 +280,7 @@ export function OperationsConsole({mode}:{mode:Mode}) {
           <section className={styles.panel}><h2>Provider integrations</h2><p className={styles.note}>Configured = credential presence only; stored records = database state. Neither proves a live provider connection.</p><div className={styles.integrationGrid}>{dev.integrations.map(i=><article className={styles.integration} key={i.name}><div className={styles.incidentHeader}><strong>{i.name}</strong><span className={i.configured?styles.good:styles.muted}>{i.configured?"Configuration detected":"Not configured"}</span></div><p>{i.description}</p>{i.record_count&&<div className={styles.kv}>{Object.entries(i.record_count).map(([k,v])=><span key={k}>{k}: {fmt(v)}</span>)}</div>}<small>Live connectivity: {i.live_connection_verified?"Verified":"Not tested"}</small></article>)}</div></section>
           {screen==="billing"&&<section className={styles.panel}><h2>Billing and AI are intentionally unavailable</h2><p className={styles.note}>No real subscription billing provider or OpenAI API is integrated. Revenue, invoices, refunds, model usage, and AI costs cannot be operated until those providers and webhooks are implemented. We don't display fabricated data or functional-looking fake buttons.</p></section>}
         </>}
-        <footer className={styles.footer}><span>GInfinity / internal operations · V2.24</span><span><Clock3 size={13}/> Last refresh {new Date().toLocaleTimeString()}</span></footer>
+        <footer className={styles.footer}><span>StalkMoney / internal operations · V2.24</span><span><Clock3 size={13}/> Last refresh {new Date().toLocaleTimeString()}</span></footer>
       </section>
     </div>
   </main>;

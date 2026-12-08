@@ -1,4 +1,4 @@
-"""Clerk session authentication for GInfinity v0.4.1.
+"""Clerk session authentication for StalkMoney v0.4.1.
 
 Local development only. Financial record ownership remains in PostgreSQL.
 Never trust client-supplied user IDs, profile fields, or unsigned JWT claims.

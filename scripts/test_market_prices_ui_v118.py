@@ -1,4 +1,4 @@
-"""Structure/safety checks. Run from the user's GInfinity project root."""
+"""Structure/safety checks. Run from the user's StalkMoney project root."""
 from pathlib import Path
 
 page = Path('web/app/investments/page.tsx').read_text()

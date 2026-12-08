@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { AlertCircle, ArrowUpRight, LoaderCircle } from "lucide-react";
 
 export function PageTitle({ eyebrow, title, subtitle, right }: { eyebrow?: string; title: string; subtitle?: string; right?: ReactNode }) {
-  return <div className="page-heading"><div><div className="eyebrow">{eyebrow || "GINFINITY / FINANCIAL INTELLIGENCE"}</div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>{right && <div className="heading-actions">{right}</div>}</div>;
+  return <div className="page-heading"><div><div className="eyebrow">{eyebrow || "STALKMONEY / FINANCIAL INTELLIGENCE"}</div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>{right && <div className="heading-actions">{right}</div>}</div>;
 }
 export function Panel({ title, sub, action, children, className = "" }: { title?: string; sub?: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return <section className={`panel ${className}`}>

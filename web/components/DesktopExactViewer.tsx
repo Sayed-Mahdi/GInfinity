@@ -1,6 +1,6 @@
 "use client";
 
-/* GInfinity V2.28: opt-in exact desktop composition on a phone.
+/* StalkMoney V2.28: opt-in exact desktop composition on a phone.
    A same-origin, desktop-width iframe preserves the ORIGINAL React page,
    desktop breakpoints, routing and interaction handlers. The iframe is
    uniformly scaled; it does not duplicate financial components or data. */
@@ -87,7 +87,7 @@ export function DesktopExactViewer({ onExit }: { onExit: (view: "desktop" | "mob
   const frameUrl = `${pathname}${currentSearch}${currentSearch ? "&" : "?"}ginfinityExactFrame=1`;
 
   return <div className="gi-v228-viewer">
-    <div className="gi-v228-controls" role="toolbar" aria-label="GInfinity phone layout options">
+    <div className="gi-v228-controls" role="toolbar" aria-label="StalkMoney phone layout options">
       <div className="gi-v228-view-tabs" role="group" aria-label="Phone layout">
         <button onClick={() => chooseView("mobile")} type="button" aria-pressed="false"><Smartphone size={14}/> Mobile</button>
         <button onClick={() => chooseView("desktop")} type="button" aria-pressed="false"><Columns2 size={14}/> Fit</button>
@@ -104,8 +104,8 @@ export function DesktopExactViewer({ onExit }: { onExit: (view: "desktop" | "mob
         <iframe
           ref={frameRef}
           name={GINFINITY_EXACT_FRAME_NAME}
-          title="GInfinity exact desktop view"
-          // This frame loads only the same-origin, trusted GInfinity application.
+          title="StalkMoney exact desktop view"
+          // This frame loads only the same-origin, trusted StalkMoney application.
           // Do not disable Clerk security or pass tokens through query strings.
           src={frameUrl}
           className="gi-v228-iframe"

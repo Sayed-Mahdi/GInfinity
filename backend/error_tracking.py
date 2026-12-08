@@ -77,7 +77,7 @@ def record(exc: BaseException, method: str, path: str) -> None:
                     {'now': now, 'm': scrub(str(exc)), 's': stack, 'id': row.id})
                 alert = 'Resolved error is back' if row.resolved_at is not None else None
         if alert:
-            _alert(f'GInfinity {alert}: {error_type} on {method} {route} at {location}')
+            _alert(f'StalkMoney {alert}: {error_type} on {method} {route} at {location}')
     except Exception:
         pass  # error tracking must never take the API down
 

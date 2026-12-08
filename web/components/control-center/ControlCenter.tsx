@@ -100,7 +100,7 @@ export function ControlCenter({ mode }: { mode: Mode }) {
       <div className={styles.inner}>
         <header className={styles.topbar}>
           <Link className={styles.back} href="/">
-            <ArrowLeft size={15} aria-hidden="true" /> GInfinity
+            <ArrowLeft size={15} aria-hidden="true" /> StalkMoney
           </Link>
           <div className={styles.toplinks}>
             <span className={styles.topPill}><Shield size={13} /> Restricted access</span>
@@ -111,7 +111,7 @@ export function ControlCenter({ mode }: { mode: Mode }) {
 
         <div className={styles.hero}>
           <div>
-            <div className={styles.eyebrow}><span className={styles.dot} /> GINFINITY / CONTROL CENTER <span className={styles.version}>v2.22</span></div>
+            <div className={styles.eyebrow}><span className={styles.dot} /> STALKMONEY / CONTROL CENTER <span className={styles.version}>v2.22</span></div>
             <h1 className={styles.title}>{isAdmin ? "Admin dashboard" : "Developer dashboard"}</h1>
             <p className={styles.subtitle}>{isAdmin
               ? "A private overview of platform workspaces, imports, and activity."
@@ -134,7 +134,7 @@ export function ControlCenter({ mode }: { mode: Mode }) {
           </div>
         </section>}
 
-        {loading && !overview && !developer && !error && <div className={styles.loading}>Loading live GInfinity data…</div>}
+        {loading && !overview && !developer && !error && <div className={styles.loading}>Loading live StalkMoney data…</div>}
 
         {!error && isAdmin && overview && users && <>
           <div className={styles.sectionTop}>
@@ -241,7 +241,7 @@ export function ControlCenter({ mode }: { mode: Mode }) {
             <p className={styles.hint}>{developer.notes}</p>
           </section>
         </>}
-        <footer className={styles.footer}>GINFINITY · INTERNAL CONTROL CENTER <span>Read-only release · v2.22</span></footer>
+        <footer className={styles.footer}>STALKMONEY · INTERNAL CONTROL CENTER <span>Read-only release · v2.22</span></footer>
       </div>
     </main>
   );

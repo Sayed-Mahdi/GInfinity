@@ -1,5 +1,5 @@
 """Static regression checks for v0.10.5 Transactions quick actions.
-Run from the GInfinity repository root after unzipping the package.
+Run from the StalkMoney repository root after unzipping the package.
 """
 from pathlib import Path
 

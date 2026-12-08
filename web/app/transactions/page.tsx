@@ -63,7 +63,7 @@ const kinds: { value: KindFilter; label: string }[] = [
 const LEDGER_LIMIT = 1000;
 
 export default function TransactionsPage() {
-  // Preserve the current GInfinity Midnight Blue transaction identity icons.
+  // Preserve the current StalkMoney Midnight Blue transaction identity icons.
   const enhanced = useAppearanceStyle() !== "classic-silver";
   const [month, setMonth] = useState("");
   const [mounted, setMounted] = useState(false);

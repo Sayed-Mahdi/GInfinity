@@ -1,4 +1,4 @@
-"""v0.10.4 offline tests, isolated SQLite only (never use live GInfinity data)."""
+"""v0.10.4 offline tests, isolated SQLite only (never use live StalkMoney data)."""
 from datetime import date
 from pathlib import Path
 from types import ModuleType, SimpleNamespace

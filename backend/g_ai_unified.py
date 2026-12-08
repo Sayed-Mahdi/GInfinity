@@ -1,4 +1,4 @@
-"""GInfinity G AI: authenticated, read-only context from existing app features.
+"""StalkMoney G AI: authenticated, read-only context from existing app features.
 
 This adapter NEVER accepts SQL, user ids or table names from LLM output. SQLAlchemy
 queries use the already-authenticated numeric user id. It never reads binary
@@ -18,7 +18,7 @@ from sqlalchemy.orm import defer
 from sqlalchemy.exc import SQLAlchemyError
 
 UNIFIED_MODEL_RULES = (
-    " GInfinity's verified read-only context may include budgets, savings goals, manually "
+    " StalkMoney's verified read-only context may include budgets, savings goals, manually "
     "recorded investments and available Finnhub quotes, split-group accounting, vault document "
     "metadata, reimbursement claims and payments, transaction matches, and period comparisons. Financial values come from the "
     "signed-in user's saved records; do not invent missing values or claim live bank/brokerage "
@@ -372,7 +372,7 @@ def enrich_financial_facts(db, user_id: int, message: str, facts: dict, history=
             # Keep other sections accessible instead of breaking the entire chat.
             db.rollback()
             facts[key] = {'status': 'unavailable',
-                          'note': 'This GInfinity feature is not currently accessible; check backend setup and database migrations.'}
+                          'note': 'This StalkMoney feature is not currently accessible; check backend setup and database migrations.'}
 
     if 'subscriptions' in selection and 'subscriptions' not in facts:
         add('subscriptions', 'subscriptions', lambda: subscriptions_context(db, user_id))

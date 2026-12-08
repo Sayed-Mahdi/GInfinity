@@ -1,4 +1,4 @@
-# GInfinity v0.10.3 — Compact Accounts + Edit Accounts
+# StalkMoney v0.10.3 — Compact Accounts + Edit Accounts
 
 Built on top of the already-installed v0.10.2 Accounts quick-actions UI.
 
@@ -17,7 +17,7 @@ Run from `~/projects/ginfinity`:
 
 ```bash
 git add web/app/accounts/page.tsx web/app/accounts/accounts.module.css scripts/test_accounts_quick_actions_v102.py GINFINITY_ACCOUNTS_QUICK_ACTIONS_V102_INSTALL.md
-git diff --cached --check && git commit -m "GInfinity v0.10.2: Accounts quick actions" && git tag ginfinity-accounts-v102-20261020
+git diff --cached --check && git commit -m "StalkMoney v0.10.2: Accounts quick actions" && git tag ginfinity-accounts-v102-20261020
 ```
 
 If you have already saved v0.10.2, don't make a duplicate commit or tag.
@@ -32,7 +32,7 @@ if [ -n "$ZIP" ]; then
   unzip -o "$ZIP" -d . && \
   python scripts/test_accounts_edit_v103.py && \
   (cd web && npx tsc --noEmit) && \
-  echo 'GINFINITY v0.10.3 INSTALLED'
+  echo 'STALKMONEY v0.10.3 INSTALLED'
 else
   echo 'DOWNLOAD THE ZIP FIRST'
 fi

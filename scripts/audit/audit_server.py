@@ -1,4 +1,4 @@
-"""TEST-ONLY API server for the audit scripts: the real GInfinity API with Clerk checks replaced.
+"""TEST-ONLY API server for the audit scripts: the real StalkMoney API with Clerk checks replaced.
 
 Any bearer token of the form ``user_<name>`` signs in as that test user. This is unsafe by design,
 so it refuses to start unless GINFINITY_AUDIT_SERVER=1 is set AND the database contains no user

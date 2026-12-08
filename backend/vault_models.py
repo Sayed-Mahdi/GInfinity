@@ -1,4 +1,4 @@
-"""Private receipt organization and financial documents for GInfinity Vault.
+"""Private receipt organization and financial documents for StalkMoney Vault.
 
 Receipts remain in smart_receipts; vault metadata never duplicates receipt bytes.
 """

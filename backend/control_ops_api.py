@@ -1,7 +1,7 @@
-"""GInfinity V2.23 operation center: permission-checked actions with audit trail.
+"""StalkMoney V2.23 operation center: permission-checked actions with audit trail.
 
 No API here changes users' financial transactions, bank data, balances, or Clerk
-accounts. Suspension is a GInfinity application-level restriction. Support cases
+accounts. Suspension is a StalkMoney application-level restriction. Support cases
 are internal records, not messages delivered to customers.
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ from backend.auth import CurrentUser, DB
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / '.env', override=False)
-router = APIRouter(prefix='/api/control/ops', tags=['GInfinity Operations V2.23'])
+router = APIRouter(prefix='/api/control/ops', tags=['StalkMoney Operations V2.23'])
 STARTED = time.monotonic()
 
 Role = Literal['admin', 'developer', 'support', 'analyst']
@@ -247,7 +247,7 @@ def suspend(uid: int, data: AccessChange, user: CurrentUser, db: DB, response: R
       VALUES (:uid,TRUE,:reason,:actor)
       ON CONFLICT (user_id) DO UPDATE SET suspended=TRUE,reason=:reason,updated_by=:actor,updated_at=now()'''),
       {'uid':uid,'reason':data.reason,'actor':user.id})
-    audit(db,user,'user.suspend','user',str(uid),'GInfinity application access suspended: '+data.reason)
+    audit(db,user,'user.suspend','user',str(uid),'StalkMoney application access suspended: '+data.reason)
     db.commit()
     _nocache(response)
     return {'ok':True,'workspace_id':uid,'suspended':True,'scope':'ginfinity_app_only'}
@@ -265,7 +265,7 @@ def restore(uid: int, data: AccessChange, user: CurrentUser, db: DB, response: R
     db.execute(text('''UPDATE control_user_access SET suspended=FALSE,reason=:reason,
       updated_by=:actor,updated_at=now() WHERE user_id=:uid'''),
       {'uid':uid,'reason':data.reason,'actor':user.id})
-    audit(db,user,'user.restore','user',str(uid),'GInfinity application access restored: '+data.reason)
+    audit(db,user,'user.restore','user',str(uid),'StalkMoney application access restored: '+data.reason)
     db.commit()
     _nocache(response)
     return {'ok':True,'workspace_id':uid,'suspended':False}
@@ -436,7 +436,7 @@ def import_diagnostics(user: CurrentUser,db:DB,response:Response):
     recent=db.execute(text('''SELECT r.user_id,COUNT(*) AS receipts,MAX(r.created_at) AS latest
       FROM import_receipts r GROUP BY r.user_id ORDER BY latest DESC LIMIT 20''')).mappings().all()
     return {'summary':dict(r),'recent':[dict(x) for x in recent],
-            'tracking_limit':'Historic import failures were not recorded by earlier GInfinity versions. Only committed receipts can be analyzed.'}
+            'tracking_limit':'Historic import failures were not recorded by earlier StalkMoney versions. Only committed receipts can be analyzed.'}
 
 
 def get_config(*names: str) -> bool:
@@ -476,7 +476,7 @@ def developer(user:CurrentUser,db:DB,response:Response,request:Request):
             'integrations':[
                 integration('Clerk',['CLERK_SECRET_KEY','NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY'],description='Configured credentials, not an uptime check'),
                 integration('Plaid',['PLAID_CLIENT_ID','PLAID_SECRET'],records={'accounts':pa,'transactions':pt},description='Previously stored Sandbox records are not a live Plaid connectivity test'),
-                integration('OpenAI API',['OPENAI_API_KEY'],description='Not yet integrated into GInfinity'),
+                integration('OpenAI API',['OPENAI_API_KEY'],description='Not yet integrated into StalkMoney'),
                 integration('Billing provider',['STRIPE_SECRET_KEY'],description='Billing management requires a connected payment provider')
             ],'runtime_note':'Uptime is per process. Unhandled errors are grouped under Errors; no distributed tracing installed'}
 

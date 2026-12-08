@@ -1,4 +1,4 @@
-# GInfinity v0.11.3 — Compact Budgets UI
+# StalkMoney v0.11.3 — Compact Budgets UI
 
 This patch updates the Budgets page only. It does **not** overwrite `web/lib/api.ts`, backend code, database migrations, Goals, Investments, G Suite, Subscriptions, or other recent features.
 
@@ -51,4 +51,4 @@ Copy `budgets-page.tsx` and `app-shell.tsx` from `$SAFE_DIR` to their source pat
 - Transactions and bank balances are not modified by Budgets actions.
 - On-page warnings at 80% or over budget are **not** push notifications.
 - The Bank Connect control is not connected to Plaid or a real financial institution yet.
-- No live bank credentials should be typed into GInfinity until a secure integration is implemented.
+- No live bank credentials should be typed into StalkMoney until a secure integration is implemented.

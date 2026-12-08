@@ -1,5 +1,5 @@
 
-/* GInfinity V2.13 — full toolbar only on Overview.
+/* StalkMoney V2.13 — full toolbar only on Overview.
    Feature workspaces start at the same upper baseline. */
 @media (min-width: 761px) {
   .app-shell.gi-feature-page .gi-feature-mobile-topbar { display: none !important; }

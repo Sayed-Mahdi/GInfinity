@@ -1,6 +1,6 @@
-# GInfinity v0.11.1 — Subscription Brand Logos
+# StalkMoney v0.11.1 — Subscription Brand Logos
 
-Visual-only update for GInfinity **v0.11.0 Subscriptions**.
+Visual-only update for StalkMoney **v0.11.0 Subscriptions**.
 
 ## What's in the patch
 
@@ -12,7 +12,7 @@ Visual-only update for GInfinity **v0.11.0 Subscriptions**.
 
 ## Privacy, availability, and trademarks
 
-Logo images are loaded on demand from `cdn.simpleicons.org` and, when needed, Google's public favicon service. Because the browser contacts those domains, they can receive the user's IP address and requested brand/domain, but `referrerPolicy="no-referrer"` avoids sending the GInfinity page URL. No bank tokens, balances, amounts, or account identifiers are included in those requests. For a production financial application, prefer self-hosting or server-side caching approved logos after a privacy/legal review.
+Logo images are loaded on demand from `cdn.simpleicons.org` and, when needed, Google's public favicon service. Because the browser contacts those domains, they can receive the user's IP address and requested brand/domain, but `referrerPolicy="no-referrer"` avoids sending the StalkMoney page URL. No bank tokens, balances, amounts, or account identifiers are included in those requests. For a production financial application, prefer self-hosting or server-side caching approved logos after a privacy/legal review.
 
 Brand artwork and names may be trademarks of their respective owners. Simple Icons' artwork is made available under its terms; trademark rights and brand guidelines still apply.
 

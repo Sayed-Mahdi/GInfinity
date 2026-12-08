@@ -1,4 +1,4 @@
-"""Authenticated ScribeUp embedded session gateway for GInfinity V2.
+"""Authenticated ScribeUp embedded session gateway for StalkMoney V2.
 
 This does NOT independently cancel merchant contracts. It opens the partner's
 embedded cancellation workflow after explicit user consent. The integration is

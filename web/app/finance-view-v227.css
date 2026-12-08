@@ -1,4 +1,4 @@
-/* GInfinity V2.27: phone-only Desktop Fit/Mobile switch.
+/* StalkMoney V2.27: phone-only Desktop Fit/Mobile switch.
    Scoped to FinanceAppShell; never affects staff, desktop or auth screens.
    Use a real device-width viewport. Do NOT emulate a 1280px viewport. */
 .gi-v227-switch {display:none;}

@@ -1,4 +1,4 @@
-# GInfinity — Security & Data-Integrity Audit (November 2026)
+# StalkMoney — Security & Data-Integrity Audit (November 2026)
 
 **Scope:** backend authorization for every API route; admin, developer and staff permissions;
 financial data integrity (concurrency, edit/delete consequences, database relationships);

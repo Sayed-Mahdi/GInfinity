@@ -8,7 +8,7 @@ import re
 
 shell = Path('web/components/app-shell.tsx')
 if not shell.exists():
-    raise SystemExit('ERROR: Run from the GInfinity repository root.')
+    raise SystemExit('ERROR: Run from the StalkMoney repository root.')
 src = shell.read_text(encoding='utf-8')
 if 'pathname !== "/investments"' in src:
     print('PASS: Investment topbar title already hidden; no AppShell changes.')

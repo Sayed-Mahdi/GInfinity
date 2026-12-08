@@ -1,4 +1,4 @@
-# GInfinity v0.11.8 — Automatic Market Prices (Finnhub, developer integration)
+# StalkMoney v0.11.8 — Automatic Market Prices (Finnhub, developer integration)
 
 ## What this update does
 
@@ -13,9 +13,9 @@
 
 ## Requirements
 
-- An existing GInfinity installation with Investments v0.11.7.
+- An existing StalkMoney installation with Investments v0.11.7.
 - A Finnhub account and API key from [Finnhub](https://finnhub.io/). An account's plan determines its exchange coverage and quote latency.
-- For a local/private prototype only, use an API key permitted by its terms. **Do not use individual/personal licenses for a public commercial GInfinity product without provider permission.** Finnhub offers commercial licenses with redistribution rights through Enterprise agreements: https://api.finnhub.io/pricing-startups-and-enterprise.
+- For a local/private prototype only, use an API key permitted by its terms. **Do not use individual/personal licenses for a public commercial StalkMoney product without provider permission.** Finnhub offers commercial licenses with redistribution rights through Enterprise agreements: https://api.finnhub.io/pricing-startups-and-enterprise.
 - Backend FastAPI normally on `127.0.0.1:8002`; Next.js normally on `localhost:3000`.
 
 ## Step 1 — Backup and install in WSL

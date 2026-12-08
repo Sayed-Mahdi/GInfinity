@@ -317,7 +317,7 @@ export default function GVoiceNemotron({ onClose, onAsk, onLocal }: Props) {
       sock.send(JSON.stringify({ type: "session.update", session: {
         audio: { input: { format: { type: "audio/pcm", rate: ctx.sampleRate } }, output: { format: { type: "audio/pcm", rate: 24000 } } },
         instructions: "You are G. Respond ONLY after an actual user question. Never greet on connection. Keep answers under two short sentences. Never repeat yourself, never say you are listening repeatedly. Be natural, conversational and concise. Use ask_g_finances ONLY for the signed-in user's financial data. Do not ask for account numbers, passwords, PINs, or credentials. Never invent personal balances, trades, or current prices. You may be uncertain about public facts; do not make them up. Never execute financial transactions.",
-        tools: [{ type: "function", name: "ask_g_finances", description: "Get authenticated, read-only answers about signed-in GInfinity financial data; no account numbers required.", parameters: { type: "object", properties: { question: { type: "string" } }, required: ["question"], additionalProperties: false } }],
+        tools: [{ type: "function", name: "ask_g_finances", description: "Get authenticated, read-only answers about signed-in StalkMoney financial data; no account numbers required.", parameters: { type: "object", properties: { question: { type: "string" } }, required: ["question"], additionalProperties: false } }],
       } }));
     };
     sock.onmessage = e => { if (!active.current || ws.current !== sock) return; try { handlePacket(JSON.parse(e.data as string) as VoiceEvent, sock); } catch { /* malformed event */ } };

@@ -16,7 +16,7 @@ const ENDPOINT = "/api/control/ops/me";
 function Status({ title, children, retry, signOutAction }: { title: string; children: ReactNode; retry?: () => void; signOutAction?: () => void }) {
   return <main className={styles.entry}>
     <section className={styles.entryCard}>
-      <div className={styles.brand}><span className={styles.brandIcon}>G</span><span>GInfinity <small>Staff Operations</small></span></div>
+      <div className={styles.brand}><span className={styles.brandIcon}>G</span><span>StalkMoney <small>Staff Operations</small></span></div>
       <div className={styles.lock}><ShieldCheck size={23} aria-hidden="true" /></div>
       <h1>{title}</h1><p>{children}</p>
       {retry && <button className={styles.mainAction} onClick={retry}>Try again</button>}
@@ -98,9 +98,9 @@ export function StaffPortal({ children }: { children: ReactNode }) {
     return <main className={styles.entry}>
       <section className={styles.signInLayout}>
         <div className={styles.intro}>
-          <div className={styles.brand}><span className={styles.brandIcon}>G</span><span>GInfinity <small>Staff Operations</small></span></div>
+          <div className={styles.brand}><span className={styles.brandIcon}>G</span><span>StalkMoney <small>Staff Operations</small></span></div>
           <p className={styles.eyebrow}>INTERNAL ACCESS</p>
-          <h1>Operate GInfinity with confidence.</h1>
+          <h1>Operate StalkMoney with confidence.</h1>
           <p>Authorized staff only. Use your existing Clerk identity. Staff permissions are verified by the server after sign-in.</p>
           <p className={styles.disclaimer}>This is a separate staff portal, not a separate Clerk tenant or independent login session. Configure staff MFA in Clerk before production.</p>
           <Link href="/" className={styles.plainLink}>Return to customer Finance</Link>
@@ -112,9 +112,9 @@ export function StaffPortal({ children }: { children: ReactNode }) {
     </main>;
   }
 
-  if (gate === "checking") return <Status title="Verifying staff permissions">Checking your role with the GInfinity backend…</Status>;
+  if (gate === "checking") return <Status title="Verifying staff permissions">Checking your role with the StalkMoney backend…</Status>;
   if (gate === "error") return <Status title="Staff verification unavailable" retry={() => setAttempt(v => v + 1)}>{problem}</Status>;
-  if (gate === "denied") return <Status title="Access restricted" signOutAction={() => void exit()}>This signed-in identity does not have an authorized GInfinity staff role. Ask a platform owner to grant access or sign out and choose your staff account.</Status>;
+  if (gate === "denied") return <Status title="Access restricted" signOutAction={() => void exit()}>This signed-in identity does not have an authorized StalkMoney staff role. Ask a platform owner to grant access or sign out and choose your staff account.</Status>;
   if (onSignInRoute) {
     return <Status title="You're signed in"><Link href="/staff" className={styles.mainAction}>Open staff console</Link></Status>;
   }
@@ -139,7 +139,7 @@ export function StaffPortal({ children }: { children: ReactNode }) {
 
   return <div className={styles.staffRoot}>
     <header className={styles.staffHeader}>
-      <div className={styles.staffBrand}><ShieldCheck size={18}/><strong>GInfinity</strong><span>Staff Console</span></div>
+      <div className={styles.staffBrand}><ShieldCheck size={18}/><strong>StalkMoney</strong><span>Staff Console</span></div>
       <nav aria-label="Internal workspace" className={styles.topNav}>
         <Link href="/staff" aria-current={!onDeveloper ? "page" : undefined}><LayoutDashboard size={15}/> Operations</Link>
         {staff?.roles.some(role => ["owner", "developer"].includes(role)) &&

@@ -1,4 +1,4 @@
-/* GInfinity v0.11.9: scoped dictation additions; no global layout modifications. */
+/* StalkMoney v0.11.9: scoped dictation additions; no global layout modifications. */
 .gi-v074-page .g-ai-compose .gi-dictation-controls {
   position: relative; display: inline-flex; flex: 0 0 auto; align-items: center; gap: 5px;
 }

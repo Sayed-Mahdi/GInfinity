@@ -1,6 +1,6 @@
 "use client";
 
-/** Filled-color illustrations for GInfinity category identities.
+/** Filled-color illustrations for StalkMoney category identities.
  * Only generic categories use these original drawings. Known brands keep real logos.
  * Paths are local public assets; no network lookups or external image API.
  */

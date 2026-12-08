@@ -7,7 +7,7 @@ tokens, invite hashes, password hashes) are never included.
 Deletion: GET /api/me/deletion-preview explains what will happen; DELETE /api/me erases the
 customer's data in one database transaction:
   * Split groups they own pass to the longest-standing other member; groups with no other
-    GInfinity member are deleted. Their member entry in shared groups is kept (other people's
+    StalkMoney member are deleted. Their member entry in shared groups is kept (other people's
     balances depend on it) but renamed "Former member" and unlinked; their name in activity
     history is replaced and their chat messages are deleted.
   * Everything they own is deleted: ledger, receipts, documents, plans, subscriptions, claims,
@@ -98,7 +98,7 @@ def _rows(db, table: str, where: str, uid: int) -> list[dict]:
 
 @router.get('/export')
 def export_my_data(user: CurrentUser, db: DB):
-    """Everything GInfinity stores about the signed-in customer, as a ZIP download."""
+    """Everything StalkMoney stores about the signed-in customer, as a ZIP download."""
     existing = _tables(db)
     buffer = io.BytesIO()
     counts = {}
@@ -119,7 +119,7 @@ def export_my_data(user: CurrentUser, db: DB):
             safe = ''.join(c for c in (name or 'document') if c.isalnum() or c in '._- ')[:80] or 'document'
             archive.writestr(f'files/vault/{did}-{safe}', bytes(content))
         archive.writestr('README.txt', (
-            'Your GInfinity data export\n\n'
+            'Your StalkMoney data export\n\n'
             f'Generated {datetime.now(timezone.utc).isoformat()} for workspace #{user.id}.\n'
             'data/   your own records (one JSON file per kind of record)\n'
             'split/  shared Split Bills groups you belong to, as other members also see them\n'
@@ -131,7 +131,7 @@ def export_my_data(user: CurrentUser, db: DB):
     db.commit()
     stamp = datetime.now(timezone.utc).strftime('%Y-%m-%d')
     return Response(content=buffer.getvalue(), media_type='application/zip', headers={
-        'Content-Disposition': f'attachment; filename="ginfinity-export-{stamp}.zip"',
+        'Content-Disposition': f'attachment; filename="stalkmoney-export-{stamp}.zip"',
         'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff'})
 
 
@@ -276,5 +276,5 @@ def delete_my_account(data: DeleteAccount, user: CurrentUser, db: DB):
     clerk_deleted = delete_clerk_user(clerk_id)
     return {'deleted': True, 'records_deleted': counts, 'plaid_connections_revoked': plaid_revoked,
             'sign_in_deleted': clerk_deleted,
-            'message': 'Your GInfinity data has been deleted.' + ('' if clerk_deleted else
+            'message': 'Your StalkMoney data has been deleted.' + ('' if clerk_deleted else
                        ' Your sign-in could not be removed automatically; contact support to finish closing it.')}

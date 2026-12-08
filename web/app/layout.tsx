@@ -24,8 +24,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'GInfinity — Your Financial Picture',
-  description: 'GInfinity financial dashboard, local development preview.',
+  title: 'StalkMoney — Your Financial Picture',
+  description: 'StalkMoney financial dashboard, local development preview.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -1,6 +1,6 @@
-# GInfinity Web — v0.3 Silver UI
+# StalkMoney Web — v0.3 Silver UI
 
-Next.js + React + TypeScript frontend for the local GInfinity FastAPI v0.2 backend.
+Next.js + React + TypeScript frontend for the local StalkMoney FastAPI v0.2 backend.
 
 Start backend on `127.0.0.1:8002`, then:
 

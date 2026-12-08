@@ -1,4 +1,4 @@
-"""GInfinity V2.16: read-only Plaid Sandbox connection preview.
+"""StalkMoney V2.16: read-only Plaid Sandbox connection preview.
 
 Plaid records are *not* added to the user's manual financial ledger. The bank
 connection is only a test; never switch this release to production credentials.
@@ -170,7 +170,7 @@ def link_token(db: DB, user: CurrentUser):
     active_config()
     nonce = secrets.token_urlsafe(36)
     link_fields = {
-        "client_name": "GInfinity",
+        "client_name": "StalkMoney",
         "country_codes": ["US"],
         "language": "en",
         "products": ["transactions"],

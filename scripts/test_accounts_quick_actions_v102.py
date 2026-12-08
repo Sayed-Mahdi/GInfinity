@@ -1,4 +1,4 @@
-"""GInfinity v0.10.2 lightweight Accounts UI regression checks.
+"""StalkMoney v0.10.2 lightweight Accounts UI regression checks.
 
 Not a substitute for Next.js type-check or browser interaction tests.
 """

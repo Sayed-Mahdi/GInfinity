@@ -13,7 +13,7 @@ from .drive_store import DriveStore
 
 ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
-app = FastAPI(title="GInfinity Local MVP")
+app = FastAPI(title="StalkMoney Local MVP")
 
 def store():
     try:
@@ -116,4 +116,4 @@ def export():
     writer=csv.DictWriter(out,fieldnames=fields,extrasaction="ignore")
     writer.writeheader()
     writer.writerows(records)
-    return StreamingResponse(iter([out.getvalue()]),media_type="text/csv",headers={"Content-Disposition":"attachment; filename=ginfinity-transactions.csv"})
+    return StreamingResponse(iter([out.getvalue()]),media_type="text/csv",headers={"Content-Disposition":"attachment; filename=stalkmoney-transactions.csv"})

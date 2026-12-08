@@ -1,5 +1,5 @@
 /**
- * GInfinity V2.6 — common *visual* brand identity for Investments, Accounts,
+ * StalkMoney V2.6 — common *visual* brand identity for Investments, Accounts,
  * Overview/Transactions, and Subscriptions. Never used for money or pricing.
  *
  * Different products can legitimately have different official identities:

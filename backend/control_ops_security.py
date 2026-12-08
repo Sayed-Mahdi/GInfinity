@@ -1,6 +1,6 @@
 """Central application account-access enforcement for verified Clerk sessions.
 
-Does not alter Clerk's own session state. Every authenticated GInfinity request
+Does not alter Clerk's own session state. Every authenticated StalkMoney request
 passes backend.auth.get_current_user, where this function is hooked in V2.23.
 """
 from fastapi import HTTPException
@@ -14,4 +14,4 @@ def enforce_user_active(db: Session, user) -> None:
         {'uid': user.id},
     ).scalar()
     if blocked is True:
-        raise HTTPException(status_code=403, detail='This GInfinity workspace is temporarily suspended. Contact support.')
+        raise HTTPException(status_code=403, detail='This StalkMoney workspace is temporarily suspended. Contact support.')

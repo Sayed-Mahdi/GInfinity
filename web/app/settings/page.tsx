@@ -23,7 +23,7 @@ export default function SettingsPage() {
     setTheme(mode);
   }
   return <div className="page-stack">
-    <PageTitle eyebrow="YOUR WORKSPACE" title="Settings." subtitle="Make GInfinity feel like yours." />
+    <PageTitle eyebrow="YOUR WORKSPACE" title="Settings." subtitle="Make StalkMoney feel like yours." />
     <Panel title="Appearance" sub="Choose your dashboard design. Switch back at any time.">
       <div className="appearance-style-options" role="group" aria-label="Dashboard design">
         {STYLE_CHOICES.map(choice => <button type="button" key={choice.id}
