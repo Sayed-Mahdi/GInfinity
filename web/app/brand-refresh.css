@@ -54,7 +54,9 @@ body { font-family: var(--font-sans); font-feature-settings: "cv11", "ss01"; -we
 :root:root:root .page-heading h1, :root:root:root .silver-overview-heading h1 { font-size: clamp(28px, 2.6vw, 40px) !important; line-height: 1.1 !important; }
 
 /* ---------- Solid surfaces instead of glass ---------- */
-:root:root:root .app-shell .sidebar, :root:root:root .app-shell .topbar { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background-image: none !important; background-color: var(--side) !important; }
+:root:root:root .app-shell .sidebar { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background-image: none !important; background-color: var(--side) !important; }
+/* The top bar blends into the page (same colour as the background), so it never shows as a separate band. */
+:root:root:root .app-shell .topbar { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background-image: none !important; background-color: var(--bg) !important; border-bottom-color: transparent !important; box-shadow: none !important; }
 :root:root:root .content-shell::before, :root:root:root .hero-glow { display: none !important; }
 :root:root:root .app-shell .panel, :root:root:root .app-shell .silver-metric, :root:root:root .app-shell .overview-insight-item, :root:root:root .app-shell .coming-panel, :root:root:root .app-shell .midnight-summary-banner {
   background: var(--surface) !important; background-image: none !important;
