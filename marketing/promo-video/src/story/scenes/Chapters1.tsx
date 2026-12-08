@@ -1,7 +1,7 @@
 /** Chapters 01–03: see everything (drop), sync automatically, import statements, plan ahead. */
 import { Check, FileUp, Landmark, LayoutDashboard, Lock, PiggyBank, Receipt, Search, Settings, Upload, Wallet } from "lucide-react";
 import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { Img, staticFile, AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { Counter } from "../../components/Callout";
 import { useLayout } from "../../components/layout";
 import { Logo } from "../../components/Logo";
@@ -19,7 +19,7 @@ const pop = (f: number, fps: number, delay: number) => spring({ frame: f, fps, d
 const AppChrome: React.FC<{ active: string; title: string; children: React.ReactNode }> = ({ active, title, children }) => (
   <div style={{ position: "absolute", inset: 0, background: "linear-gradient(160deg,#0d1a2b,#070b12 60%)", fontFamily: fonts.sans, color: colors.text }}>
     <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 210, borderRight: `1px solid ${colors.border}`, padding: "22px 14px", boxSizing: "border-box", background: "#090e17" }}>
-      <div style={{ fontFamily: fonts.serif, fontSize: 28, marginBottom: 26 }}><span style={{ color: colors.accent }}>∞</span> StalkMoney</div>
+      <Img src={staticFile("brand/logo-on-dark.png")} style={{ height: 30, width: "auto", display: "block", marginBottom: 28 }} />
       {[["Overview", LayoutDashboard], ["Accounts", Landmark], ["Transactions", Wallet], ["Budgets", PiggyBank], ["G Suite", Receipt], ["Settings", Settings]].map(([n, I]) => {
         const Icon = I as typeof Wallet;
         const on = n === active;

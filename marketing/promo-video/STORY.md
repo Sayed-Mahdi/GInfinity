@@ -53,7 +53,7 @@ The result is `out/stalkmoney-story-master.mp4`. Other outputs:
 |---|---|---|---|
 | 0:00 | **Hook** | A receipt prints down the screen in real time (coffee, Uber, Netflix…) with the total racing up in red ink; "Where did your money **go this month?**" | Filtered pulsing chords, soft kick, printer buzz |
 | 0:04 | **Problem** | A messy desk: a lost TV-warranty receipt, a phone full of renewals, a broken spreadsheet, the group chat, an overdue bill, a sticky note. A red **rubber stamp** slams onto each on the beat ("LOST", "RENEWED", "#REF!", "WHO PAID?", "OVERDUE", "OVER BUDGET"), then "6 APPS · 0 ANSWERS" | Driving minor groove, stamp thuds |
-| 0:12 | **Turn** | The desk wipes clean; one ink line runs in from the margin and draws the ∞ in blue; "What if it all lived in **one place?**" | Breakdown, riser, snare roll, one beat of silence |
+| 0:12 | **Turn** | The desk wipes clean; a line runs in and the StalkMoney "S" mark is revealed; "What if it all lived in **one place?**" | Breakdown, riser, snare roll, one beat of silence |
 | 0:16 | **01 See everything** | **DROP**: flash, logo slam, 3D laptop with the dashboard, glowing stat cards counting up | **Drop 1**: full energy |
 | 0:24 | **02 Sync automatically** | Inside the laptop: search "Chase", the cursor clicks the tile, a secure-connect ring, then 6 transactions land on the beat (Refund / Not counted / Pending tags) | |
 | 0:34 | 02 Or import | A CSV is dragged onto the drop zone, 2 duplicates are struck out, click "Import", it turns green: "3 imported" | |
@@ -65,14 +65,14 @@ The result is `out/stalkmoney-story-master.mp4`. Other outputs:
 | 1:24 | **07 Just ask** | **Phone chat with G**: two questions typed, the thinking dots, answers with highlighted numbers | Breakdown (no drums) |
 | 1:32 | **08 Yours, everywhere** | Laptop switches through 4 designs every 2 beats, phone alongside | Groove returns |
 | 1:38 | Privacy | Pulsing shield, 3 promises on the beat | Build |
-| 1:42 | **Proof** | **DROP 2**: "NINE TOOLS." / "ONE APP." / "ZERO CHAOS.", 9 feature tiles fly in, merge into "∞ = StalkMoney" | **Drop 2**: biggest |
+| 1:42 | **Proof** | **DROP 2**: "NINE TOOLS." / "ONE APP." / "ZERO CHAOS.", 9 feature tiles fly in, merge into the StalkMoney logo | **Drop 2**: biggest |
 | 1:50 | Montage | 8 cuts, one per beat, alternating laptop and phone | |
 | 1:54 | **CTA** | Logo, "Your money, **finally in one place.**", pulsing **Join the free beta** button with a light sweep, web address | Final chord + hit |
 
 **Look: keynote black.**
 - Pure black stage with a soft spotlight from above, a faint reflective floor and a vignette.
-- Big, heavy white sans headlines with key words in electric blue.
-- Red stamps mark the problems; one line draws the ∞.
+- Big, heavy white sans headlines with key words in StalkMoney lime.
+- Red stamps mark the problems; one line reveals the StalkMoney "S".
 - Scenes change with clean slides and zoom-fades: no flashes, glows, grids or particles.
 
 ## Change things

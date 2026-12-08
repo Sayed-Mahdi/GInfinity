@@ -1,4 +1,4 @@
-/** "The Ledger" opening: a receipt that won't stop printing → a desk of paper chaos stamped on the beat → one ink line becomes ∞. */
+/** "The Ledger" opening: a receipt that won't stop printing → a desk of paper chaos stamped on the beat → one line reveals the StalkMoney "S". */
 import { Bell, MessageCircle } from "lucide-react";
 import React from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
@@ -152,7 +152,7 @@ export const Problem: React.FC = () => {
   );
 };
 
-// ------------------------------------------------------------------ 3. Turn: the desk clears, one ink line becomes ∞ (0:12–0:16)
+// ------------------------------------------------------------------ 3. Turn: the desk clears, one line leads into the StalkMoney "S" (0:12–0:16)
 export const Turn: React.FC = () => {
   const f = useCurrentFrame();
   const { u, vertical } = useLayout();
@@ -162,7 +162,7 @@ export const Turn: React.FC = () => {
     <Paper>
       {/* the paper wipes clean left→right */}
       <AbsoluteFill style={{ background: "#000", clipPath: `inset(0 ${100 - sweep * 100}% 0 0)` }} />
-      {/* a single ink line enters from the left margin and draws the ∞ */}
+      {/* a single ink line enters from the left margin and reveals the "S" mark */}
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 50 * u,
         opacity: interpolate(f, [108, 120], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) /* clear the stage before the drop */ }}>
         <div style={{ position: "relative", width: markW, height: markW / 2 }}>
