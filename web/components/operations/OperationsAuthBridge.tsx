@@ -77,6 +77,6 @@ const eyebrowStyle = {
   color: "#87a5db", fontSize: "11px", letterSpacing: ".14em", fontWeight: 700,
 } as const;
 const headingStyle = {
-  fontFamily: "Georgia, serif", fontWeight: 500, fontSize: "31px", margin: "10px 0 16px",
+  fontFamily: "var(--font-display)", fontWeight: 500, fontSize: "31px", margin: "10px 0 16px",
 } as const;
 const linkStyle = { color: "#a8c2fc" } as const;

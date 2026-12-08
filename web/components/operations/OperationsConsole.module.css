@@ -3,7 +3,7 @@
 .sidebar{position:sticky;top:0;height:100vh;background:#0c1423;border-right:1px solid #23314b;padding:30px 17px;display:flex;flex-direction:column;gap:5px}
 .logo{text-decoration:none;color:#e5efff;font-weight:750;display:flex;align-items:center;gap:11px;font-size:20px;margin-bottom:38px}
 .logo small{display:block;color:#718cb7;font-size:9px;letter-spacing:.15em;font-weight:750;margin-top:5px}
-.logoMark{width:35px;height:35px;display:grid;place-items:center;background:#233e70;border-radius:10px;color:#c8d9ff;font-family:Georgia,serif}
+.logoMark{width:35px;height:35px;display:grid;place-items:center;background:#233e70;border-radius:10px;color:#c8d9ff;font-family:var(--font-display)}
 .sideLabel{font-size:10px;letter-spacing:.14em;color:#657a9d;font-weight:800;margin:0 0 11px 12px}
 .navItem{display:flex;gap:12px;align-items:center;background:none;border:1px solid transparent;color:#a3b3ce;text-align:left;border-radius:10px;padding:12px 13px;cursor:pointer;font-size:12px;width:100%}
 .navItem:hover,.navSelected{background:#1b2d4a;color:#ebf3ff;border-color:#2e4a7b}.navSelected svg{color:#8aabed}
@@ -11,7 +11,7 @@
 .sideBottom span,.sideBottom a{display:flex;align-items:center;gap:8px}.sideBottom a{text-decoration:none;color:#a2b9dc}.sideBottom a:hover{color:white}
 .content{padding:39px clamp(20px,3.2vw,60px) 30px;max-width:1750px;width:100%;min-width:0;margin:0 auto}
 .topbar{display:flex;gap:15px;align-items:flex-start;justify-content:space-between;margin-bottom:31px}.eyebrow{color:#81a1db;letter-spacing:.16em;font-size:10px;font-weight:800;margin:0 0 13px}
-.topbar h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(30px,3.1vw,44px);letter-spacing:-.05em;margin:0 0 12px}.subheading{color:#8fa3c3;margin:0;font-size:12px}
+.topbar h1{font-family:var(--font-display);font-weight:500;font-size:clamp(30px,3.1vw,44px);letter-spacing:-.05em;margin:0 0 12px}.subheading{color:#8fa3c3;margin:0;font-size:12px}
 .headerRight{display:flex;gap:12px;align-items:center;padding-top:8px}.roleLabel{border:1px solid #354768;border-radius:25px;color:#a5b8d8;display:flex;align-items:center;gap:8px;padding:10px;font-size:10px;white-space:nowrap}
 .primaryButton,.dangerButton{background:#253f75;border:1px solid #4061a6;color:#e9f1ff;cursor:pointer;border-radius:9px;display:inline-flex;gap:8px;align-items:center;justify-content:center;padding:11px 15px;font-size:12px;font-weight:700;max-width:max-content}
 .primaryButton:hover{background:#315393}.primaryButton:disabled,.dangerButton:disabled{opacity:.45;cursor:not-allowed}.dangerButton{background:#733443;border-color:#af6073}.dangerButton:hover{background:#874257}

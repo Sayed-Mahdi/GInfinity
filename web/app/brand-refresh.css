@@ -1,0 +1,102 @@
+/* ==========================================================================
+   StalkMoney brand refresh: "calm, solid, unmistakably StalkMoney".
+   Loaded last (app/layout.tsx), so it refines every design without touching layouts:
+   - one typeface: Inter, bundled (the app previously fell back to whatever the OS had),
+     with a bold "display" cut for headings instead of the serif;
+   - solid surfaces with a crisp 1px border instead of glass, blur, gradients and glows;
+   - one hero per screen (the first balance card) gets a quiet brand accent;
+   - the selected menu item is marked by an accent bar, not a glowing pill;
+   - Carbon Signal uses the exact brand lime #B2FA1C and is the default design.
+   To undo: remove the import in app/layout.tsx.
+   ========================================================================== */
+
+@font-face { font-family: "Inter"; src: url("/fonts/Inter-Variable-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* Static bold cut: any heading that asks for this family renders bold, whatever weight the old rule set. */
+@font-face { font-family: "SM Display"; src: url("/fonts/Inter-Display-760-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --font-display: "SM Display", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --sm-radius: 16px;
+  --sm-shadow: 0 1px 0 rgba(255,255,255,.035) inset, 0 1px 2px rgba(0,0,0,.28);
+  --sm-shadow-hover: 0 1px 0 rgba(255,255,255,.05) inset, 0 6px 16px -6px rgba(0,0,0,.45);
+}
+:root[data-theme="light"] {
+  --sm-shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.04);
+  --sm-shadow-hover: 0 8px 20px -8px rgba(16,24,40,.16);
+}
+
+body { font-family: var(--font-sans); font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+/* ---------- Brand lime for Carbon Signal ---------- */
+:root[data-appearance="carbon-signal"][data-theme="dark"] {
+  --bg: #08090A; --side: #0C0E0F;
+  --surface: #121416; --surface-elevated: #121416; --surface-soft: #1A1D20; --surface-hover: #22262A;
+  --border: #24282C; --border-light: #1E2225;
+  --text: #F4F6F2; --muted: #A2AAA3; --muted-subtle: #808A82;
+  --accent: #B2FA1C; --accent-contrast: #0B0F14; --accent-fill: #B2FA1C;
+  --positive: #3EE08F; --negative: #FF6B6B;
+  --gi-selected-bg: #1A1D20; --gi-selected-text: #F4F6F2;
+}
+:root[data-appearance="carbon-signal"][data-theme="light"] {
+  --bg: #F5F6F3; --side: #FFFFFF;
+  --surface: #FFFFFF; --surface-elevated: #FFFFFF; --surface-soft: #F0F2EC; --surface-hover: #E8EBE3;
+  --border: #E1E4DC; --border-light: #ECEEE8;
+  --text: #0F1210; --muted: #5E665F; --muted-subtle: #727B73;
+  --accent: #4F8C00; --accent-contrast: #FFFFFF; --accent-fill: #4F8C00;
+  --gi-selected-bg: #F0F2EC; --gi-selected-text: #0F1210;
+}
+
+/* ---------- One typeface: serif headings become the bold display sans ---------- */
+:root:root:root .page-heading h1, :root:root:root .silver-overview-heading h1, :root:root:root .hero-copy strong, :root:root:root .coming-inner h2, :root:root:root .breadcrumb {
+  font-family: var(--font-display) !important; letter-spacing: -0.03em !important;
+}
+:root:root:root .page-heading h1, :root:root:root .silver-overview-heading h1 { font-size: clamp(28px, 2.6vw, 40px) !important; line-height: 1.1 !important; }
+
+/* ---------- Solid surfaces instead of glass ---------- */
+:root:root:root .app-shell .sidebar, :root:root:root .app-shell .topbar { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background-image: none !important; background-color: var(--side) !important; }
+:root:root:root .content-shell::before, :root:root:root .hero-glow { display: none !important; }
+:root:root:root .app-shell .panel, :root:root:root .app-shell .silver-metric, :root:root:root .app-shell .overview-insight-item, :root:root:root .app-shell .coming-panel, :root:root:root .app-shell .midnight-summary-banner {
+  background: var(--surface) !important; background-image: none !important;
+  border: 1px solid var(--border) !important; border-radius: var(--sm-radius) !important;
+  box-shadow: var(--sm-shadow) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+:root:root:root .app-shell .panel .panel, :root:root:root .app-shell .silver-metric .panel { box-shadow: none !important; }
+:root:root:root .app-shell .overview-insight-item { background: var(--surface-soft) !important; border-color: var(--border-light) !important; box-shadow: none !important; }
+/* the one hero: first balance card gets a quiet brand accent, nothing else glows */
+:root:root:root .app-shell .silver-metric:first-child { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)) !important; box-shadow: var(--sm-shadow), inset 0 2px 0 color-mix(in srgb, var(--accent) 70%, transparent) !important; }
+:root:root:root .app-shell .silver-metric:first-child .metric-icon { color: var(--accent) !important; }
+
+/* icons, chips and badges: flat */
+:root:root:root .app-shell .metric-icon, :root:root:root .app-shell .overview-insight-icon, :root:root:root .app-shell .insight-chip, :root:root:root .app-shell .silver-panel-icon, :root:root:root .app-shell .transaction-icon {
+  box-shadow: none !important; filter: none !important; text-shadow: none !important; background-image: none !important;
+}
+:root:root:root .app-shell .insight-chip { background: var(--surface) !important; border: 1px solid var(--border) !important; }
+:root:root:root .app-shell .insight-chip.tone-blue { color: var(--accent) !important; }
+
+/* ---------- Navigation: accent bar for the selected item ---------- */
+:root:root:root .app-shell .nav-link { border-radius: 10px !important; }
+:root:root:root .app-shell .nav-link.active {
+  background: var(--surface-soft) !important; background-image: none !important; color: var(--text) !important;
+  border-color: transparent !important; box-shadow: inset 3px 0 0 var(--accent) !important; filter: none !important;
+}
+:root:root:root .app-shell .nav-link.active svg { color: var(--accent) !important; filter: none !important; }
+:root:root:root .app-shell .nav-link:hover:not(.active) { background: var(--surface-hover) !important; }
+
+/* ---------- Buttons: solid, no glow ---------- */
+:root:root:root .app-shell .primary-button, :root:root:root .app-shell button[type="submit"]:not(.cl-button):not([class*="ghost"]) {
+  background: var(--accent-fill, var(--accent)) !important; background-image: none !important;
+  color: var(--accent-contrast) !important; box-shadow: none !important; filter: none !important;
+}
+:root:root:root .app-shell .primary-button:hover { filter: brightness(1.06) !important; }
+:root:root:root .app-shell .theme-toggle, :root:root:root .app-shell .pill-button, :root:root:root .app-shell .period-control input {
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; background-image: none !important;
+}
+
+/* ---------- Numbers read first ---------- */
+:root:root:root .app-shell .silver-metric strong, :root:root:root .app-shell .metric-value { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+/* ---------- Fix: Classic Silver never sized bank/merchant logo tiles (Chase rendered 146px wide) ---------- */
+/* Low specificity on purpose: the other designs' own sizing still wins where it exists. */
+.dashboard-brand-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 37px; width: 37px; height: 37px; border-radius: 12px; overflow: hidden; background: var(--surface-soft); border: 1px solid var(--border); }
+.dashboard-brand-icon img { display: block; width: 74%; height: 74%; object-fit: contain; }
