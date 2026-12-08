@@ -1,52 +1,50 @@
 import React from "react";
-import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
-import { colors, fonts } from "../theme";
+import { Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { colors } from "../theme";
 import { glide, pop, progress } from "./motion";
 
-// Lemniscate (infinity) path, drawn with a stroke that "writes" itself.
-// The two strokes cross diagonally at the centre, like the ∞ glyph.
-const INFINITY = "M 100 50 C 113 34, 140 27, 140 50 C 140 73, 113 66, 100 50 C 87 34, 60 27, 60 50 C 60 73, 87 66, 100 50 Z";
+// StalkMoney brand artwork (public/brand/, cut from the official logo):
+//   icon-on-dark.png  – the "S" mark (244×192)
+//   logo-on-dark.png / logo-on-light.png – mark + "stalkmoney" wordmark (1329×240)
+const ICON_RATIO = 192 / 244;
+const LOGO_RATIO = 1329 / 240;
 
+const isDark = (hex: string) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255 < 0.45;
+};
+
+/** The "S" mark. Kept under its old name so every scene picks it up. Reveals with a diagonal wipe + settle. */
 export const InfinityMark: React.FC<{ size: number; delay?: number; drawFrames?: number }> = ({ size, delay = 0, drawFrames = 40 }) => {
   const frame = useCurrentFrame();
-  const draw = progress(frame, delay, delay + drawFrames);
-  const glow = 0.35 + 0.25 * Math.sin(frame / 12);
+  const t = progress(frame, delay, delay + drawFrames);
+  const glow = 0.25 + 0.15 * Math.sin(frame / 12);
   return (
-    <svg width={size} height={size * 0.56} viewBox="52 18 96 64" style={{ overflow: "visible", filter: `drop-shadow(0 0 ${size * 0.08}px rgba(61,151,255,${glow}))` }}>
-      <defs>
-        <linearGradient id="inf" x1="0" x2="1">
-          <stop offset="0" stopColor="#8cc8ff" /><stop offset="0.5" stopColor={colors.accent} /><stop offset="1" stopColor={colors.positive} />
-        </linearGradient>
-      </defs>
-      <path d={INFINITY} fill="none" stroke="url(#inf)" strokeWidth={7} strokeLinecap="round" strokeLinejoin="round"
-        pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw} />
-    </svg>
+    <Img src={staticFile("brand/icon-on-dark.png")} style={{
+      width: size, height: size * ICON_RATIO, display: "block",
+      clipPath: `polygon(0 100%, 0 ${100 - t * 200}%, ${t * 200}% 100%)`,
+      transform: `scale(${0.85 + 0.15 * t}) rotate(${(1 - t) * -8}deg)`,
+      filter: `drop-shadow(0 0 ${size * 0.06}px rgba(178,250,28,${glow}))`,
+    }} />
   );
 };
 
-/** Infinity mark + word mark, revealed letter by letter. */
-export const Logo: React.FC<{ size?: number; delay?: number; showWord?: boolean }> = ({ size = 140, delay = 0, showWord = true }) => {
+/** Full StalkMoney logo (mark + wordmark), wiped in left → right. `size` ≈ the mark's height scale. */
+export const Logo: React.FC<{ size?: number; delay?: number; showWord?: boolean; color?: string }> = ({ size = 140, delay = 0, showWord = true, color = colors.text }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const word = "GInfinity";
+  if (!showWord) return <InfinityMark size={size} delay={delay} drawFrames={24} />;
+  const h = size * 0.8;
+  const wipe = progress(frame, delay, delay + 26);
+  const settle = pop(frame, fps, delay, 18);
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: size * 0.22 }}>
-      <InfinityMark size={size} delay={delay} />
-      {showWord && (
-        <div style={{ display: "flex", fontFamily: fonts.serif, fontSize: size * 0.62, color: colors.text, letterSpacing: -size * 0.012 }}>
-          {word.split("").map((ch, i) => {
-            const s = pop(frame, fps, delay + 18 + i * 2.2, 16);
-            return (
-              <span key={i} style={{
-                display: "inline-block", opacity: s,
-                transform: `translateY(${interpolate(s, [0, 1], [size * 0.35, 0])}px)`,
-                filter: `blur(${interpolate(s, [0, 1], [8, 0])}px)`,
-              }}>{ch}</span>
-            );
-          })}
-        </div>
-      )}
-    </div>
+    <Img src={staticFile(isDark(color) ? "brand/logo-on-light.png" : "brand/logo-on-dark.png")} style={{
+      height: h, width: h * LOGO_RATIO, display: "block",
+      clipPath: `inset(0 ${100 - wipe * 100}% 0 0)`,
+      transform: `translateY(${interpolate(settle, [0, 1], [size * 0.12, 0])}px) scale(${0.96 + 0.04 * settle})`,
+    }} />
   );
 };
 

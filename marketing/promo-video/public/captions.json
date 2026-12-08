@@ -2,99 +2,99 @@
  {
   "text": "Meet",
   "startMs": 500,
-  "endMs": 948,
-  "timestampMs": 724,
+  "endMs": 877,
+  "timestampMs": 689,
   "confidence": null
  },
  {
-  "text": " GInfinity.",
-  "startMs": 948,
-  "endMs": 1844,
-  "timestampMs": 1396,
+  "text": " StalkMoney.",
+  "startMs": 877,
+  "endMs": 1695,
+  "timestampMs": 1286,
   "confidence": null
  },
  {
   "text": " Your",
   "startMs": 3900,
-  "endMs": 4204,
-  "timestampMs": 4052,
+  "endMs": 4194,
+  "timestampMs": 4047,
   "confidence": null
  },
  {
   "text": " money",
-  "startMs": 4204,
-  "endMs": 4558,
-  "timestampMs": 4381,
+  "startMs": 4194,
+  "endMs": 4537,
+  "timestampMs": 4366,
   "confidence": null
  },
  {
   "text": " lives",
-  "startMs": 4558,
-  "endMs": 4913,
-  "timestampMs": 4735,
+  "startMs": 4537,
+  "endMs": 4880,
+  "timestampMs": 4709,
   "confidence": null
  },
  {
   "text": " in",
-  "startMs": 4913,
-  "endMs": 5115,
-  "timestampMs": 5014,
+  "startMs": 4880,
+  "endMs": 5076,
+  "timestampMs": 4978,
   "confidence": null
  },
  {
   "text": " too",
-  "startMs": 5115,
-  "endMs": 5368,
-  "timestampMs": 5242,
+  "startMs": 5076,
+  "endMs": 5321,
+  "timestampMs": 5199,
   "confidence": null
  },
  {
   "text": " many",
-  "startMs": 5368,
-  "endMs": 5672,
-  "timestampMs": 5520,
+  "startMs": 5321,
+  "endMs": 5616,
+  "timestampMs": 5469,
   "confidence": null
  },
  {
   "text": " places.",
-  "startMs": 5672,
-  "endMs": 6128,
-  "timestampMs": 5900,
+  "startMs": 5616,
+  "endMs": 6057,
+  "timestampMs": 5836,
   "confidence": null
  },
  {
-  "text": " GInfinity",
-  "startMs": 6128,
-  "endMs": 6685,
-  "timestampMs": 6406,
+  "text": " StalkMoney",
+  "startMs": 6057,
+  "endMs": 6645,
+  "timestampMs": 6351,
   "confidence": null
  },
  {
   "text": " brings",
-  "startMs": 6685,
-  "endMs": 7090,
-  "timestampMs": 6887,
+  "startMs": 6645,
+  "endMs": 7037,
+  "timestampMs": 6841,
   "confidence": null
  },
  {
   "text": " it",
-  "startMs": 7090,
-  "endMs": 7293,
-  "timestampMs": 7191,
+  "startMs": 7037,
+  "endMs": 7233,
+  "timestampMs": 7135,
   "confidence": null
  },
  {
   "text": " all",
-  "startMs": 7293,
-  "endMs": 7546,
-  "timestampMs": 7419,
+  "startMs": 7233,
+  "endMs": 7478,
+  "timestampMs": 7356,
   "confidence": null
  },
  {
   "text": " together.",
-  "startMs": 7546,
-  "endMs": 8103,
-  "timestampMs": 7824,
+  "startMs": 7478,
+  "endMs": 8017,
+  "timestampMs": 7748,
   "confidence": null
  },
  {
@@ -588,45 +588,45 @@
   "confidence": null
  },
  {
-  "text": " GInfinity.",
+  "text": " StalkMoney.",
   "startMs": 55100,
-  "endMs": 55803,
-  "timestampMs": 55451,
+  "endMs": 55793,
+  "timestampMs": 55447,
   "confidence": null
  },
  {
   "text": " Join",
-  "startMs": 55803,
-  "endMs": 56154,
-  "timestampMs": 55978,
+  "startMs": 55793,
+  "endMs": 56113,
+  "timestampMs": 55953,
   "confidence": null
  },
  {
   "text": " the",
-  "startMs": 56154,
-  "endMs": 56446,
-  "timestampMs": 56300,
+  "startMs": 56113,
+  "endMs": 56380,
+  "timestampMs": 56247,
   "confidence": null
  },
  {
   "text": " free",
-  "startMs": 56446,
-  "endMs": 56798,
-  "timestampMs": 56622,
+  "startMs": 56380,
+  "endMs": 56700,
+  "timestampMs": 56540,
   "confidence": null
  },
  {
   "text": " beta",
-  "startMs": 56798,
-  "endMs": 57149,
-  "timestampMs": 56973,
+  "startMs": 56700,
+  "endMs": 57020,
+  "timestampMs": 56860,
   "confidence": null
  },
  {
   "text": " today.",
-  "startMs": 57149,
-  "endMs": 57617,
-  "timestampMs": 57383,
+  "startMs": 57020,
+  "endMs": 57447,
+  "timestampMs": 57233,
   "confidence": null
  }
 ]

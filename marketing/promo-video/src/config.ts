@@ -3,18 +3,34 @@
  * Text, web address, music, voiceover and captions. Scene lengths are in `timing.ts`.
  */
 export const config = {
-  brand: "GInfinity",
+  brand: "StalkMoney",
   tagline: "All your money. One clear view.",
-  url: "ginfinity.app",            // shown in the browser bar and the final call to action
+  url: "stalkmoney.app",            // shown in the browser bar and the final call to action
   cta: "Join the free beta",
   ctaSub: "Free while in beta · No card needed",
 
-  /** Background music: put an MP3 in public/audio/ and write its file name here, e.g. "audio/music.mp3". */
-  music: null as string | null,
-  musicVolume: 0.55,               // lowered automatically while the voiceover speaks
+  /** Background music: original track made by tools/make_sound.py. Use your own MP3, or null for none. */
+  music: "audio/music.mp3" as string | null,
+  musicVolume: 0.55,               // between voice lines
+  duckTo: 0.3,                     // music level while the voice speaks (0.3 × musicVolume): voice ~11 dB clearer
+
+  /** The 2-minute story (StalkMoneyStory). Each audio file plays only once it exists in public/. */
+  story: {
+    music: "audio/story-music.mp3" as string | null,         // python tools/make_sound.py --story
+    voiceover: "audio/story-voiceover.wav" as string | null, // python tools/make_voiceover.py ~/kokoro --plan voiceover/story.json
+    captions: "story-captions.json" as string | null,        // written by the same command
+    captionsOn: true,                                        // word-by-word captions (great for muted autoplay on social)
+    musicVolume: 0.5,                                        // the story track is loud and bright; it still ducks under the voice
+    motionBlur: false,                                       // true = cinematic motion blur (about 6× slower render; use for the final export)
+  },
+
+  /** Whooshes, pops, typing, riser, final hit (src/sfx.ts). */
+  soundEffects: true,
+  sfxVolume: 1.3,
 
   /** Voiceover: record voiceover/script.md (or use free TTS), save as public/audio/voiceover.mp3. */
   voiceover: "audio/voiceover.wav" as string | null, // AI voice made by tools/make_voiceover.py; null = no voice
+  voiceVolume: 1.35,
 
   /** Captions: made from the voiceover with WhisperX (see tools/README). e.g. "captions.json". */
   captions: "captions.json" as string | null,      // null = no captions
@@ -25,7 +41,7 @@ export const copy = {
   problem: {
     chips: ["Bank app", "Spreadsheet", "Receipts", "Subscriptions", "Split bills", "Investments", "Budgets", "Statements"],
     line1: "Your money lives in *too many places.*",
-    line2: "GInfinity brings it *together.*",
+    line2: "StalkMoney brings it *together.*",
   },
   overview: {
     title: "Every balance. *One dashboard.*",

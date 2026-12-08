@@ -1,13 +1,20 @@
-# GInfinity: 60-second product video
+# StalkMoney: product videos
 
-A motion-graphics video of the GInfinity app, built with **[Remotion](https://www.remotion.dev)**:
+> **New: the 2-minute story** (problem, every feature in action, why StalkMoney, call to action).
+> See **[STORY.md](STORY.md)** for the storyboard and one-command workflow, and **[PROMPTS.md](PROMPTS.md)** for
+> ready prompts to customise it with Claude Code. One-time setup of every free tool: `bash tools/setup.sh`.
+
+## The 60-second promo
+
+A motion-graphics video of the StalkMoney app, built with **[Remotion](https://www.remotion.dev)**:
 the video is React code, so every animation is exact, repeatable and easy to change.
 
 - **Two formats from the same code:** 16:9 (1920×1080) for YouTube, LinkedIn, X and your website, and 9:16 (1080×1920) for Instagram Reels, TikTok and Shorts.
 - **12 scenes, exactly 60 seconds:** logo, the problem, Overview, bank sync, budgets and goals, subscriptions, G Suite, G AI, themes, phone, privacy, call to action.
 - **Real app screenshots** in `public/shots/`. Fonts are bundled, so renders look the same on every computer and work offline.
 - **Voiceover included:** a free AI voice (Kokoro, "af_heart") reads the script, timed to each scene, with word-by-word captions. You can switch it off, change the voice, or replace it with your own recording.
-- **Optional:** background music, and exact word timing with WhisperX (see `tools/README.md`).
+- **Original music and sound effects included:** the music is composed in code and timed to the scenes, and dips under the voice. Effects (whooshes, pops, typing, a riser and a final hit) land on exact frames.
+- **Optional:** exact word timing with WhisperX (see `tools/README.md`).
 
 ## 1. One-time setup (WSL / Ubuntu, in VS Code's terminal)
 
@@ -39,8 +46,8 @@ On older Ubuntu (22.04), replace `libasound2t64` with `libasound2`.
 npm run studio
 ```
 
-Open the link it prints (usually http://localhost:3000). Pick **GInfinityPromo** or
-**GInfinityPromoVertical** on the left, press play, and scrub the timeline. Save any file in
+Open the link it prints (usually http://localhost:3000). Pick **StalkMoneyPromo** or
+**StalkMoneyPromoVertical** on the left, press play, and scrub the timeline. Save any file in
 `src/` and the preview updates instantly.
 
 ## 3. Render the MP4
@@ -49,7 +56,7 @@ Open the link it prints (usually http://localhost:3000). Pick **GInfinityPromo**
 npm run render
 ```
 
-That writes `out/ginfinity-promo.mp4` (1080p, about 3 to 8 minutes). For the vertical version:
+That writes `out/stalkmoney-promo.mp4` (1080p, about 3 to 8 minutes). For the vertical version:
 
 ```bash
 npm run render:vertical
@@ -87,7 +94,7 @@ The files are in `out/`. In WSL, open that folder in Windows Explorer with `expl
 src/
   config.ts        ← text, URL, music / voiceover / captions switches
   timing.ts        ← scene lengths (must total 1800 frames for 60 s)
-  theme.ts         ← GInfinity colours and fonts
+  theme.ts         ← StalkMoney colours and fonts
   Video.tsx        ← scene order, transitions, audio, captions
   Root.tsx         ← the two video formats
   components/      ← background, logo, animated text, browser and phone frames, callouts, captions

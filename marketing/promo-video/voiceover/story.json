@@ -1,0 +1,35 @@
+{
+  "_readme": "Single source of truth for the 2-minute story. 120 BPM: 1 beat = 15 frames, 1 bar = 60 frames. Every scene except the last is (bars x 60) + transition frames long, so every cut lands exactly on a downbeat. Total must be 3600 frames (2:00). Each line = [scene, seconds after the scene starts, text]. After editing: bash tools/make_all.sh",
+  "fps": 30,
+  "bpm": 120,
+  "transition": 12,
+  "scenes": [
+    ["hook", 132], ["problem", 252], ["turn", 132], ["overview", 252], ["bankSync", 312],
+    ["importStatement", 192], ["budgetsGoals", 252], ["subscriptions", 252], ["splitBills", 312], ["receiptsVault", 312],
+    ["trackEverything", 252], ["gai", 252], ["everywhere", 192], ["privacy", 132], ["proof", 252],
+    ["montage", 132], ["cta", 180]
+  ],
+  "voice": "af_heart",
+  "speed": 1.06,
+  "out": "public/audio/story-voiceover.wav",
+  "captions": "public/story-captions.json",
+  "segments": "src/story/voiceSegments.ts",
+  "lines": [
+    ["hook", 0.3, "Quick question. Where did your money go this month?"],
+    ["problem", 0.2, "Bank apps. Spreadsheets. Receipts everywhere. Subscriptions you forgot. And still, no clear answer."],
+    ["turn", 0.4, "What if it all lived in one place?"],
+    ["overview", 0.2, "Meet StalkMoney. Every account, every balance, every transaction. Instantly."],
+    ["bankSync", 0.4, "Connect your bank once. Transactions flow in on their own, with refunds and transfers handled the smart way."],
+    ["importStatement", 0.3, "Got statements? Drop them in. Duplicates? Caught."],
+    ["budgetsGoals", 0.3, "Budgets that warn you early, and goals you'll actually hit."],
+    ["subscriptions", 0.3, "See every subscription you pay for, and what it really costs."],
+    ["splitBills", 0.3, "Splitting dinner? Add it once. Everyone knows who owes who, and settling up takes one tap."],
+    ["receiptsVault", 0.3, "Snap a receipt and it reads itself. Warranties and documents stay safe in your vault."],
+    ["trackEverything", 0.3, "Reimbursements, investments, spending trends. All tracked, all in one place."],
+    ["gai", 0.4, "And when you have a question, just ask G."],
+    ["everywhere", 0.3, "Your style. Your device. Your money."],
+    ["privacy", 0.2, "Private by design. Your data stays yours."],
+    ["proof", 0.4, "Nine tools. One app. Zero chaos."],
+    ["cta", 0.4, "StalkMoney. Join the free beta today."]
+  ]
+}
