@@ -26,7 +26,7 @@ import { VOICE_SEGMENTS } from "./voiceSegments";
 const smooth = () => springTiming({ config: { damping: 200 }, durationInFrames: TRANSITION });
 const lin = () => linearTiming({ durationInFrames: TRANSITION });
 
-export const GInfinityVideo: React.FC = () => {
+export const StalkMoneyVideo: React.FC = () => {
   const { durationInFrames, fps } = useVideoConfig();
   // Music fades in and out, and dips smoothly under the voice ("ducking"), coming back up between lines.
   const musicVolume = (f: number) => {

@@ -15,11 +15,11 @@ import { at, Badge, Cursor, money, ProgressBar, Ring, typed } from "../ui";
 
 const pop = (f: number, fps: number, delay: number) => spring({ frame: f, fps, delay, config: { damping: 13, stiffness: 150, mass: 0.6 } });
 
-/** GInfinity desktop chrome inside a laptop screen (1280×800): sidebar + header; content area starts at x=230, y=78. */
+/** StalkMoney desktop chrome inside a laptop screen (1280×800): sidebar + header; content area starts at x=230, y=78. */
 const AppChrome: React.FC<{ active: string; title: string; children: React.ReactNode }> = ({ active, title, children }) => (
   <div style={{ position: "absolute", inset: 0, background: "linear-gradient(160deg,#0d1a2b,#070b12 60%)", fontFamily: fonts.sans, color: colors.text }}>
     <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 210, borderRight: `1px solid ${colors.border}`, padding: "22px 14px", boxSizing: "border-box", background: "#090e17" }}>
-      <div style={{ fontFamily: fonts.serif, fontSize: 28, marginBottom: 26 }}><span style={{ color: colors.accent }}>∞</span> GInfinity</div>
+      <div style={{ fontFamily: fonts.serif, fontSize: 28, marginBottom: 26 }}><span style={{ color: colors.accent }}>∞</span> StalkMoney</div>
       {[["Overview", LayoutDashboard], ["Accounts", Landmark], ["Transactions", Wallet], ["Budgets", PiggyBank], ["G Suite", Receipt], ["Settings", Settings]].map(([n, I]) => {
         const Icon = I as typeof Wallet;
         const on = n === active;

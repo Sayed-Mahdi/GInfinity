@@ -1,12 +1,12 @@
-# GInfinity: product videos
+# StalkMoney: product videos
 
-> **New: the 2-minute story** (problem, every feature in action, why GInfinity, call to action).
+> **New: the 2-minute story** (problem, every feature in action, why StalkMoney, call to action).
 > See **[STORY.md](STORY.md)** for the storyboard and one-command workflow, and **[PROMPTS.md](PROMPTS.md)** for
 > ready prompts to customise it with Claude Code. One-time setup of every free tool: `bash tools/setup.sh`.
 
 ## The 60-second promo
 
-A motion-graphics video of the GInfinity app, built with **[Remotion](https://www.remotion.dev)**:
+A motion-graphics video of the StalkMoney app, built with **[Remotion](https://www.remotion.dev)**:
 the video is React code, so every animation is exact, repeatable and easy to change.
 
 - **Two formats from the same code:** 16:9 (1920×1080) for YouTube, LinkedIn, X and your website, and 9:16 (1080×1920) for Instagram Reels, TikTok and Shorts.
@@ -46,8 +46,8 @@ On older Ubuntu (22.04), replace `libasound2t64` with `libasound2`.
 npm run studio
 ```
 
-Open the link it prints (usually http://localhost:3000). Pick **GInfinityPromo** or
-**GInfinityPromoVertical** on the left, press play, and scrub the timeline. Save any file in
+Open the link it prints (usually http://localhost:3000). Pick **StalkMoneyPromo** or
+**StalkMoneyPromoVertical** on the left, press play, and scrub the timeline. Save any file in
 `src/` and the preview updates instantly.
 
 ## 3. Render the MP4
@@ -56,7 +56,7 @@ Open the link it prints (usually http://localhost:3000). Pick **GInfinityPromo**
 npm run render
 ```
 
-That writes `out/ginfinity-promo.mp4` (1080p, about 3 to 8 minutes). For the vertical version:
+That writes `out/stalkmoney-promo.mp4` (1080p, about 3 to 8 minutes). For the vertical version:
 
 ```bash
 npm run render:vertical
@@ -94,7 +94,7 @@ The files are in `out/`. In WSL, open that folder in Windows Explorer with `expl
 src/
   config.ts        ← text, URL, music / voiceover / captions switches
   timing.ts        ← scene lengths (must total 1800 frames for 60 s)
-  theme.ts         ← GInfinity colours and fonts
+  theme.ts         ← StalkMoney colours and fonts
   Video.tsx        ← scene order, transitions, audio, captions
   Root.tsx         ← the two video formats
   components/      ← background, logo, animated text, browser and phone frames, callouts, captions

@@ -1,5 +1,5 @@
 /**
- * Mock UI kit for "how it works" scenes: GInfinity-styled cards, rows, badges, buttons,
+ * Mock UI kit for "how it works" scenes: StalkMoney-styled cards, rows, badges, buttons,
  * an animated cursor that moves and clicks, charts, and a phone shell.
  * Everything is driven by the current frame, so it renders identically every time.
  */

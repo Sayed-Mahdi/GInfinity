@@ -18,7 +18,7 @@
     ["hook", 0.3, "Quick question. Where did your money go this month?"],
     ["problem", 0.2, "Bank apps. Spreadsheets. Receipts everywhere. Subscriptions you forgot. And still, no clear answer."],
     ["turn", 0.4, "What if it all lived in one place?"],
-    ["overview", 0.2, "Meet GInfinity. Every account, every balance, every transaction. Instantly."],
+    ["overview", 0.2, "Meet StalkMoney. Every account, every balance, every transaction. Instantly."],
     ["bankSync", 0.4, "Connect your bank once. Transactions flow in on their own, with refunds and transfers handled the smart way."],
     ["importStatement", 0.3, "Got statements? Drop them in. Duplicates? Caught."],
     ["budgetsGoals", 0.3, "Budgets that warn you early, and goals you'll actually hit."],
@@ -30,6 +30,6 @@
     ["everywhere", 0.3, "Your style. Your device. Your money."],
     ["privacy", 0.2, "Private by design. Your data stays yours."],
     ["proof", 0.4, "Nine tools. One app. Zero chaos."],
-    ["cta", 0.4, "GInfinity. Join the free beta today."]
+    ["cta", 0.4, "StalkMoney. Join the free beta today."]
   ]
 }

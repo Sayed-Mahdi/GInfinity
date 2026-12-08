@@ -1,4 +1,4 @@
-// Take fresh screenshots of YOUR running GInfinity app for the videos.
+// Take fresh screenshots of YOUR running StalkMoney app for the videos.
 //
 //   1. Start the app (backend + `npm run dev` in web/), open it once and make sure you're signed in.
 //   2. From marketing/promo-video:  npm run capture

@@ -35,8 +35,8 @@ SCENES = [("intro", 120), ("problem", 150), ("overview", 210), ("banking", 210),
 
 # (scene it starts with, seconds after that scene starts, text). Edit freely.
 LINES = [
-    ("intro", 0.5, "Meet GInfinity."),
-    ("problem", 0.4, "Your money lives in too many places. GInfinity brings it all together."),
+    ("intro", 0.5, "Meet StalkMoney."),
+    ("problem", 0.4, "Your money lives in too many places. StalkMoney brings it all together."),
     ("overview", 0.6, "Every account, every balance, in one clear dashboard."),
     ("banking", 0.5, "Connect your bank, and transactions arrive on their own. Refunds and transfers, handled correctly."),
     ("planning", 0.5, "Set budgets and goals that keep you on track."),
@@ -45,7 +45,7 @@ LINES = [
     ("gai", 0.4, "And just ask G anything about your money."),
     ("themes", 0.5, "Make it yours, on your laptop and your phone."),
     ("security", 0.4, "Private by design. Your data is only yours."),
-    ("outro", 0.6, "GInfinity. Join the free beta today."),
+    ("outro", 0.6, "StalkMoney. Join the free beta today."),
 ]
 
 

@@ -30,7 +30,7 @@ Then run `source ~/ginfinity-video-venv/bin/activate && bash tools/make_all.sh`.
 Then run `python tools/make_sound.py --story`.
 
 ### Fix something you saw in the preview
-> In the GInfinityStory preview at frame [number], [describe the problem, e.g. "the Balances card overlaps the title in the vertical version"]. Find the scene for that frame (see `STORY.md` storyboard) and fix only that scene's layout.
+> In the StalkMoneyStory preview at frame [number], [describe the problem, e.g. "the Balances card overlaps the title in the vertical version"]. Find the scene for that frame (see `STORY.md` storyboard) and fix only that scene's layout.
 
 ### Rebrand text everywhere
 > In `src/config.ts`, set the URL to `[your-domain]`, the button to `[text]` and the subtitle to `[text]`. Edit only that file.

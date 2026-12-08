@@ -5,8 +5,8 @@ where its scene starts, so short pauses between lines are fine.
 
 | Time | Scene | Say |
 |---|---|---|
-| 0:00 | Logo | "Meet GInfinity." |
-| 0:04 | Too many places | "Your money lives in too many places: bank apps, spreadsheets, receipts. GInfinity brings it all together." |
+| 0:00 | Logo | "Meet StalkMoney." |
+| 0:04 | Too many places | "Your money lives in too many places: bank apps, spreadsheets, receipts. StalkMoney brings it all together." |
 | 0:08 | Overview | "Every account, every balance, in one clear dashboard." |
 | 0:15 | Bank sync | "Connect your bank, and your transactions arrive on their own. Refunds and transfers are handled correctly." |
 | 0:21 | Budgets & goals | "Set budgets and goals that keep you on track." |
@@ -15,7 +15,7 @@ where its scene starts, so short pauses between lines are fine.
 | 0:37 | G AI | "And just ask G anything about your money." |
 | 0:43 | Themes + phone | "Make it yours, on your laptop and your phone." |
 | 0:51 | Privacy | "Private by design. Your data is only yours." |
-| 0:55 | Call to action | "GInfinity. Join the free beta today." |
+| 0:55 | Call to action | "StalkMoney. Join the free beta today." |
 
 ## Recording tips
 - A phone's voice recorder in a quiet room (with curtains or a closet full of clothes) sounds great.

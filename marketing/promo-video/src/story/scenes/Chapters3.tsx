@@ -221,7 +221,7 @@ export const Proof: React.FC = () => {
         <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", opacity: merge }}>
           <div style={{ display: "flex", alignItems: "center", gap: 34 * u, transform: `scale(${0.6 + 0.4 * merge})` }}>
             <InfinityMark size={170 * u} drawFrames={1} />
-            <div style={{ fontFamily: fonts.sans, fontWeight: 900, letterSpacing: -4 * u, fontSize: 96 * u, color: ink.ink }}>= GInfinity</div>
+            <div style={{ fontFamily: fonts.sans, fontWeight: 900, letterSpacing: -4 * u, fontSize: 96 * u, color: ink.ink }}>= StalkMoney</div>
           </div>
         </AbsoluteFill>
       )}

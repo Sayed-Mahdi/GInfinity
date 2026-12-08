@@ -3,9 +3,9 @@
  * Text, web address, music, voiceover and captions. Scene lengths are in `timing.ts`.
  */
 export const config = {
-  brand: "GInfinity",
+  brand: "StalkMoney",
   tagline: "All your money. One clear view.",
-  url: "ginfinity.app",            // shown in the browser bar and the final call to action
+  url: "stalkmoney.app",            // shown in the browser bar and the final call to action
   cta: "Join the free beta",
   ctaSub: "Free while in beta · No card needed",
 
@@ -14,7 +14,7 @@ export const config = {
   musicVolume: 0.55,               // between voice lines
   duckTo: 0.3,                     // music level while the voice speaks (0.3 × musicVolume): voice ~11 dB clearer
 
-  /** The 2-minute story (GInfinityStory). Each audio file plays only once it exists in public/. */
+  /** The 2-minute story (StalkMoneyStory). Each audio file plays only once it exists in public/. */
   story: {
     music: "audio/story-music.mp3" as string | null,         // python tools/make_sound.py --story
     voiceover: "audio/story-voiceover.wav" as string | null, // python tools/make_voiceover.py ~/kokoro --plan voiceover/story.json
@@ -41,7 +41,7 @@ export const copy = {
   problem: {
     chips: ["Bank app", "Spreadsheet", "Receipts", "Subscriptions", "Split bills", "Investments", "Budgets", "Statements"],
     line1: "Your money lives in *too many places.*",
-    line2: "GInfinity brings it *together.*",
+    line2: "StalkMoney brings it *together.*",
   },
   overview: {
     title: "Every balance. *One dashboard.*",

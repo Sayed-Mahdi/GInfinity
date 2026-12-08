@@ -148,7 +148,7 @@ export const SplitBills: React.FC = () => {
             <div style={{ margin: "10px 16px", padding: 18, borderRadius: 20, background: "rgba(25,38,59,.95)", border: "1px solid rgba(124,192,255,.4)", display: "flex", gap: 12,
               transform: `translateY(${(1 - pop(f, fps, SPLIT_TAPS[1] + 34)) * -80}px)` }}>
               <Bell size={26} color={colors.accent} />
-              <div><div style={{ fontWeight: 800, fontSize: 17 }}>GInfinity · Weekend trip</div><div style={{ fontSize: 15, color: colors.muted, marginTop: 2 }}>You owe Alex $40.00 for Dinner at Luigi's</div></div>
+              <div><div style={{ fontWeight: 800, fontSize: 17 }}>StalkMoney · Weekend trip</div><div style={{ fontSize: 15, color: colors.muted, marginTop: 2 }}>You owe Alex $40.00 for Dinner at Luigi's</div></div>
             </div>
             {settled && (
               <div style={{ margin: "20px 16px", padding: 24, borderRadius: 20, textAlign: "center", background: "rgba(57,214,170,.12)", border: `1px solid ${colors.positive}` }}>

@@ -1,4 +1,4 @@
-/** Live phone app screens (390×844 design px) in the GInfinity Midnight Blue style. */
+/** Live phone app screens (390×844 design px) in the StalkMoney Midnight Blue style. */
 import React from "react";
 import { getStaticFiles, interpolate, useCurrentFrame } from "remotion";
 import { colors, fonts } from "../theme";

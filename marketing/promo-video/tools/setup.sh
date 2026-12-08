@@ -38,6 +38,6 @@ cat <<'EOF'
 All set. Next:
   source ~/ginfinity-video-venv/bin/activate
   bash tools/make_all.sh          # voice + music + sound effects for both videos
-  npm run studio                  # preview (pick GInfinityStory)
-  npm run render:story            # 2-minute MP4 → out/ginfinity-story.mp4
+  npm run studio                  # preview (pick StalkMoneyStory)
+  npm run render:story            # 2-minute MP4 → out/stalkmoney-story.mp4
 EOF

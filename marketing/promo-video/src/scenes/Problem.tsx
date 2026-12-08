@@ -11,7 +11,7 @@ import { colors, fonts } from "../theme";
 
 const ICONS = [CreditCard, FileSpreadsheet, Receipt, Repeat, Users, LineChart, PiggyBank, FileText, Banknote];
 
-/** Scattered "places your money lives" collapse into the GInfinity mark. */
+/** Scattered "places your money lives" collapse into the StalkMoney mark. */
 export const Problem: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();

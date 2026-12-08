@@ -28,7 +28,7 @@ export const InfinityMark: React.FC<{ size: number; delay?: number; drawFrames?:
 export const Logo: React.FC<{ size?: number; delay?: number; showWord?: boolean; color?: string }> = ({ size = 140, delay = 0, showWord = true, color = colors.text }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const word = "GInfinity";
+  const word = "StalkMoney";
   return (
     <div style={{ display: "flex", alignItems: "center", gap: size * 0.22 }}>
       <InfinityMark size={size} delay={delay} />

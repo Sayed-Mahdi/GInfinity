@@ -1,8 +1,8 @@
-# GInfinity Story: the 2-minute video
+# StalkMoney Story: the 2-minute video
 
 **Hook → problem → turn → 8 chapters, each showing a feature working → proof → call to action.**
 Built on a **120 BPM grid**: 1 beat = 15 frames, 1 bar = 60 frames, and every scene starts on a downbeat.
-Compositions: `GInfinityStory` (16:9), `GInfinityStoryVertical` (9:16), `GInfinityStory4K`.
+Compositions: `StalkMoneyStory` (16:9), `StalkMoneyStoryVertical` (9:16), `StalkMoneyStory4K`.
 
 ## Quick start (VS Code terminal, from `marketing/promo-video`)
 
@@ -24,7 +24,7 @@ Generate the voice, captions, the energetic music and all sound effects:
 source ~/ginfinity-video-venv/bin/activate && bash tools/make_all.sh
 ```
 
-Preview at http://localhost:3000/GInfinityStory. The preview is low resolution on purpose; the export is sharp.
+Preview at http://localhost:3000/StalkMoneyStory. The preview is low resolution on purpose; the export is sharp.
 
 ```bash
 npm run studio
@@ -36,7 +36,7 @@ Final export at maximum quality (lossless frames, CRF 12, slow encode), then lou
 npm run render:story:max && npm run master
 ```
 
-The result is `out/ginfinity-story-master.mp4`. Other outputs:
+The result is `out/stalkmoney-story-master.mp4`. Other outputs:
 
 | Command | You get |
 |---|---|
@@ -65,7 +65,7 @@ The result is `out/ginfinity-story-master.mp4`. Other outputs:
 | 1:24 | **07 Just ask** | **Phone chat with G**: two questions typed, the thinking dots, answers with highlighted numbers | Breakdown (no drums) |
 | 1:32 | **08 Yours, everywhere** | Laptop switches through 4 designs every 2 beats, phone alongside | Groove returns |
 | 1:38 | Privacy | Pulsing shield, 3 promises on the beat | Build |
-| 1:42 | **Proof** | **DROP 2**: "NINE TOOLS." / "ONE APP." / "ZERO CHAOS.", 9 feature tiles fly in, merge into "∞ = GInfinity" | **Drop 2**: biggest |
+| 1:42 | **Proof** | **DROP 2**: "NINE TOOLS." / "ONE APP." / "ZERO CHAOS.", 9 feature tiles fly in, merge into "∞ = StalkMoney" | **Drop 2**: biggest |
 | 1:50 | Montage | 8 cuts, one per beat, alternating laptop and phone | |
 | 1:54 | **CTA** | Logo, "Your money, **finally in one place.**", pulsing **Join the free beta** button with a light sweep, web address | Final chord + hit |
 

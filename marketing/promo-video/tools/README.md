@@ -45,7 +45,7 @@ python3 -m piper.download_voices en_US-lessac-medium
 ```
 
 ```bash
-python3 -m piper -m en_US-lessac-medium -f public/audio/voiceover.wav -- "Meet GInfinity. Your money lives in too many places..."
+python3 -m piper -m en_US-lessac-medium -f public/audio/voiceover.wav -- "Meet StalkMoney. Your money lives in too many places..."
 ```
 
 Remotion plays `.wav` too: set `voiceover: "audio/voiceover.wav"`.

@@ -2,7 +2,7 @@
 # Final audio mastering for social platforms: loudness-normalise to -14 LUFS (YouTube, Instagram,
 # TikTok, LinkedIn all target about this), true peak -1 dB. The picture is copied untouched.
 #
-#   bash tools/master.sh out/ginfinity-story.mp4      → out/ginfinity-story-master.mp4
+#   bash tools/master.sh out/stalkmoney-story.mp4      → out/stalkmoney-story-master.mp4
 set -euo pipefail
 IN="${1:?usage: tools/master.sh <video.mp4>}"
 OUT="${IN%.*}-master.mp4"

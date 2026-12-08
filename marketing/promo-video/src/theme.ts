@@ -13,7 +13,7 @@ export const fonts = {
   serif: `"Instrument Serif", Georgia, "Times New Roman", serif`,
 };
 
-// GInfinity "Midnight Blue" palette (web/app/midnight-blue.css).
+// StalkMoney "Midnight Blue" palette (web/app/midnight-blue.css).
 export const colors = {
   bg: "#070b12",
   bg2: "#0d1a2b",
