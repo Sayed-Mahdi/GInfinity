@@ -911,3 +911,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {o
   .gi-suite-return { margin: -3px 0 12px; }
   .gi-suite-return-link { padding: 7px 9px; font-size: 12px; }
 }
+
+/* ---- StalkMoney logo (components/brand-logo.tsx): show the colourway that suits the theme ---- */
+.brand-piece {display:inline-flex;align-items:center;line-height:0;}
+.brand-piece img {display:block;max-width:100%;user-select:none;}
+:root[data-theme="light"] .brand-piece .brand-on-dark {display:none;}
+:root:not([data-theme="light"]) .brand-piece .brand-on-light {display:none;}
+.brand-symbol .brand-piece, .brand-name .brand-piece {vertical-align:middle;}
+.auth-brand .brand-piece img {max-width:min(340px, 80vw);height:auto !important;}

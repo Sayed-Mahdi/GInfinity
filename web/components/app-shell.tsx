@@ -8,6 +8,7 @@ import {
   Repeat2, LayoutGrid,
 } from "lucide-react";
 import Link from "next/link";
+import { BrandPiece } from "./brand-logo";
 import { api, request, setSessionTokenGetter, type SignedInUser } from "@/lib/api";
 
 // Refresh linked banks once per app load. The backend only contacts the bank when a
@@ -171,7 +172,7 @@ function FinanceAppShell({ children }: { children: ReactNode }) {
   if (isAuthPage) {
     return <div className="auth-screen"><div className="auth-frame">
       <div className="auth-top-actions"><button type="button" className="theme-toggle" onClick={changeTheme} aria-label="Toggle light/dark mode">{theme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}</button></div>
-      <Link href="/login" className="auth-brand"><span className="auth-brand-symbol">∞</span> StalkMoney</Link>
+      <Link href="/login" className="auth-brand" aria-label="StalkMoney"><BrandPiece piece="logo" height={46} /></Link>
       {children}
     </div></div>;
   }
@@ -193,7 +194,7 @@ function FinanceAppShell({ children }: { children: ReactNode }) {
       <aside className={`sidebar ${mobileOpen ? "mobile-open" : ""}`} aria-label="Main navigation">
         <div className="brand-row">
           <Link href="/" className="brand" onClick={() => setMobileOpen(false)} aria-label="StalkMoney Home">
-            <span className="brand-symbol">∞</span><span className="brand-name">StalkMoney</span>
+            <span className="brand-symbol"><BrandPiece piece="icon" height={30} /></span><span className="brand-name"><BrandPiece piece="wordmark" height={21} /></span>
           </Link>
           <button
             type="button"
