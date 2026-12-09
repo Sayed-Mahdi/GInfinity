@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" data-appearance="carbon-signal" suppressHydrationWarning>
+  return <html lang="en" data-appearance="carbon-signal" data-theme="light" suppressHydrationWarning>
     <body><PhoneScaleLock /><ClerkProvider
       signInUrl="/login"
       signUpUrl="/signup"

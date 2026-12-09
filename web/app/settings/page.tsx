@@ -14,9 +14,9 @@ const STYLE_CHOICES: { id: AppearanceStyle; name: string; description: string }[
 ];
 
 export default function SettingsPage() {
-  const [theme, setTheme] = useState("dark");
+  const [theme, setTheme] = useState("light");
   const style = useAppearanceStyle();
-  useEffect(() => { setTheme(document.documentElement.dataset.theme || "dark"); }, []);
+  useEffect(() => { setTheme(document.documentElement.dataset.theme || "light"); }, []);
   function setMode(mode: string) {
     document.documentElement.dataset.theme = mode;
     window.localStorage.setItem("ginfinity-theme", mode);
@@ -32,7 +32,6 @@ export default function SettingsPage() {
             applyAppearance(choice.id);
             // Show each new design in its intended palette on first selection.
             // The existing Color mode buttons still allow manual switching.
-            if (choice.id === "carbon-signal") setMode("dark");
             if (choice.id === "cobalt-pop") setMode("light");
           }}>
           <div className={`appearance-art ${choice.id}`} aria-hidden="true">

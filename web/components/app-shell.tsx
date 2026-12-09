@@ -68,7 +68,7 @@ function FinanceAppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { isLoaded, isSignedIn, getToken, signOut } = useAuth();
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setTheme] = useState<Theme>("light");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [financeView, setFinanceView] = useState<FinanceView>("desktop");
   const [collapsed, setCollapsed] = useState(false);
@@ -84,7 +84,7 @@ function FinanceAppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const saved = window.localStorage.getItem("ginfinity-theme");
-    const next: Theme = saved === "light" ? "light" : "dark";
+    const next: Theme = saved === "dark" ? "dark" : "light"; // light is the default
     setTheme(next);
     document.documentElement.dataset.theme = next;
     applyAppearance(readAppearance());
