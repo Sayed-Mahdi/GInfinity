@@ -123,3 +123,21 @@ body { font-family: var(--font-sans); font-feature-settings: "cv11", "ss01"; -we
   :root:root .app-shell.gi-v227-desktop .content-shell,
   :root:root .app-shell.gi-v227-desktop.is-collapsed .content-shell { width: 100% !important; }
 }
+
+/* ---------- Month picker: show "Choose month" instead of "--------- ----" when All time is on ---------- */
+.period-month { position: relative; display: inline-flex; min-width: 0; }
+.period-month[data-empty] input { color: transparent; }
+.period-month[data-empty] input::-webkit-datetime-edit { color: transparent; }
+.period-month[data-empty]::after {
+  content: "Choose month"; position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+  color: var(--muted); font-size: 15px; pointer-events: none; white-space: nowrap;
+}
+
+/* ---------- Phone fixes ---------- */
+@media (max-width: 760px) {
+  /* Room for the full "December 2026" plus the calendar icon. */
+  :root:root .app-shell .period-control input[type="month"] { width: 184px; min-width: 184px; }
+  /* Name and email on separate lines in the ☰ menu. */
+  :root:root .app-shell .sidebar .nav-user strong,
+  :root:root .app-shell .sidebar .nav-user span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

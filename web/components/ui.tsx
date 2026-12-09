@@ -21,5 +21,5 @@ export function Empty({ text, sub }: { text: string; sub?: string }) {
   return <div className="empty-state"><span className="empty-icon"><ArrowUpRight size={20}/></span><strong>{text}</strong>{sub && <p>{sub}</p>}</div>;
 }
 export function PeriodSelect({ month, onChange, allowAll = true }: { month: string; onChange: (value: string) => void; allowAll?: boolean }) {
-  return <div className="period-control"><label className="sr-only" htmlFor="financial-month">Financial period</label><input id="financial-month" type="month" value={month} onChange={e => onChange(e.target.value)}/>{allowAll && <button className="pill-button" onClick={() => onChange("")} type="button" aria-pressed={!month}>All time</button>}</div>;
+  return <div className="period-control"><label className="sr-only" htmlFor="financial-month">Financial period</label><span className="period-month" data-empty={month ? undefined : ""}><input id="financial-month" type="month" value={month} onChange={e => onChange(e.target.value)}/></span>{allowAll && <button className="pill-button" onClick={() => onChange("")} type="button" aria-pressed={!month}>All time</button>}</div>;
 }
