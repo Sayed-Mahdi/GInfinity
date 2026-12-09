@@ -6,6 +6,7 @@
     "dev": "next dev --hostname 127.0.0.1 --port 3001",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1 --port 3001",
+    "start:prod": "next start --hostname 0.0.0.0 --port ${PORT:-3001}",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

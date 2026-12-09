@@ -26,7 +26,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: 'StalkMoney — Your Financial Picture',
-  description: 'StalkMoney financial dashboard, local development preview.',
+  description: 'StalkMoney: see all your money in one place. Accounts, budgets, goals, receipts and split bills.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

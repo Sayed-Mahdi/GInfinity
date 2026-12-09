@@ -1,0 +1,63 @@
+# Render Blueprint for StalkMoney: the API (FastAPI) and the website (Next.js).
+# In Render: New > Blueprint > pick this repository. Render reads this file and asks you for every
+# value marked `sync: false` (keys and passwords). Nothing secret is stored in this file.
+# Step-by-step guide: docs/operations/DEPLOYMENT.md, section "Render, Neon and Clerk".
+
+services:
+  # ---------- API (FastAPI) ----------
+  - type: web
+    name: stalkmoney-api
+    runtime: python
+    plan: free                      # change to "starter" ($7/month, never sleeps) before inviting users
+    region: oregon
+    branch: v2-midnight-blue
+    buildCommand: pip install -r requirements-production.txt
+    # Brings the database tables up to date, then starts the server.
+    startCommand: alembic upgrade head && uvicorn backend.postgres_app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13"
+      - key: GINFINITY_ENV
+        value: production           # the server refuses to start if a setting below is missing or unsafe
+      - key: DATABASE_URL
+        sync: false                 # Neon connection string (postgresql://...?sslmode=require)
+      - key: CLERK_ALLOWED_ORIGINS
+        value: https://stalkmoney.com,https://www.stalkmoney.com
+      - key: CLERK_SECRET_KEY
+        sync: false                 # sk_live_...
+      - key: NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+        sync: false                 # pk_live_...
+      - key: GINFINITY_OWNER_CLERK_IDS
+        sync: false                 # your Clerk user ID (user_...), after you first sign in
+      - key: GINFINITY_TRUSTED_PROXY_HOPS
+        value: "2"                  # visitor -> Render (website) -> Render (API): the visitor's IP is 2 hops back
+      - key: GINFINITY_ALERT_WEBHOOK_URL
+        sync: false                 # optional: Slack/Discord webhook for new errors
+      - key: OPENAI_API_KEY
+        sync: false                 # for G AI and receipt reading
+
+  # ---------- Website (Next.js) ----------
+  - type: web
+    name: stalkmoney-web
+    runtime: node
+    plan: free                      # change to "starter" before inviting users
+    region: oregon
+    branch: v2-midnight-blue
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:prod
+    domains:
+      - stalkmoney.com
+      - www.stalkmoney.com
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: GINFINITY_API_ORIGIN
+        sync: false                 # the API's Render address, e.g. https://stalkmoney-api.onrender.com
+      - key: NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+        sync: false                 # pk_live_... (same as the API)
+      - key: CLERK_SECRET_KEY
+        sync: false                 # sk_live_... (same as the API)
+      - key: GINFINITY_CLERK_FRONTEND_API
+        value: https://clerk.stalkmoney.com

@@ -224,7 +224,7 @@ function FinanceAppShell({ children }: { children: ReactNode }) {
           <div className="nav-user"><strong>{sessionUser.display_name}</strong><span>{sessionUser.email}</span></div>
           <Link onClick={() => setMobileOpen(false)} aria-label="Settings" className={`nav-link ${pathname === "/settings" ? "active" : ""}`} href="/settings"><Settings size={19}/><span>Settings</span></Link>
           <button className="nav-link nav-logout" aria-label="Sign out" onClick={logout}><LogOut size={19}/><span>Sign out</span></button>
-          <div className="sidebar-info"><span className="status-dot"/> Clerk development <span>· V2 workspace</span></div>
+          <div className="sidebar-info"><span className="status-dot"/> Free beta</div>
         </div>
       </aside>
       <div className="content-shell">
@@ -266,7 +266,7 @@ function FinanceAppShell({ children }: { children: ReactNode }) {
           )}
           {children}
         </main>
-        <footer className="app-footer"><span>StalkMoney by GWealthWise</span><span>Local development only · USD prototype · Signed-in workspace</span></footer>
+        <footer className="app-footer"><span>StalkMoney by GWealthWise</span><span>Free beta · USD</span></footer>
       </div>
     </div>
   );
