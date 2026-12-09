@@ -115,3 +115,11 @@ body { font-family: var(--font-sans); font-feature-settings: "cv11", "ss01"; -we
 :root:root[data-appearance="classic-silver"] .midnight-mini-spark-v21 .sparkline-stroke { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 :root:root[data-appearance="classic-silver"] .midnight-metric-content { flex: 1 1 auto; min-width: 0; }
 :root:root[data-appearance="classic-silver"] .silver-metric strong { white-space: nowrap; word-break: normal; overflow-wrap: normal; font-variant-numeric: tabular-nums; }
+
+/* ---------- Phone: no icon rail. The ☰ button in the top bar already opens the full menu,
+   so the 50px rail only stole width from the content. ---------- */
+@media (max-width: 760px) {
+  :root:root .app-shell.gi-v227-desktop .sidebar:not(.mobile-open) { display: none !important; }
+  :root:root .app-shell.gi-v227-desktop .content-shell,
+  :root:root .app-shell.gi-v227-desktop.is-collapsed .content-shell { width: 100% !important; }
+}
