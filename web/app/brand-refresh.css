@@ -141,3 +141,11 @@ body { font-family: var(--font-sans); font-feature-settings: "cv11", "ss01"; -we
   :root:root .app-shell .sidebar .nav-user strong,
   :root:root .app-shell .sidebar .nav-user span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* ---------- Collapsed sidebar: keep the S icon on top, expand button under it ---------- */
+:root:root .app-shell.is-collapsed .sidebar:not(.mobile-open) .brand-row { flex-direction: column; align-items: center; gap: 14px; }
+:root:root .app-shell.is-collapsed .sidebar:not(.mobile-open) .brand { display: flex !important; justify-content: center; }
+:root:root .app-shell.is-collapsed .sidebar:not(.mobile-open) .brand-name { display: none !important; }
+
+/* ---------- Month box: always wide enough for "December 2026" plus the calendar icon ---------- */
+:root:root .period-control input[type="month"] { min-width: 184px; }
