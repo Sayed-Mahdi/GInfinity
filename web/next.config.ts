@@ -37,6 +37,7 @@ const productionHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  devIndicators: false, // hide the floating Next.js "N" badge in development
   async headers() {
     return [{ source: "/:path*", headers: [...securityHeaders, ...(isProduction ? productionHeaders : [])] }];
   },

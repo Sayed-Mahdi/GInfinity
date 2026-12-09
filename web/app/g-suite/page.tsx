@@ -48,7 +48,6 @@ export default function GSuitePage() {
     <div className={styles.suite}>
       <header className={styles.header}>
         <h1>G Suite</h1>
-        <span className={styles.watermark} aria-hidden="true">∞</span>
       </header>
       <nav className={styles.cards} aria-label="G Suite tools">
         {TOOLS.map(tool => <FeatureCard key={tool.href} tool={tool} />)}
