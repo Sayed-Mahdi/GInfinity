@@ -18,7 +18,7 @@ from backend.split_models import SplitGroup
 from backend.user_models import User
 from test_v04 import account, bearer, fixture_app  # noqa: F401  (pytest fixture reuse)
 
-PUBLIC_ROUTES = {('GET', '/'), ('GET', '/transactions-ui')}
+PUBLIC_ROUTES = {('GET', '/'), ('GET', '/transactions-ui'), ('GET', '/api/health')}  # health: host liveness check, returns only {"status": "ok"}
 AI_MODULES = {'g_ai', 'g_realtime_voice', 'g_tts_kokoro', 'g_voice'}  # out of audit scope
 
 

@@ -75,3 +75,53 @@ every page. If no `Content-Security-Policy-Report-Only` violations appear, renam
 - [ ] Automated backups on, and a restore drill passed (`BACKUP_AND_RESTORE.md`)
 - [ ] Privacy policy, terms and a "not financial advice" notice published
 - [ ] `/docs` returns 404; response headers present (`curl -I https://app.example.com`)
+
+## 6. Render, Neon and Clerk (step by step)
+
+`render.yaml` at the repository root describes both services. Do these in order.
+
+**1. Database (Neon)**
+1. Create a project named `stalkmoney` in the region closest to your users (US West pairs with Render's Oregon).
+2. Copy the connection string from **Connect**. Turn **Connection pooling off** (use the direct
+   address) so database migrations and the app behave the same. It looks like
+   `postgresql://user:password@ep-xxx.us-west-2.aws.neon.tech/neondb?sslmode=require`.
+
+**2. Sign-in (Clerk)**
+1. In the Clerk dashboard, create a **Production** instance for `stalkmoney.com`.
+2. Add the DNS records Clerk shows (CNAMEs such as `clerk.stalkmoney.com`) at your domain registrar.
+3. Copy the production keys: `pk_live_...` and `sk_live_...`.
+
+**3. Render**
+1. Sign in to Render with GitHub. **New > Blueprint**, pick this repository and branch `v2-midnight-blue`.
+2. Render lists the two services and asks for every secret value:
+   * `DATABASE_URL`: the Neon string from step 1.
+   * `CLERK_SECRET_KEY`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`: the Clerk production keys (enter them for both services).
+   * `GINFINITY_API_ORIGIN` (website): the API's address, `https://stalkmoney-api.onrender.com`
+     (check the exact name on the API's page once it exists).
+   * `GINFINITY_OWNER_CLERK_IDS`: leave empty for now.
+   * `OPENAI_API_KEY`, `GINFINITY_ALERT_WEBHOOK_URL`: optional for the first deploy.
+3. Click **Apply**. The API runs `alembic upgrade head` (creates or updates the tables) and then
+   starts. If a setting is missing it stops with a list of what to fix; see its **Logs**.
+4. Open `https://stalkmoney-api.onrender.com/api/health`: it must say `{"status":"ok"}`.
+
+**4. Domain**
+1. On the website service: **Settings > Custom Domains** already lists `stalkmoney.com` and `www.stalkmoney.com`.
+2. At your registrar add the records Render shows (for the bare domain an `A` record, for
+   `www` a `CNAME` to `stalkmoney-web.onrender.com`). Render issues the HTTPS certificate itself.
+
+**5. First sign-in**
+1. Open `https://stalkmoney.com`, sign up, then copy your user ID (`user_...`) from Clerk > Users.
+2. Put it in `GINFINITY_OWNER_CLERK_IDS` on the API service and save (it restarts). `/admin` now opens for you.
+
+**6. Before inviting people**
+* Switch both services from **Free** to **Starter** (free services sleep after 15 minutes idle).
+* Run the restore drill against Neon (`BACKUP_AND_RESTORE.md`).
+* Go through the checklist in section 5.
+
+**Notes**
+* `GINFINITY_TRUSTED_PROXY_HOPS=2`: visitors reach the API through the website (Next.js passes their
+  `X-Forwarded-For` along unchanged) and then Render's load balancer, so the real visitor IP is the
+  second entry from the end. After launch, confirm in the developer console that rate-limit entries
+  show varied visitor IPs, not one Render address.
+* The API's `onrender.com` address is also reachable directly. Every data route still requires a
+  Clerk sign-in, and per-user rate limits apply there too.

@@ -48,6 +48,19 @@ app = FastAPI(title="StalkMoney Financial API", version="0.10.0",
               openapi_url="/openapi.json" if _docs else None)
 
 
+@app.get("/api/health", include_in_schema=False)
+def health():
+    """Liveness check for the host (Render): the app is up and the database answers."""
+    from sqlalchemy import text
+    from backend.database import engine
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+    except Exception:
+        return JSONResponse(status_code=503, content={"status": "database unavailable"})
+    return {"status": "ok"}
+
+
 @app.middleware("http")
 async def require_write_intent(request: Request, call_next):
     # Cross-site form submissions cannot set this custom header. Do not enable
