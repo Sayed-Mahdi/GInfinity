@@ -149,3 +149,16 @@ body { font-family: var(--font-sans); font-feature-settings: "cv11", "ss01"; -we
 
 /* ---------- Month box: always wide enough for "December 2026" plus the calendar icon ---------- */
 :root:root .period-control input[type="month"] { min-width: 184px; }
+
+/* ---------- Overview (desktop): greeting lines up with the logo ----------
+   The moon/profile bar used to take its own 54px row above the greeting. It now floats in the
+   top-right corner and the greeting row makes room for it, like every other page. */
+@media (min-width: 761px) {
+  :root:root .app-shell .content-shell { position: relative; }
+  :root:root .app-shell .topbar.gi-overview-topbar {
+    position: absolute; top: 0; right: 0; left: auto; width: auto; height: auto; min-height: 0;
+    padding: 19px 29px 0 0; background: transparent; border: 0; box-shadow: none; z-index: 6;
+  }
+  :root:root .app-shell .silver-overview { margin-top: 15px; }
+  :root:root .app-shell .silver-overview-heading { padding-right: 112px; }
+}
