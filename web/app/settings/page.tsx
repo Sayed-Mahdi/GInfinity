@@ -7,8 +7,8 @@ import { AnalyticsPreferencesControls } from "@/components/analytics-preferences
 import { YourDataPanel } from "@/components/your-data-panel";
 
 const STYLE_CHOICES: { id: AppearanceStyle; name: string; description: string }[] = [
+  { id: "carbon-signal", name: "Carbon Signal (default)", description: "Matte carbon black with sharp lime accents." },
   { id: "midnight-blue", name: "Midnight Blue", description: "Luminous blue, refined depth, and live financial insights." },
-  { id: "carbon-signal", name: "Carbon Signal", description: "Matte carbon black with sharp lime accents." },
   { id: "cobalt-pop", name: "Cobalt Pop", description: "Bright white and electric cobalt blue." },
   { id: "classic-silver", name: "Classic Silver", description: "Your original minimal black-and-silver design." },
 ];
