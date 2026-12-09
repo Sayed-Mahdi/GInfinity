@@ -14,6 +14,7 @@ import './finance-view-v229.css'; // GINFINITY_V229_UNIFIED_PHONE_LAYOUT
 import './phone-layout-consistency-v2.css';
 import './phone-zoom-lock.css';
 import './phone-scale-lock.css';
+import './brand-refresh.css'; // StalkMoney brand refresh: solid surfaces, one typeface, brand lime
 
 
 export const viewport: Viewport = {
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" data-appearance="midnight-blue" suppressHydrationWarning>
+  return <html lang="en" data-appearance="carbon-signal" data-theme="light" suppressHydrationWarning>
     <body><PhoneScaleLock /><ClerkProvider
       signInUrl="/login"
       signUpUrl="/signup"

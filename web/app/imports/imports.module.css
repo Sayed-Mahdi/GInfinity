@@ -44,7 +44,7 @@
 .dialog::backdrop {background:rgba(0,0,0,.76); backdrop-filter:blur(4px);}
 .dialogContent {padding:24px;}
 .dialogHeader {display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:19px;}
-.dialogHeader h2 {font-family:Georgia,"Times New Roman",serif;font-size:clamp(23px,4vw,29px);font-weight:400;line-height:1.2;letter-spacing:-.65px;margin:0 0 7px;}
+.dialogHeader h2 {font-family:var(--font-display);font-size:clamp(23px,4vw,29px);font-weight:400;line-height:1.2;letter-spacing:-.65px;margin:0 0 7px;}
 .dialogHeader p {color:var(--muted);font-size:12px;line-height:1.5;margin:0;}
 .closeButton {display:inline-flex; align-items:center; justify-content:center;flex:0 0 37px;width:37px;height:37px;
   background:var(--surface-elevated);color:var(--muted);border:1px solid var(--border);border-radius:10px;cursor:pointer;}

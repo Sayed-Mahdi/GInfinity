@@ -12,7 +12,7 @@
 .eyebrow{display:flex;align-items:center;gap:9px;color:#8fa8d5;font-size:10px;font-weight:800;letter-spacing:.16em}
 .dot{width:7px;height:7px;background:#70bc9e;border-radius:50%;box-shadow:0 0 13px #70bc9e77}
 .version{color:#819cd7;letter-spacing:normal;background:#192746;border:1px solid #2c4063;padding:3px 7px;border-radius:6px}
-.title{font-size:clamp(28px,3.1vw,46px);font-family:Georgia,ui-serif,serif;letter-spacing:-.055em;font-weight:500;margin:13px 0 10px}
+.title{font-size:clamp(28px,3.1vw,46px);font-family:var(--font-display);letter-spacing:-.055em;font-weight:500;margin:13px 0 10px}
 .subtitle{margin:0;font-size:13px;line-height:1.65;color:#94a5c1}
 .refresh{display:inline-flex;align-items:center;gap:8px;background:#203d76;color:#f1f5ff;border:1px solid #3761a3;padding:11px 17px;border-radius:10px;font-size:13px;font-weight:650;cursor:pointer}
 .refresh:hover{background:#2d4c88}.refresh:disabled{opacity:.6;cursor:wait}
